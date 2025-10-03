@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background: rgba(0,255,0,0.2);
+        }
+        .error {
+            background: rgba(255,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 EduEmpower Debug Test</h1>
+        <div class="status" id="status">✅ Page de debug chargée avec succès</div>
+        
+        <h2>Tests de base</h2>
+        <div class="status">✅ HTML fonctionne</div>
+        <div class="status">✅ CSS fonctionne</div>
+        <div class="status" id="js-test">⏳ Test JavaScript...</div>
+        
+        <h2>Informations</h2>
+        <p><strong>URL:</strong> <span id="url"></span></p>
+        <p><strong>User Agent:</strong> <span id="ua"></span></p>
+        <p><strong>Timestamp:</strong> <span id="time"></span></p>
+        
+        <h2>Actions</h2>
+        <button onclick="testReact()" style="padding: 10px 20px; margin: 5px; border: none; border-radius: 5px; background: #4CAF50; color: white; cursor: pointer;">Tester React</button>
+        <button onclick="clearStorage()" style="padding: 10px 20px; margin: 5px; border: none; border-radius: 5px; background: #f44336; color: white; cursor: pointer;">Vider localStorage</button>
+        
+        <div id="react-test" style="margin-top: 20px;"></div>
+    </div>
+
+    <script>
+        // Test JavaScript de base
+        document.getElementById('js-test').innerHTML = '✅ JavaScript fonctionne';
+        document.getElementById('url').textContent = window.location.href;
+        document.getElementById('ua').textContent = navigator.userAgent;
+        document.getElementById('time').textContent = new Date().toLocaleString();
+        
+        function testReact() {
+            const reactTest = document.getElementById('react-test');
+            reactTest.innerHTML = '<div class="status">🔄 Redirection vers React App...</div>';
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 1000);
+        }
+        
+        function clearStorage() {
+            localStorage.clear();
+            sessionStorage.clear();
+            alert('Storage vidé! Rechargez la page.');
+        }
+        
+        // Vérifier les erreurs
+        window.onerror = function(msg, url, line, col, error) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'status error';
+            errorDiv.innerHTML = `❌ Erreur: ${msg} (${url}:${line})`;
+            document.querySelector('.container').appendChild(errorDiv);
+        };
+        
+        console.log('🔧 Debug page loaded successfully');
+    </script>
+</body>
+</html>

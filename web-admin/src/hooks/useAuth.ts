@@ -43,10 +43,9 @@ export const useAuth = (): UseAuthReturn => {
             setUser(storedUser);
           }
         } else {
-          // Créer un utilisateur SUPERADMIN par défaut
-          const defaultUser = AuthService.createDefaultSuperAdminUser();
+          // Pas d'utilisateur par défaut - forcer la connexion via /login
           if (isMounted) {
-            setUser(defaultUser);
+            setUser(null);
           }
         }
       } catch (error) {

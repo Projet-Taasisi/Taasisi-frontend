@@ -12,6 +12,10 @@ import ErrorBoundary from './components/ErrorBoundary';
 // Layout components
 import LoadingSpinner from './components/ui/LoadingSpinner';
 import NotificationContainer from './components/ui/NotificationContainer';
+import RoleBasedNavigator from './components/auth/RoleBasedNavigator';
+
+// Pages
+import LoginPage from './pages/LoginPage';
 
 // Lazy load route components
 const SuperAdminRoutes = lazy(() => import('./routes/SuperAdminRoutes'));
@@ -38,10 +42,14 @@ function App() {
             <ThemeProvider>
               <AuthProvider>
                 <Router>
-                  <div className="App min-h-screen bg-gray-50 dark:bg-gray-900">
-                    <Routes>
-                      {/* Root redirect */}
-                      <Route path="/" element={<Navigate to="/admin-ecole/dashboard" replace />} />
+                  <RoleBasedNavigator>
+                    <div className="App min-h-screen bg-gray-50 dark:bg-gray-900">
+                      <Routes>
+                        {/* Login Page */}
+                        <Route path="/login" element={<LoginPage />} />
+                        
+                        {/* Root redirect - sera géré par RoleBasedNavigator */}
+                        <Route path="/" element={<Navigate to="/login" replace />} />
                       
                       {/* Test Simple Route */}
                       <Route 
@@ -74,10 +82,11 @@ function App() {
                       />
 
                       {/* Catch all */}
-                      <Route path="*" element={<Navigate to="/admin-ecole/dashboard" replace />} />
+                      <Route path="*" element={<Navigate to="/login" replace />} />
                     </Routes>
                     <NotificationContainer />
                   </div>
+                  </RoleBasedNavigator>
                 </Router>
                 
                 {/* React Query Devtools - only in development */}

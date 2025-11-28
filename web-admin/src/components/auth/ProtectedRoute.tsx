@@ -1,5 +1,8 @@
 import React from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 import type { UserRoleType } from '../../types/auth';
+import LoadingSpinner from '../ui/LoadingSpinner';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -12,11 +15,59 @@ interface ProtectedRouteProps {
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   children,
+  requiredRole,
+  requiredRoles,
+  requiredPermission,
+  requiredSchoolAccess,
+  fallbackPath = '/unauthorized',
 }) => {
-  // TEMPORAIRE: Désactiver l'authentification pour le développement
-  console.log('🚀 ProtectedRoute: Authentification désactivée pour le développement');
-  
-  // Retourner directement le contenu sans vérifications
+  const { user, loading, isAuthenticated, hasRole, hasSchoolAccess } = useAuth();
+  const location = useLocation();
+
+  // Afficher le loading pendant la vérification
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <LoadingSpinner size="lg" text="Vérification de vos accès..." />
+      </div>
+    );
+  }
+
+  // Si pas authentifié, rediriger vers login
+  if (!isAuthenticated || !user) {
+    console.log('🚫 ProtectedRoute: Utilisateur non authentifié');
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  // Vérifier le rôle requis (niveau hiérarchique)
+  if (requiredRole !== undefined && user.role < requiredRole) {
+    console.warn(`⚠️ ProtectedRoute: Rôle insuffisant. Requis: ${requiredRole}, Actuel: ${user.role}`);
+    return <Navigate to={fallbackPath} replace />;
+  }
+
+  // Vérifier si l'utilisateur a l'un des rôles requis
+  if (requiredRoles && requiredRoles.length > 0) {
+    const hasRequiredRole = requiredRoles.some(role => user.role >= role);
+    if (!hasRequiredRole) {
+      console.warn('⚠️ ProtectedRoute: Aucun des rôles requis');
+      return <Navigate to={fallbackPath} replace />;
+    }
+  }
+
+  // Vérifier la permission requise
+  if (requiredPermission && !hasRole(requiredPermission)) {
+    console.warn(`⚠️ ProtectedRoute: Permission manquante: ${requiredPermission}`);
+    return <Navigate to={fallbackPath} replace />;
+  }
+
+  // Vérifier l'accès à l'école
+  if (requiredSchoolAccess !== undefined && !hasSchoolAccess(requiredSchoolAccess)) {
+    console.warn(`⚠️ ProtectedRoute: Accès école refusé: ${requiredSchoolAccess}`);
+    return <Navigate to={fallbackPath} replace />;
+  }
+
+  // Utilisateur autorisé
+  console.log('✅ ProtectedRoute: Accès autorisé');
   return <>{children}</>;
 };
 

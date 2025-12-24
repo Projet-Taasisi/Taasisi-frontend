@@ -3,6 +3,11 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAdminEcoleAuth } from '../../hooks/admin-ecole/useAdminEcoleAuth';
 import LoadingSpinner from '../ui/LoadingSpinner';
 
+// ============================================
+// MODE DEMO - Accès direct sans authentification
+// ============================================
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
+
 interface AdminEcoleProtectedRouteProps {
   children: React.ReactNode;
   requiredPermission?: string;
@@ -14,6 +19,14 @@ const AdminEcoleProtectedRoute: React.FC<AdminEcoleProtectedRouteProps> = ({
   requiredPermission,
   fallbackPath = '/unauthorized'
 }) => {
+  // ============================================
+  // MODE DEMO - Bypass complet de l'authentification
+  // ============================================
+  if (DEMO_MODE) {
+    console.log('🎮 MODE DEMO ACTIVÉ - Accès Admin École autorisé');
+    return <>{children}</>;
+  }
+
   const { 
     user, 
     loading, 

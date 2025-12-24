@@ -3,12 +3,19 @@
  * 
  * Ce composant redirige automatiquement les utilisateurs vers leur interface
  * appropriée selon leur rôle après authentification.
+ * 
+ * En MODE DEMO (VITE_DEMO_MODE=true), l'authentification est bypassée.
  */
 
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { getDashboardForRole, canAccessPath } from '../../utils/roleRedirection';
 import LoadingSpinner from '../ui/LoadingSpinner';
+
+// ============================================
+// MODE DEMO - Accès direct sans authentification
+// ============================================
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
 
 interface RoleBasedNavigatorProps {
   children: React.ReactNode;
@@ -20,6 +27,20 @@ export const RoleBasedNavigator: React.FC<RoleBasedNavigatorProps> = ({ children
 
   // Ne pas intercepter la page de login
   if (location.pathname === '/login') {
+    return <>{children}</>;
+  }
+
+  // ============================================
+  // MODE DEMO - Bypass complet de l'authentification
+  // ============================================
+  if (DEMO_MODE) {
+    console.log('🎮 MODE DEMO ACTIVÉ - Navigation libre autorisée pour:', location.pathname);
+    
+    // Si sur la page racine, rediriger vers SuperAdmin par défaut
+    if (location.pathname === '/' || location.pathname === '') {
+      return <Navigate to="/superadmin/dashboard/global" replace />;
+    }
+    
     return <>{children}</>;
   }
 
@@ -68,3 +89,4 @@ export const RoleBasedNavigator: React.FC<RoleBasedNavigatorProps> = ({ children
 };
 
 export default RoleBasedNavigator;
+

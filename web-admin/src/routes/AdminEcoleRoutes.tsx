@@ -27,6 +27,7 @@ const CommunicationsManagement = React.lazy(() => import('../pages/admin-ecole/c
 const RessourcesManagement = React.lazy(() => import('../pages/admin-ecole/ressources/RessourcesManagement'));
 const RapportsManagement = React.lazy(() => import('../pages/admin-ecole/rapports/RapportsManagement'));
 const ParametresManagement = React.lazy(() => import('../pages/admin-ecole/parametres/ParametresManagement'));
+const UsersManagement = React.lazy(() => import('../pages/admin-ecole/utilisateurs/UsersManagement'));
 
 // Composant de chargement
 const LoadingSpinner = () => (
@@ -279,6 +280,14 @@ const AdminEcoleRoutes: React.FC = () => {
             element={
               <Suspense fallback={<LoadingSpinner />}>
                 <ParametresManagement />
+              </Suspense>
+            } 
+          />
+          <Route 
+            path="utilisateurs" 
+            element={
+              <Suspense fallback={<LoadingSpinner />}>
+                <UsersManagement />
               </Suspense>
             } 
           />

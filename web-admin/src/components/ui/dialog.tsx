@@ -1,6 +1,5 @@
 import React from 'react';
 import { clsx } from 'clsx';
-import { X } from 'lucide-react';
 
 interface DialogProps {
   open: boolean;
@@ -24,7 +23,7 @@ interface DialogDescriptionProps extends React.HTMLAttributes<HTMLParagraphEleme
   children: React.ReactNode;
 }
 
-const Dialog: React.FC<DialogProps> = ({ open, onOpenChange, children }) => {
+export const Dialog: React.FC<DialogProps> = ({ open, onOpenChange, children }) => {
   if (!open) return null;
 
   return (
@@ -40,7 +39,7 @@ const Dialog: React.FC<DialogProps> = ({ open, onOpenChange, children }) => {
   );
 };
 
-const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
+export const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
   ({ className, children, ...props }, ref) => (
     <div
       ref={ref}
@@ -55,7 +54,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
   )
 );
 
-const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
+export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
   ({ className, children, ...props }, ref) => (
     <div
       ref={ref}
@@ -67,7 +66,7 @@ const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
   )
 );
 
-const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>(
+export const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>(
   ({ className, children, ...props }, ref) => (
     <h2
       ref={ref}
@@ -82,7 +81,7 @@ const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>(
   )
 );
 
-const DialogDescription = React.forwardRef<HTMLParagraphElement, DialogDescriptionProps>(
+export const DialogDescription = React.forwardRef<HTMLParagraphElement, DialogDescriptionProps>(
   ({ className, children, ...props }, ref) => (
     <p
       ref={ref}
@@ -94,7 +93,21 @@ const DialogDescription = React.forwardRef<HTMLParagraphElement, DialogDescripti
   )
 );
 
-const DialogTrigger: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+export const DialogFooter = ({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) => (
+  <div
+    className={clsx(
+      "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
+      className
+    )}
+    {...props}
+  />
+);
+DialogFooter.displayName = "DialogFooter";
+
+export const DialogTrigger: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <>{children}</>
 );
 
@@ -105,4 +118,4 @@ DialogTitle.displayName = 'DialogTitle';
 DialogDescription.displayName = 'DialogDescription';
 DialogTrigger.displayName = 'DialogTrigger';
 
-export { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger };
+

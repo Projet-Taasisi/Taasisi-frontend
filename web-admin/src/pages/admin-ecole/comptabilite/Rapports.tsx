@@ -6,10 +6,7 @@ import {
   DollarSign, 
   Calendar,
   Download,
-  Filter,
-  PieChart,
-  FileText,
-  Eye
+  PieChart
 } from 'lucide-react';
 import { useAdminEcoleAuth } from '../../../hooks/admin-ecole/useAdminEcoleAuth';
 
@@ -324,7 +321,7 @@ const Rapports: React.FC = () => {
             ].map((tab) => (
               <button
                 key={tab.key}
-                onClick={() => setTypeRapport(tab.key as any)}
+                onClick={() => setTypeRapport(tab.key as 'synthese' | 'recettes' | 'depenses' | 'comparatif')}
                 className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                   typeRapport === tab.key
                     ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400'

@@ -7,7 +7,7 @@ interface ThemeToggleButtonProps {
   className?: string;
 }
 
-const ThemeToggleButton: React.FC<ThemeToggleButtonProps> = ({ 
+export const ThemeToggleButton: React.FC<ThemeToggleButtonProps> = ({ 
   variant = 'default',
   className = ''
 }) => {
@@ -62,4 +62,4 @@ const ThemeToggleButton: React.FC<ThemeToggleButtonProps> = ({
   );
 };
 
-export default ThemeToggleButton;
+

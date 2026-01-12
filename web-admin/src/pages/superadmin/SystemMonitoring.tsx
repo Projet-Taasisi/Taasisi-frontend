@@ -10,7 +10,6 @@ import {
   AlertTriangle,
   CheckCircle,
   XCircle,
-  RefreshCw,
   Settings,
   TrendingUp,
   TrendingDown,
@@ -27,7 +26,7 @@ import {
   SuperAdminStats,
   SuperAdminRefreshButton,
   SuperAdminAlert
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface SystemMetrics {
   cpu: {
@@ -216,25 +215,13 @@ const SystemMonitoring: React.FC = () => {
     setRefreshing(false);
   };
 
+
   const handleRefresh = () => {
     fetchSystemData();
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'online':
-      case 'healthy':
-        return 'text-green-600';
-      case 'degraded':
-      case 'warning':
-        return 'text-yellow-600';
-      case 'offline':
-      case 'critical':
-        return 'text-red-600';
-      default:
-        return 'text-gray-600';
-    }
-  };
+
+
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -347,28 +334,28 @@ const SystemMonitoring: React.FC = () => {
           <SuperAdminStats
             title="CPU"
             value={`${metrics.cpu.usage}%`}
-            icon={<Cpu className="w-6 h-6" />}
+            icon={ Cpu }
             variant="default"
             subtitle={`${metrics.cpu.cores} cœurs • ${metrics.cpu.temperature}°C`}
           />
           <SuperAdminStats
             title="Mémoire"
             value={`${metrics.memory.percentage.toFixed(1)}%`}
-            icon={<MemoryStick className="w-6 h-6" />}
+            icon={ MemoryStick }
             variant="info"
             subtitle={`${formatBytes(metrics.memory.used)} / ${formatBytes(metrics.memory.total)}`}
           />
           <SuperAdminStats
             title="Stockage"
             value={`${metrics.storage.percentage}%`}
-            icon={<HardDrive className="w-6 h-6" />}
+            icon={ HardDrive }
             variant="warning"
             subtitle={`${formatBytes(metrics.storage.used)} / ${formatBytes(metrics.storage.total)}`}
           />
           <SuperAdminStats
             title="Réseau"
             value={`${metrics.network.latency}ms`}
-            icon={<Wifi className="w-6 h-6" />}
+            icon={ Wifi }
             variant="success"
             subtitle={`↓${metrics.network.inbound} MB/s ↑${metrics.network.outbound} MB/s`}
           />

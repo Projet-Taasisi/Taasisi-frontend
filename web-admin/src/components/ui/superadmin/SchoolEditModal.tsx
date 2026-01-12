@@ -2,11 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { 
   School, 
   Save,
-  X,
   MapPin,
   Phone,
-  Mail,
-  Globe,
   User
 } from 'lucide-react';
 import { SuperAdminModal } from './SuperAdminModal';
@@ -192,14 +189,14 @@ export const SchoolEditModal: React.FC<SchoolEditModalProps> = ({
               <SuperAdminInput
                 label="Nom de l'école"
                 value={formData.name || ''}
-                onChange={(value) => handleInputChange('name', value)}
+                onChange={(e) => handleInputChange('name', e.target.value)}
                 error={errors.name}
                 required
               />
               <SuperAdminInput
                 label="Code"
                 value={formData.code || ''}
-                onChange={(value) => handleInputChange('code', value)}
+                onChange={(e) => handleInputChange('code', e.target.value)}
                 error={errors.code}
                 required
               />
@@ -246,7 +243,7 @@ export const SchoolEditModal: React.FC<SchoolEditModalProps> = ({
                 <SuperAdminInput
                   label="Adresse"
                   value={formData.address || ''}
-                  onChange={(value) => handleInputChange('address', value)}
+                  onChange={(e) => handleInputChange('address', e.target.value)}
                   error={errors.address}
                   required
                 />
@@ -254,14 +251,14 @@ export const SchoolEditModal: React.FC<SchoolEditModalProps> = ({
               <SuperAdminInput
                 label="Ville"
                 value={formData.city || ''}
-                onChange={(value) => handleInputChange('city', value)}
+                onChange={(e) => handleInputChange('city', e.target.value)}
                 error={errors.city}
                 required
               />
               <SuperAdminInput
                 label="Province"
                 value={formData.province || ''}
-                onChange={(value) => handleInputChange('province', value)}
+                onChange={(e) => handleInputChange('province', e.target.value)}
                 error={errors.province}
                 required
               />
@@ -278,7 +275,7 @@ export const SchoolEditModal: React.FC<SchoolEditModalProps> = ({
               <SuperAdminInput
                 label="Téléphone"
                 value={formData.phone || ''}
-                onChange={(value) => handleInputChange('phone', value)}
+                onChange={(e) => handleInputChange('phone', e.target.value)}
                 error={errors.phone}
                 required
               />
@@ -286,7 +283,7 @@ export const SchoolEditModal: React.FC<SchoolEditModalProps> = ({
                 label="Email"
                 type="email"
                 value={formData.email || ''}
-                onChange={(value) => handleInputChange('email', value)}
+                onChange={(e) => handleInputChange('email', e.target.value)}
                 error={errors.email}
                 required
               />
@@ -294,7 +291,7 @@ export const SchoolEditModal: React.FC<SchoolEditModalProps> = ({
                 <SuperAdminInput
                   label="Site web (optionnel)"
                   value={formData.website || ''}
-                  onChange={(value) => handleInputChange('website', value)}
+                  onChange={(e) => handleInputChange('website', e.target.value)}
                 />
               </div>
             </div>
@@ -311,7 +308,7 @@ export const SchoolEditModal: React.FC<SchoolEditModalProps> = ({
                 <SuperAdminInput
                   label="Nom complet"
                   value={formData.director?.name || ''}
-                  onChange={(value) => handleInputChange('director.name', value)}
+                  onChange={(e) => handleInputChange('director.name', e.target.value)}
                   error={errors['director.name']}
                   required
                 />
@@ -320,14 +317,14 @@ export const SchoolEditModal: React.FC<SchoolEditModalProps> = ({
                 label="Email"
                 type="email"
                 value={formData.director?.email || ''}
-                onChange={(value) => handleInputChange('director.email', value)}
+                onChange={(e) => handleInputChange('director.email', e.target.value)}
                 error={errors['director.email']}
                 required
               />
               <SuperAdminInput
                 label="Téléphone"
                 value={formData.director?.phone || ''}
-                onChange={(value) => handleInputChange('director.phone', value)}
+                onChange={(e) => handleInputChange('director.phone', e.target.value)}
                 error={errors['director.phone']}
                 required
               />

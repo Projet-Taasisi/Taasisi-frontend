@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Bell, Search, User, Menu, ChevronDown } from 'lucide-react';
-import RoleSwitcher from '../ui/RoleSwitcher';
+import { RoleSwitcher } from '../ui/RoleSwitcher';
 import { useAuth } from '../../hooks/useAuth';
 
 interface AdminEcoleHeaderProps {

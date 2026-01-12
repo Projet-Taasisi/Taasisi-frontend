@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import LoadingSpinner from '../ui/LoadingSpinner';
+import { LoadingSpinner } from '../ui/LoadingSpinner';
 
 const SmartRedirect: React.FC = () => {
   const { user, loading, isAuthenticated } = useAuth();

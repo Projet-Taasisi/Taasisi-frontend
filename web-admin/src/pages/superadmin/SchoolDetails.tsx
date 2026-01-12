@@ -24,7 +24,7 @@ import {
   SuperAdminButton,
   SuperAdminBadge,
   SuperAdminStats
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface SchoolDetails {
   id: number;
@@ -280,27 +280,27 @@ const SchoolDetailsPage: React.FC = () => {
           title="Élèves Inscrits"
           value={school.stats.totalStudents}
           change={{ value: school.performance.monthlyGrowth, type: 'increase', period: 'ce mois' }}
-          icon={<Users className="w-6 h-6" />}
+          icon={ Users }
           variant="default"
         />
         <SuperAdminStats
           title="Enseignants"
           value={school.stats.totalTeachers}
-          icon={<User className="w-6 h-6" />}
+          icon={ User }
           variant="success"
         />
         <SuperAdminStats
           title="Taux d'Occupation"
           value={`${school.stats.occupancyRate}%`}
           change={{ value: 2.1, type: 'increase', period: 'ce trimestre' }}
-          icon={<BarChart3 className="w-6 h-6" />}
+          icon={ BarChart3 }
           variant="info"
         />
         <SuperAdminStats
           title="Taux de Réussite"
           value={`${school.performance.graduationRate}%`}
           change={{ value: 1.2, type: 'increase', period: 'année dernière' }}
-          icon={<TrendingUp className="w-6 h-6" />}
+          icon={ TrendingUp }
           variant="warning"
         />
       </div>

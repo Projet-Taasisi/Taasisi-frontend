@@ -10,7 +10,7 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { getDashboardForRole, canAccessPath } from '../../utils/roleRedirection';
-import LoadingSpinner from '../ui/LoadingSpinner';
+import { LoadingSpinner } from '../ui/LoadingSpinner';
 
 // ============================================
 // MODE DEMO - Accès direct sans authentification

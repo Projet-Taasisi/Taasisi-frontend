@@ -3,7 +3,7 @@ import { clsx } from 'clsx';
 import { ChevronDown } from 'lucide-react';
 
 // Utility function for combining class names
-const cn = (...classes: (string | undefined | null | false)[]) => {
+export const cn = (...classes: (string | undefined | null | false)[]) => {
   return clsx(classes.filter(Boolean));
 };
 
@@ -16,7 +16,7 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   onValueChange?: (value: string) => void;
 }
 
-const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
+export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
   ({ 
     label, 
     error, 
@@ -98,19 +98,19 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
 Select.displayName = 'Select';
 
 // Composants compatibles avec la nouvelle API
-const SelectTrigger = React.forwardRef<HTMLSelectElement, SelectProps>(
+export const SelectTrigger = React.forwardRef<HTMLSelectElement, SelectProps>(
   (props, ref) => <Select ref={ref} {...props} />
 );
 
-const SelectContent = ({ children }: { children: React.ReactNode }) => (
+export const SelectContent = ({ children }: { children: React.ReactNode }) => (
   <>{children}</>
 );
 
-const SelectItem = ({ value, children }: { value: string; children: React.ReactNode }) => (
+export const SelectItem = ({ value, children }: { value: string; children: React.ReactNode }) => (
   <option value={value}>{children}</option>
 );
 
-const SelectValue = ({ placeholder }: { placeholder?: string }) => {
+export const SelectValue = ({ placeholder }: { placeholder?: string }) => {
   // This component is used for compatibility but doesn't render anything
   // The placeholder parameter is kept for API compatibility
   void placeholder; // Suppress unused parameter warning
@@ -122,4 +122,4 @@ SelectContent.displayName = 'SelectContent';
 SelectItem.displayName = 'SelectItem';
 SelectValue.displayName = 'SelectValue';
 
-export { Select, SelectTrigger, SelectContent, SelectItem, SelectValue };
+

@@ -183,6 +183,8 @@ export const superAdminClasses = {
     warning: 'bg-orange-600 hover:bg-orange-700 text-white focus:ring-orange-500',
     error: 'bg-red-600 hover:bg-red-700 text-white focus:ring-red-500',
     crown: 'bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white focus:ring-yellow-500',
+    outline: 'border-2 border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-300 focus:ring-gray-500',
+    ghost: 'hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-300 focus:ring-gray-500',
   },
 
   // Cartes
@@ -200,6 +202,10 @@ export const superAdminClasses = {
     warning: 'bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-300',
     error: 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-300',
     crown: 'bg-gradient-to-r from-yellow-100 to-orange-100 text-orange-800 dark:from-yellow-900/20 dark:to-orange-900/20 dark:text-orange-300',
+    neutral: 'bg-slate-100 text-slate-800 dark:bg-slate-900/20 dark:text-slate-300',
+    info: 'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-300',
+    default: 'bg-slate-100 text-slate-800 dark:bg-slate-900/20 dark:text-slate-300',
+    accent: 'bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-300',
   },
 
   // Inputs

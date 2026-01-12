@@ -12,7 +12,7 @@ import {
   ChevronRight,
   Globe,
   Shield,
-  Database,
+
   Activity,
   UserCheck,
   Building2,
@@ -332,12 +332,12 @@ const SuperAdminSidebar: React.FC<SuperAdminSidebarProps> = ({
               <div className="flex items-center space-x-3">
                 <div className="flex items-center justify-center w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full">
                   <span className="text-sm font-semibold text-white">
-                    {user?.first_name?.charAt(0)}{user?.last_name?.charAt(0)}
+                    {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
                   </span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
-                    {user?.first_name} {user?.last_name}
+                    {user?.firstName} {user?.lastName}
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                     {user?.email}
@@ -357,7 +357,7 @@ const SuperAdminSidebar: React.FC<SuperAdminSidebarProps> = ({
             <div className="flex flex-col items-center space-y-2">
               <div className="flex items-center justify-center w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full">
                 <span className="text-sm font-semibold text-white">
-                  {user?.first_name?.charAt(0)}{user?.last_name?.charAt(0)}
+                  {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
                 </span>
               </div>
               <button

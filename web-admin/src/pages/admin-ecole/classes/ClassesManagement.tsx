@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { BookOpen, School } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAdminEcoleAuth } from '../../../hooks/admin-ecole/useAdminEcoleAuth';
-import { AdminEcoleStatsGrid } from '../../../components/ui/admin-ecole/AdminEcoleStatsGrid';
+import { AdminEcoleStatsGrid } from '../../../components/ui/AdminEcole/AdminEcoleStatsGrid';
 import ClassesList from './ClassesList';
-import ClasseDetails from './ClasseDetails';
-import ClasseForm from './ClasseForm';
+
 
 interface Classe {
   id: string;
@@ -94,21 +93,7 @@ const ClassesManagement: React.FC = () => {
     }
   };
 
-  const handleFormSubmit = async (classeData: Partial<Classe>) => {
-    try {
-      // Ici, on appellerait l'API pour créer ou mettre à jour la classe
-      console.log('Sauvegarde de la classe:', classeData);
-      alert('Classe sauvegardée avec succès');
-      navigate('/admin-ecole/classes');
-    } catch (error) {
-      console.error('Erreur lors de la sauvegarde:', error);
-      alert('Erreur lors de la sauvegarde');
-    }
-  };
 
-  const handleBackToList = () => {
-    navigate('/admin-ecole/classes');
-  };
 
   // Vérification des permissions de lecture
   if (!canRead) {

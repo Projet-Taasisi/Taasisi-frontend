@@ -6,9 +6,7 @@ import {
   Wrench, 
   AlertTriangle,
   CheckCircle,
-  Calendar,
   Download,
-  Filter,
   Eye,
   DollarSign,
   Clock
@@ -39,7 +37,7 @@ interface RapportData {
 }
 
 const Rapports: React.FC = () => {
-  const { user } = useAdminEcoleAuth();
+  useAdminEcoleAuth();
   const [selectedPeriod, setSelectedPeriod] = useState<'semaine' | 'mois' | 'trimestre' | 'annee'>('mois');
   const [selectedType, setSelectedType] = useState<'inventaire' | 'maintenance' | 'utilisation' | 'global'>('global');
 
@@ -479,7 +477,7 @@ const Rapports: React.FC = () => {
             </label>
             <select
               value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value as any)}
+              onChange={(e) => setSelectedType(e.target.value as 'inventaire' | 'maintenance' | 'utilisation' | 'global')}
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
             >
               <option value="global">Vue d'ensemble</option>
@@ -495,7 +493,7 @@ const Rapports: React.FC = () => {
             </label>
             <select
               value={selectedPeriod}
-              onChange={(e) => setSelectedPeriod(e.target.value as any)}
+              onChange={(e) => setSelectedPeriod(e.target.value as 'semaine' | 'mois' | 'trimestre' | 'annee')}
               className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
             >
               <option value="semaine">Cette semaine</option>

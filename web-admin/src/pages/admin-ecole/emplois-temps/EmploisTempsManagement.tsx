@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Calendar, Clock, Plus, Edit, Trash2, Users, BookOpen } from 'lucide-react';
 import { useAdminEcoleAuth } from '../../../hooks/admin-ecole/useAdminEcoleAuth';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
 interface CreneauHoraire {
   id: string;
@@ -15,12 +15,12 @@ interface CreneauHoraire {
   };
   enseignant: {
     id: string;
-    nom: string;
-    prenom: string;
+    lastName: string;
+    firstName: string;
   };
-  classe: {
+  classInfo: {
     id: string;
-    nom: string;
+    className: string;
     niveau: string;
   };
   salle?: string;
@@ -43,8 +43,8 @@ const EmploisTempsManagement: React.FC = () => {
       heureDebut: '08:00',
       heureFin: '09:30',
       cours: { id: '1', nom: 'Mathématiques', code: 'MATH101' },
-      enseignant: { id: '1', nom: 'Mukendi', prenom: 'Jean' },
-      classe: { id: '1', nom: '6ème A', niveau: 'Primaire' },
+      enseignant: { id: '1', lastName: 'Mukendi', firstName: 'Jean' },
+      classInfo: { id: '1', className: '6ème A', niveau: 'Primaire' },
       salle: 'Salle 101',
       statut: 'actif'
     },
@@ -54,8 +54,8 @@ const EmploisTempsManagement: React.FC = () => {
       heureDebut: '09:45',
       heureFin: '11:15',
       cours: { id: '2', nom: 'Français', code: 'FR101' },
-      enseignant: { id: '2', nom: 'Kabongo', prenom: 'Marie' },
-      classe: { id: '1', nom: '6ème A', niveau: 'Primaire' },
+      enseignant: { id: '2', lastName: 'Kabongo', firstName: 'Marie' },
+      classInfo: { id: '1', className: '6ème A', niveau: 'Primaire' },
       salle: 'Salle 102',
       statut: 'actif'
     },
@@ -65,17 +65,17 @@ const EmploisTempsManagement: React.FC = () => {
       heureDebut: '08:00',
       heureFin: '09:30',
       cours: { id: '3', nom: 'Sciences', code: 'SCI101' },
-      enseignant: { id: '3', nom: 'Tshisekedi', prenom: 'Paul' },
-      classe: { id: '2', nom: '5ème B', niveau: 'Primaire' },
+      enseignant: { id: '3', lastName: 'Tshisekedi', firstName: 'Paul' },
+      classInfo: { id: '2', className: '5ème B', niveau: 'Primaire' },
       salle: 'Labo Sciences',
       statut: 'actif'
     }
   ];
 
   const classes = [
-    { id: '1', nom: '6ème A', niveau: 'Primaire' },
-    { id: '2', nom: '5ème B', niveau: 'Primaire' },
-    { id: '3', nom: '4ème C', niveau: 'Primaire' }
+    { id: '1', className: '6ème A', niveau: 'Primaire' },
+    { id: '2', className: '5ème B', niveau: 'Primaire' },
+    { id: '3', className: '4ème C', niveau: 'Primaire' }
   ];
 
   const jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -84,7 +84,7 @@ const EmploisTempsManagement: React.FC = () => {
   const dashboardStats = {
     totalCreneaux: mockCreneaux.length,
     creneauxActifs: mockCreneaux.filter(c => c.statut === 'actif').length,
-    classesAvecEmploi: new Set(mockCreneaux.map(c => c.classe.id)).size,
+    classesAvecEmploi: new Set(mockCreneaux.map(c => c.classInfo.id)).size,
     enseignantsAssignes: new Set(mockCreneaux.map(c => c.enseignant.id)).size
   };
 
@@ -93,7 +93,7 @@ const EmploisTempsManagement: React.FC = () => {
     console.log('Ajout de cours:', { jour, heure, classe: selectedClasse });
     
     // Simulation d'ajout de cours
-    const classeNom = classes.find(c => c.id === selectedClasse)?.nom || 'Classe sélectionnée';
+    const classeNom = classes.find(c => c.id === selectedClasse)?.className || 'Classe sélectionnée';
     const timeSlot = jour && heure ? `${jour} à ${heure}` : 'nouveau créneau';
     
     window.alert(`➕ Ajouter un cours\n\n📅 ${timeSlot}\n🏫 Classe: ${classeNom}\n\n🔧 Formulaire d'ajout de cours ouvert...\n\n✅ Fonctionnalité simulée - cours ajouté avec succès !`);
@@ -101,7 +101,7 @@ const EmploisTempsManagement: React.FC = () => {
 
   const handleExportPDF = () => {
     console.log('Export PDF planning');
-    const classeNom = classes.find(c => c.id === selectedClasse)?.nom || 'Toutes les classes';
+    const classeNom = classes.find(c => c.id === selectedClasse)?.className || 'Toutes les classes';
     window.alert(`📄 Génération du planning PDF...\n\n🏫 Classe: ${classeNom}\n📅 ${selectedSemaine === 'current' ? 'Semaine actuelle' : selectedSemaine === 'next' ? 'Semaine prochaine' : 'Semaine précédente'}\n\n⏳ Génération en cours...\n✅ Le planning sera téléchargé dans quelques secondes`);
     
     // Simulation du téléchargement
@@ -112,7 +112,7 @@ const EmploisTempsManagement: React.FC = () => {
 
   const handleSendPlanning = () => {
     console.log('Envoi planning');
-    const classeNom = classes.find(c => c.id === selectedClasse)?.nom || 'Toutes les classes';
+    const classeNom = classes.find(c => c.id === selectedClasse)?.className || 'Toutes les classes';
     window.alert(`📧 Envoi du planning...\n\n🏫 Classe: ${classeNom}\n👥 Destinataires: Enseignants et parents\n\n⏳ Envoi en cours...\n✅ Le planning a été envoyé avec succès !`);
     
     // Simulation de l'envoi
@@ -123,7 +123,7 @@ const EmploisTempsManagement: React.FC = () => {
 
   const handleDuplicatePlanning = () => {
     console.log('Duplication planning');
-    const classeNom = classes.find(c => c.id === selectedClasse)?.nom || 'Classe sélectionnée';
+    const classeNom = classes.find(c => c.id === selectedClasse)?.className || 'Classe sélectionnée';
     window.alert(`📋 Duplication du planning...\n\n🏫 Source: ${classeNom}\n📅 Semaine source: ${selectedSemaine === 'current' ? 'Actuelle' : selectedSemaine === 'next' ? 'Prochaine' : 'Précédente'}\n\n🔧 Sélectionnez la destination:\n• Autre classe\n• Autre semaine\n• Modèle de planning\n\n✅ Planning dupliqué avec succès !`);
   };
 
@@ -245,10 +245,10 @@ const EmploisTempsManagement: React.FC = () => {
                             {creneau.cours.nom}
                           </div>
                           <div className="text-emerald-600 dark:text-emerald-300">
-                            {creneau.classe.nom}
+                            {creneau.classInfo.className}
                           </div>
                           <div className="text-emerald-500 dark:text-emerald-400">
-                            {creneau.enseignant.prenom} {creneau.enseignant.nom}
+                            {creneau.enseignant.firstName} {creneau.enseignant.lastName}
                           </div>
                         </div>
                       )}
@@ -276,7 +276,7 @@ const EmploisTempsManagement: React.FC = () => {
               className="px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
             >
               {classes.map(classe => (
-                <option key={classe.id} value={classe.id}>{classe.nom} - {classe.niveau}</option>
+                <option key={classe.id} value={classe.id}>{classe.className} - {classe.niveau}</option>
               ))}
             </select>
           </div>
@@ -305,7 +305,7 @@ const EmploisTempsManagement: React.FC = () => {
       <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-sm overflow-hidden">
         <div className="p-6 border-b border-gray-200 dark:border-slate-700">
           <h4 className="text-lg font-semibold text-gray-900 dark:text-white">
-            Emploi du Temps - {classes.find(c => c.id === selectedClasse)?.nom || 'Classe sélectionnée'}
+            Emploi du Temps - {classes.find(c => c.id === selectedClasse)?.className || 'Classe sélectionnée'}
           </h4>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
             {selectedSemaine === 'current' ? 'Semaine du 11-15 Septembre 2024' : 
@@ -333,20 +333,23 @@ const EmploisTempsManagement: React.FC = () => {
                   const creneau = mockCreneaux.find(c => 
                     c.jour === jour && 
                     c.heureDebut === heure && 
-                    (selectedClasse === 'all' || c.classe.id === selectedClasse)
+                    (selectedClasse === 'all' || c.classInfo.id === selectedClasse)
                   );
                   return (
                     <div key={`${jour}-${heure}`} className="min-h-[80px] border-2 border-dashed border-gray-200 dark:border-slate-600 rounded-lg p-3 hover:border-emerald-300 dark:hover:border-emerald-600 transition-colors">
                       {creneau ? (
                         <div 
-                          onClick={() => window.alert(`📚 ${creneau.cours.nom}\n👨‍🏫 ${creneau.enseignant.prenom} ${creneau.enseignant.nom}\n🏫 ${creneau.salle}\n⏰ ${creneau.heureDebut} - ${creneau.heureFin}\n\n🔧 Cliquez pour modifier ce créneau`)}
+                          onClick={() => window.alert(`📚 ${creneau.cours.nom}\n👨‍🏫 ${creneau.enseignant.firstName} ${creneau.enseignant.lastName}\n🏫 ${creneau.salle}\n⏰ ${creneau.heureDebut} - ${creneau.heureFin}\n\n🔧 Cliquez pour modifier ce créneau`)}
                           className="bg-gradient-to-br from-emerald-100 to-emerald-200 dark:from-emerald-900/50 dark:to-emerald-800/50 rounded-lg p-3 h-full cursor-pointer hover:shadow-md transition-all"
                         >
                           <div className="font-semibold text-emerald-800 dark:text-emerald-200 text-sm mb-1">
                             {creneau.cours.nom}
                           </div>
                           <div className="text-emerald-700 dark:text-emerald-300 text-xs mb-1">
-                            {creneau.enseignant.prenom} {creneau.enseignant.nom}
+                            {creneau.classInfo.className}
+                          </div>
+                          <div className="text-emerald-600 dark:text-emerald-400 text-xs">
+                            {creneau.enseignant.firstName} {creneau.enseignant.lastName}
                           </div>
                           <div className="text-emerald-600 dark:text-emerald-400 text-xs">
                             📍 {creneau.salle}
@@ -377,19 +380,19 @@ const EmploisTempsManagement: React.FC = () => {
             <div className="flex justify-between">
               <span className="text-gray-600 dark:text-gray-400">Cours par semaine:</span>
               <span className="font-medium text-gray-900 dark:text-white">
-                {mockCreneaux.filter(c => selectedClasse === 'all' || c.classe.id === selectedClasse).length}
+                {mockCreneaux.filter(c => selectedClasse === 'all' || c.classInfo.id === selectedClasse).length}
               </span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-600 dark:text-gray-400">Heures totales:</span>
               <span className="font-medium text-gray-900 dark:text-white">
-                {mockCreneaux.filter(c => selectedClasse === 'all' || c.classe.id === selectedClasse).length * 1.5}h
+                {mockCreneaux.filter(c => selectedClasse === 'all' || c.classInfo.id === selectedClasse).length * 1.5}h
               </span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-600 dark:text-gray-400">Enseignants:</span>
               <span className="font-medium text-gray-900 dark:text-white">
-                {new Set(mockCreneaux.filter(c => selectedClasse === 'all' || c.classe.id === selectedClasse).map(c => c.enseignant.id)).size}
+                {new Set(mockCreneaux.filter(c => selectedClasse === 'all' || c.classInfo.id === selectedClasse).map(c => c.enseignant.id)).size}
               </span>
             </div>
           </div>
@@ -398,7 +401,7 @@ const EmploisTempsManagement: React.FC = () => {
         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-sm p-6">
           <h4 className="font-semibold text-gray-900 dark:text-white mb-4">📚 Matières</h4>
           <div className="space-y-2">
-            {Array.from(new Set(mockCreneaux.filter(c => selectedClasse === 'all' || c.classe.id === selectedClasse).map(c => c.cours.nom))).map(cours => (
+            {Array.from(new Set(mockCreneaux.filter(c => selectedClasse === 'all' || c.classInfo.id === selectedClasse).map(c => c.cours.nom))).map(cours => (
               <div key={cours} className="flex items-center space-x-2">
                 <div className="w-3 h-3 bg-emerald-500 rounded-full"></div>
                 <span className="text-sm text-gray-700 dark:text-gray-300">{cours}</span>
@@ -506,14 +509,14 @@ const EmploisTempsManagement: React.FC = () => {
                     <div key={`${jour}-${heure}`} className="min-h-[80px] border-2 border-dashed border-gray-200 dark:border-slate-600 rounded-lg p-3 hover:border-blue-300 dark:hover:border-blue-600 transition-colors">
                       {creneau ? (
                         <div 
-                          onClick={() => window.alert(`📚 ${creneau.cours.nom}\n🏫 Classe: ${creneau.classe.nom}\n📍 ${creneau.salle}\n⏰ ${creneau.heureDebut} - ${creneau.heureFin}\n\n🔧 Gérer ce cours`)}
+                          onClick={() => window.alert(`📚 ${creneau.cours.nom}\n🏫 Classe: ${creneau.classInfo.className}\n📍 ${creneau.salle}\n⏰ ${creneau.heureDebut} - ${creneau.heureFin}\n\n🔧 Gérer ce cours`)}
                           className="bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-900/50 dark:to-blue-800/50 rounded-lg p-3 h-full cursor-pointer hover:shadow-md transition-all"
                         >
                           <div className="font-semibold text-blue-800 dark:text-blue-200 text-sm mb-1">
                             {creneau.cours.nom}
                           </div>
                           <div className="text-blue-700 dark:text-blue-300 text-xs mb-1">
-                            📚 {creneau.classe.nom}
+                            📚 {creneau.classInfo.className}
                           </div>
                           <div className="text-blue-600 dark:text-blue-400 text-xs">
                             📍 {creneau.salle}
@@ -624,7 +627,7 @@ const EmploisTempsManagement: React.FC = () => {
           >
             <option value="all">Toutes les classes</option>
             {classes.map(classe => (
-              <option key={classe.id} value={classe.id}>{classe.nom}</option>
+              <option key={classe.id} value={classe.id}>{classe.className}</option>
             ))}
           </select>
 
@@ -696,13 +699,13 @@ const EmploisTempsManagement: React.FC = () => {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm text-gray-900 dark:text-white">
-                      {creneau.enseignant.prenom} {creneau.enseignant.nom}
+                      {creneau.enseignant.firstName} {creneau.enseignant.lastName}
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div>
-                      <div className="text-sm text-gray-900 dark:text-white">{creneau.classe.nom}</div>
-                      <div className="text-sm text-gray-500 dark:text-gray-400">{creneau.classe.niveau}</div>
+                      <div className="text-sm text-gray-900 dark:text-white">{creneau.classInfo.className}</div>
+                      <div className="text-sm text-gray-500 dark:text-gray-400">{creneau.classInfo.niveau}</div>
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">

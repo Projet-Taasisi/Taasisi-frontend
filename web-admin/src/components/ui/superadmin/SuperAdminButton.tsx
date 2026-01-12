@@ -2,18 +2,16 @@ import React from 'react';
 import { clsx } from 'clsx';
 import { superAdminClasses } from '../../../styles/superadmin-theme';
 
-interface SuperAdminButtonProps {
-  children: React.ReactNode;
-  variant?: 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'crown' | 'accent' | 'outline';
+interface SuperAdminButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  children?: React.ReactNode;
+  variant?: 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'crown' | 'accent' | 'outline' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
-  disabled?: boolean;
   loading?: boolean;
   icon?: React.ComponentType<{ className?: string }>;
-  onClick?: () => void;
-  className?: string;
+  fullWidth?: boolean;
 }
 
-const SuperAdminButton: React.FC<SuperAdminButtonProps> = ({
+export const SuperAdminButton: React.FC<SuperAdminButtonProps> = ({
   variant = 'primary',
   size = 'md',
   loading = false,
@@ -21,6 +19,7 @@ const SuperAdminButton: React.FC<SuperAdminButtonProps> = ({
   children,
   className,
   disabled,
+  fullWidth = false,
   ...props
 }) => {
   const sizeClasses = {
@@ -37,7 +36,8 @@ const SuperAdminButton: React.FC<SuperAdminButtonProps> = ({
     error: 'bg-red-600 hover:bg-red-700 text-white',
     crown: superAdminClasses.button.crown,
     accent: superAdminClasses.button.accent,
-    outline: 'border border-gray-300 bg-white hover:bg-gray-50 text-gray-700',
+    outline: superAdminClasses.button.outline,
+    ghost: superAdminClasses.button.ghost,
   };
 
   return (
@@ -46,6 +46,7 @@ const SuperAdminButton: React.FC<SuperAdminButtonProps> = ({
         superAdminClasses.button.base,
         buttonVariants[variant],
         sizeClasses[size],
+        fullWidth && 'w-full',
         loading && 'opacity-75 cursor-not-allowed',
         disabled && 'opacity-50 cursor-not-allowed',
         className
@@ -64,6 +65,3 @@ const SuperAdminButton: React.FC<SuperAdminButtonProps> = ({
     </button>
   );
 };
-
-export { SuperAdminButton };
-export default SuperAdminButton;

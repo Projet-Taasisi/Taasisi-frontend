@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { DollarSign, Plus, Edit, Trash2, Search, Filter } from 'lucide-react';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { DollarSign, Plus, Edit, Trash2, Search } from 'lucide-react';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
 interface FraisScolaire {
   id: string;

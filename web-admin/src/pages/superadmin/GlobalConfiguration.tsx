@@ -7,20 +7,15 @@ import {
   Mail, 
   Shield, 
   Database,
-  Clock,
-  Users,
-  FileText,
   Bell,
-  Lock,
   Eye,
   EyeOff
 } from 'lucide-react';
 import {
   SuperAdminCard,
   SuperAdminButton,
-  SuperAdminInput,
   SuperAdminBadge
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface ConfigSection {
   id: string;
@@ -34,7 +29,7 @@ interface ConfigSetting {
   key: string;
   label: string;
   type: 'text' | 'number' | 'boolean' | 'select' | 'password';
-  value: any;
+  value: string | number | boolean;
   description?: string;
   options?: { value: string; label: string }[];
   required?: boolean;
@@ -204,7 +199,7 @@ const GlobalConfiguration: React.FC = () => {
     }
   ]);
 
-  const handleSettingChange = (sectionId: string, settingKey: string, value: any) => {
+  const handleSettingChange = (sectionId: string, settingKey: string, value: string | number | boolean) => {
     setConfigSections(prev => prev.map(section => {
       if (section.id === sectionId) {
         return {
@@ -267,7 +262,7 @@ const GlobalConfiguration: React.FC = () => {
             <label className="relative inline-flex items-center cursor-pointer ml-4">
               <input
                 type="checkbox"
-                checked={setting.value}
+                checked={setting.value as boolean}
                 onChange={(e) => handleSettingChange(section.id, setting.key, e.target.checked)}
                 className="sr-only peer"
               />
@@ -284,7 +279,7 @@ const GlobalConfiguration: React.FC = () => {
               {setting.required && <span className="text-red-500 ml-1">*</span>}
             </label>
             <select
-              value={setting.value}
+              value={setting.value as string | number}
               onChange={(e) => handleSettingChange(section.id, setting.key, e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white"
             >
@@ -312,7 +307,7 @@ const GlobalConfiguration: React.FC = () => {
             <div className="relative">
               <input
                 type={showPasswords[settingId] ? 'text' : 'password'}
-                value={setting.value}
+                value={setting.value as string | number}
                 onChange={(e) => handleSettingChange(section.id, setting.key, e.target.value)}
                 className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white"
               />
@@ -345,7 +340,7 @@ const GlobalConfiguration: React.FC = () => {
             </label>
             <input
               type={setting.type}
-              value={setting.value}
+              value={setting.value as string | number}
               onChange={(e) => handleSettingChange(section.id, setting.key, 
                 setting.type === 'number' ? Number(e.target.value) : e.target.value
               )}

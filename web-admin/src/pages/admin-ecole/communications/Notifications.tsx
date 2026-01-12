@@ -12,8 +12,7 @@ import {
   Info,
   CheckCircle,
   XCircle,
-  Search,
-  Filter
+  Search
 } from 'lucide-react';
 import { useAdminEcoleAuth } from '../../../hooks/admin-ecole/useAdminEcoleAuth';
 
@@ -35,7 +34,7 @@ interface Notification {
 }
 
 const Notifications: React.FC = () => {
-  const { user } = useAdminEcoleAuth();
+  useAdminEcoleAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [statutFilter, setStatutFilter] = useState<string>('all');

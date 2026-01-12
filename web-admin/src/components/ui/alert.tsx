@@ -10,7 +10,7 @@ interface AlertDescriptionProps extends React.HTMLAttributes<HTMLParagraphElemen
   children: React.ReactNode;
 }
 
-const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
+export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
   ({ className, variant = 'default', children, ...props }, ref) => (
     <div
       ref={ref}
@@ -30,7 +30,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
   )
 );
 
-const AlertDescription = React.forwardRef<HTMLParagraphElement, AlertDescriptionProps>(
+export const AlertDescription = React.forwardRef<HTMLParagraphElement, AlertDescriptionProps>(
   ({ className, children, ...props }, ref) => (
     <div
       ref={ref}
@@ -45,4 +45,4 @@ const AlertDescription = React.forwardRef<HTMLParagraphElement, AlertDescription
 Alert.displayName = 'Alert';
 AlertDescription.displayName = 'AlertDescription';
 
-export { Alert, AlertDescription };
+

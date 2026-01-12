@@ -35,8 +35,8 @@ export const useAdminEcoleAuth = () => {
   const adminEcoleUser: AdminEcoleUser | null = isAdminEcole && user ? {
     id: String(user.id),
     email: user.email,
-    firstName: user.first_name || '',
-    lastName: user.last_name || '',
+    firstName: user.firstName || '',
+    lastName: user.lastName || '',
     role: 'ADMIN_ECOLE',
     schoolId: schoolTenant?.schoolId || '',
     schoolName: schoolTenant?.schoolName || '',

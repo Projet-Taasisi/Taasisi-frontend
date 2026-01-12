@@ -15,7 +15,7 @@ import {
   SuperAdminButton,
   SuperAdminStats,
   SuperAdminBadge
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface SchoolStatistic {
   id: number;
@@ -294,31 +294,31 @@ const SchoolStats: React.FC = () => {
         <SuperAdminStats
           title="Écoles"
           value={globalStats.totalSchools}
-          icon={<School className="w-6 h-6" />}
+          icon={ School }
           variant="default"
         />
         <SuperAdminStats
           title="Élèves"
           value={globalStats.totalStudents.toLocaleString()}
-          icon={<GraduationCap className="w-6 h-6" />}
+          icon={ GraduationCap }
           variant="success"
         />
         <SuperAdminStats
           title="Enseignants"
           value={globalStats.totalTeachers}
-          icon={<Users className="w-6 h-6" />}
+          icon={ Users }
           variant="warning"
         />
         <SuperAdminStats
           title="Taux de Réussite"
           value={`${globalStats.avgSuccessRate.toFixed(1)}%`}
-          icon={<BookOpen className="w-6 h-6" />}
+          icon={ BookOpen }
           variant="success"
         />
         <SuperAdminStats
           title="Revenus Totaux"
           value={`${(globalStats.totalRevenue / 1000).toFixed(0)}K $`}
-          icon={<TrendingUp className="w-6 h-6" />}
+          icon={ TrendingUp }
           variant="crown"
         />
       </div>

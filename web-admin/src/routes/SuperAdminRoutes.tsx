@@ -2,7 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import SuperAdminLayout from '../components/layout/SuperAdminLayout';
 import { SuperAdminRoute } from '../components/auth/ProtectedRoute';
-import LoadingSpinner from '../components/ui/LoadingSpinner';
+import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 
 // Lazy loading des composants SUPERADMIN
 const GlobalDashboard = lazy(() => import('../pages/superadmin/GlobalDashboard'));

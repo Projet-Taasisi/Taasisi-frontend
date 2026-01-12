@@ -4,7 +4,6 @@ import {
   ArrowRight, 
   School, 
   User, 
-  Calendar,
   FileText,
   AlertTriangle,
   CheckCircle
@@ -15,9 +14,9 @@ interface EleveTransferModalProps {
   onClose: () => void;
   eleve: {
     id: string;
-    nom: string;
-    prenom: string;
-    classe: string;
+    lastName: string;
+    firstName: string;
+    className: string;
     photo?: string;
   };
   onTransfer: (transferData: TransferData) => void;
@@ -132,7 +131,7 @@ const EleveTransferModal: React.FC<EleveTransferModalProps> = ({
                 Transfert d'Élève
               </h2>
               <p className="text-sm text-gray-600 dark:text-gray-400">
-                {eleve.prenom} {eleve.nom} - {eleve.classe}
+                {eleve.firstName} {eleve.lastName} - {eleve.className}
               </p>
             </div>
           </div>
@@ -215,7 +214,7 @@ const EleveTransferModal: React.FC<EleveTransferModalProps> = ({
               >
                 <option value="">Sélectionner une classe</option>
                 {availableClasses
-                  .filter(classe => classe !== eleve.classe)
+                  .filter(classe => classe !== eleve.className)
                   .map(classe => (
                     <option key={classe} value={classe}>{classe}</option>
                   ))

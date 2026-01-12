@@ -3,19 +3,17 @@ import {
   Users, 
   GraduationCap, 
   BookOpen, 
-  DollarSign, 
   TrendingUp, 
   TrendingDown,
   Calendar,
   MapPin,
   Phone,
-  Mail,
   Award,
   Building
 } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Progress } from '../ui/progress';
-import { Badge } from '../ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/Card';
+import { Progress } from '../ui/Progress';
+import { Badge } from '../ui/Badge';
 
 interface SchoolData {
   id: string;
@@ -102,15 +100,6 @@ const SchoolStats: React.FC<SchoolStatsProps> = ({ school, stats }) => {
       case 'SECONDAIRE': return 'bg-purple-100 text-purple-800';
       case 'MIXTE': return 'bg-indigo-100 text-indigo-800';
       default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const getEquipmentColor = (etat: string) => {
-    switch (etat) {
-      case 'BON': return 'text-green-600';
-      case 'MOYEN': return 'text-yellow-600';
-      case 'MAUVAIS': return 'text-red-600';
-      default: return 'text-gray-600';
     }
   };
 

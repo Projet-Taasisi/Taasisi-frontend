@@ -1,8 +1,8 @@
 import React from 'react';
 import { Eye, Edit, Trash2, Phone, Calendar, User } from 'lucide-react';
-import AdminEcoleCard from '../../../components/ui/admin-ecole/AdminEcoleCard';
-import AdminEcoleButton from '../../../components/ui/admin-ecole/AdminEcoleButton';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { AdminEcoleCard } from '../../../components/ui/AdminEcole/AdminEcoleCard';
+import { AdminEcoleButton } from '../../../components/ui/AdminEcole/AdminEcoleButton';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
 interface Student {
   id: string;
@@ -161,7 +161,7 @@ const EleveCard: React.FC<EleveCardProps> = ({
                 </AdminEcoleButton>
               )}
               {onDelete && (
-                <AdminEcoleButton variant="danger" size="sm" icon={Trash2} onClick={() => onDelete(student)} />
+                <AdminEcoleButton variant="error" size="sm" icon={Trash2} onClick={() => onDelete(student)} />
               )}
             </div>
           </div>
@@ -261,7 +261,7 @@ const EleveCard: React.FC<EleveCardProps> = ({
             </AdminEcoleButton>
           )}
           {onDelete && (
-            <AdminEcoleButton variant="danger" size="sm" icon={Trash2} onClick={() => onDelete(student)} />
+            <AdminEcoleButton variant="error" size="sm" icon={Trash2} onClick={() => onDelete(student)} />
           )}
         </div>
       </div>

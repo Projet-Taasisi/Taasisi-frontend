@@ -4,7 +4,7 @@ import { X, CheckCircle, AlertCircle, AlertTriangle, Info } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useNotifications, type Notification } from '../../contexts/NotificationContext';
 
-const NotificationItem: React.FC<{ notification: Notification }> = ({ notification }) => {
+export const NotificationItem: React.FC<{ notification: Notification }> = ({ notification }) => {
   const { removeNotification } = useNotifications();
 
   const icons = {
@@ -70,7 +70,7 @@ const NotificationItem: React.FC<{ notification: Notification }> = ({ notificati
   );
 };
 
-const NotificationContainer: React.FC = () => {
+export const NotificationContainer: React.FC = () => {
   const { notifications } = useNotifications();
 
   if (notifications.length === 0) return null;
@@ -85,4 +85,4 @@ const NotificationContainer: React.FC = () => {
   );
 };
 
-export default NotificationContainer;
+

@@ -1,14 +1,7 @@
 import React from 'react';
 import { Check, X, Clock, AlertCircle } from 'lucide-react';
-import { Button } from '../ui/button';
-
-export interface Student {
-  id: string;
-  nom: string;
-  prenom: string;
-  numero_matricule: string;
-  photo_url?: string;
-}
+import { Button } from '../ui/Button';
+import type { Student } from '../../hooks/admin-ecole/useStudents';
 
 export interface AttendanceStatus {
   status: 'PRESENT' | 'ABSENT' | 'RETARD' | 'JUSTIFIE';
@@ -80,24 +73,24 @@ const StudentAttendanceRow: React.FC<StudentAttendanceRowProps> = ({
         {/* Informations élève */}
         <div className="flex items-center space-x-4">
           <div className="w-12 h-12 bg-edu-primary-100 rounded-full flex items-center justify-center">
-            {student.photo_url ? (
+            {student.photo ? (
               <img
-                src={student.photo_url}
-                alt={`${student.prenom} ${student.nom}`}
+                src={student.photo}
+                alt={`${student.firstName} ${student.lastName}`}
                 className="w-12 h-12 rounded-full object-cover"
               />
             ) : (
               <span className="text-edu-primary-600 font-semibold text-lg">
-                {student.prenom.charAt(0)}{student.nom.charAt(0)}
+                {student.firstName.charAt(0)}{student.lastName.charAt(0)}
               </span>
             )}
           </div>
           <div>
             <h4 className="font-semibold text-edu-gray-900">
-              {student.prenom} {student.nom}
+              {student.firstName} {student.lastName}
             </h4>
             <p className="text-sm text-edu-gray-600">
-              Matricule: {student.numero_matricule}
+              Matricule: {student.studentNumber}
             </p>
           </div>
         </div>
@@ -112,7 +105,7 @@ const StudentAttendanceRow: React.FC<StudentAttendanceRowProps> = ({
           {/* Boutons d'action */}
           <div className="flex space-x-2">
             <Button
-              variant={attendance?.status === 'PRESENT' ? 'default' : 'outline'}
+              variant={attendance?.status === 'PRESENT' ? 'primary' : 'outline'}
               size="sm"
               onClick={() => onStatusChange(student.id, 'PRESENT')}
               className="text-green-600 border-green-200 hover:bg-green-50"
@@ -120,7 +113,7 @@ const StudentAttendanceRow: React.FC<StudentAttendanceRowProps> = ({
               <Check className="h-4 w-4" />
             </Button>
             <Button
-              variant={attendance?.status === 'RETARD' ? 'default' : 'outline'}
+              variant={attendance?.status === 'RETARD' ? 'primary' : 'outline'}
               size="sm"
               onClick={() => onStatusChange(student.id, 'RETARD')}
               className="text-orange-600 border-orange-200 hover:bg-orange-50"
@@ -128,7 +121,7 @@ const StudentAttendanceRow: React.FC<StudentAttendanceRowProps> = ({
               <Clock className="h-4 w-4" />
             </Button>
             <Button
-              variant={attendance?.status === 'ABSENT' ? 'default' : 'outline'}
+              variant={attendance?.status === 'ABSENT' ? 'primary' : 'outline'}
               size="sm"
               onClick={() => onStatusChange(student.id, 'ABSENT')}
               className="text-red-600 border-red-200 hover:bg-red-50"
@@ -136,7 +129,7 @@ const StudentAttendanceRow: React.FC<StudentAttendanceRowProps> = ({
               <X className="h-4 w-4" />
             </Button>
             <Button
-              variant={attendance?.status === 'JUSTIFIE' ? 'default' : 'outline'}
+              variant={attendance?.status === 'JUSTIFIE' ? 'primary' : 'outline'}
               size="sm"
               onClick={() => onStatusChange(student.id, 'JUSTIFIE')}
               className="text-blue-600 border-blue-200 hover:bg-blue-50"

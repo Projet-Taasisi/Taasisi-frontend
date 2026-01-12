@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+
 import { useAuth } from '../contexts/AuthContext';
-import { getDashboardForRole } from '../utils/roleRedirection';
+
 import { Mail, Lock, LogIn, AlertCircle, Users, Crown, GraduationCap, School } from 'lucide-react';
 import type { UserRoleType } from '../types/auth';
 
 const LoginPage: React.FC = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { login, quickLogin, user, isAuthenticated, error: authError, clearError } = useAuth();
+  const { login, quickLogin, error: authError, clearError } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

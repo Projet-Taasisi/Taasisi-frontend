@@ -1,8 +1,8 @@
 import React from 'react';
 import { User, Phone, Mail, Calendar, MapPin, BookOpen } from 'lucide-react';
-import { Student } from '../../hooks/admin-ecole/useStudents';
-import AdminEcoleBadge from '../ui/admin-ecole/AdminEcoleBadge';
-import AdminEcoleButton from '../ui/admin-ecole/AdminEcoleButton';
+import type { Student } from '../../hooks/admin-ecole/useStudents';
+import { AdminEcoleBadge } from '../ui/AdminEcole/AdminEcoleBadge';
+import { AdminEcoleButton } from '../ui/AdminEcole/AdminEcoleButton';
 
 interface EleveCardProps {
   student: Student;
@@ -28,9 +28,9 @@ const EleveCard: React.FC<EleveCardProps> = ({
       case 'transferred':
         return 'info';
       case 'graduated':
-        return 'default';
+        return 'primary';
       default:
-        return 'default';
+        return 'primary';
     }
   };
 
@@ -236,7 +236,7 @@ const EleveCard: React.FC<EleveCardProps> = ({
             )}
             {onDelete && (
               <AdminEcoleButton
-                variant="danger"
+                variant="error"
                 size="sm"
                 onClick={() => onDelete(student)}
               >

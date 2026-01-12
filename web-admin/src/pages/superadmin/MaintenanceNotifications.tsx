@@ -4,7 +4,7 @@ import {
   SuperAdminButton, 
   SuperAdminBadge,
   SuperAdminAlert 
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 import { Bell, Send, Edit, Trash2, Eye, Calendar, Users, AlertCircle } from 'lucide-react';
 
 interface MaintenanceNotification {
@@ -59,7 +59,7 @@ const MaintenanceNotifications: React.FC = () => {
     }
   ]);
 
-  const [showCreateModal, setShowCreateModal] = useState(false);
+
 
   const getStatusBadge = (status: MaintenanceNotification['status']) => {
     switch (status) {
@@ -117,7 +117,7 @@ const MaintenanceNotifications: React.FC = () => {
         <SuperAdminButton 
           variant="primary" 
           icon={Send}
-          onClick={() => setShowCreateModal(true)}
+          onClick={() => alert('Nouvelle notification')}
         >
           Nouvelle Notification
         </SuperAdminButton>

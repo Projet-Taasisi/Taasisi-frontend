@@ -25,8 +25,8 @@ describe('useAuth', () => {
   const mockUser = {
     id: 1,
     email: 'test@test.com',
-    first_name: 'Test',
-    last_name: 'User',
+    firstName: 'Test',
+    lastName: 'User',
     role: UserRole.SUPERADMIN,
     is_active: true,
     tenant_id: 'test',

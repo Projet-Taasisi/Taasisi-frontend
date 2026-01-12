@@ -100,12 +100,12 @@ const Sidebar: React.FC<SidebarProps> = ({
               <>
                 <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-lg flex items-center justify-center">
                   <span className="text-white font-medium text-xs">
-                    {user.first_name?.[0]?.toUpperCase() || 'U'}
+                    {user.firstName?.[0]?.toUpperCase() || 'U'}
                   </span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-medium text-gray-900 dark:text-slate-100 truncate">
-                    {user.first_name} {user.last_name}
+                    {user.firstName} {user.lastName}
                   </p>
                   <p className="text-xs text-gray-500 dark:text-slate-400 truncate">
                     {user.email}
@@ -116,7 +116,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             ) : (
               <div className="w-6 h-6 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-lg flex items-center justify-center">
                 <span className="text-white font-medium text-xs">
-                  {user.first_name?.[0]?.toUpperCase() || 'U'}
+                  {user.firstName?.[0]?.toUpperCase() || 'U'}
                 </span>
               </div>
             )}

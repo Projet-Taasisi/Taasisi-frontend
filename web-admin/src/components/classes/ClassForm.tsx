@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Save, X, Users, BookOpen, Calendar, User } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Textarea } from '../ui/textarea';
-import { Badge } from '../ui/badge';
-import { Alert, AlertDescription } from '../ui/alert';
+import { Save, X, BookOpen, Calendar, User } from 'lucide-react';
+import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/Select';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/Card';
+import { Textarea } from '../ui/Textarea';
+import { Badge } from '../ui/Badge';
+
 
 interface Teacher {
   id: string;
@@ -72,12 +72,12 @@ const ClassForm: React.FC<ClassFormProps> = ({
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const niveaux = [
+  const niveaux = React.useMemo(() => [
     '7ème année', '8ème année', '1ère année', '2ème année', 
     '3ème année', '4ème année', '5ème année', '6ème année'
-  ];
+  ], []);
 
-  const sections = [
+  const sections = React.useMemo(() => [
     { value: 'GENERALE', label: 'Générale' },
     { value: 'SCIENTIFIQUE', label: 'Scientifique' },
     { value: 'LITTERAIRE', label: 'Littéraire' },
@@ -87,7 +87,7 @@ const ClassForm: React.FC<ClassFormProps> = ({
     { value: 'COUPE_COUTURE', label: 'Coupe et Couture' },
     { value: 'MENUISERIE', label: 'Menuiserie' },
     { value: 'ELECTRICITE', label: 'Électricité' }
-  ];
+  ], []);
 
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
@@ -143,21 +143,21 @@ const ClassForm: React.FC<ClassFormProps> = ({
     }));
   };
 
-  const generateClassName = () => {
+  const generateClassName = React.useCallback(() => {
     if (formData.niveau && formData.section) {
       const niveauShort = formData.niveau.split('ème')[0] || formData.niveau.split('ère')[0];
       const sectionShort = sections.find(s => s.value === formData.section)?.label.charAt(0) || 'A';
       return `${niveauShort}${niveauShort.includes('ème') ? 'ème' : 'ère'} ${sectionShort}`;
     }
     return '';
-  };
+  }, [formData.niveau, formData.section, sections]);
 
   useEffect(() => {
     if (!isEditing && formData.niveau && formData.section) {
       const suggestedName = generateClassName();
       setFormData(prev => ({ ...prev, nom: suggestedName }));
     }
-  }, [formData.niveau, formData.section, isEditing]);
+  }, [formData.niveau, formData.section, isEditing, generateClassName]);
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -337,13 +337,7 @@ const ClassForm: React.FC<ClassFormProps> = ({
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {errors.subjects && (
-              <Alert>
-                <AlertDescription className="text-red-600">
-                  {errors.subjects}
-                </AlertDescription>
-              </Alert>
-            )}
+
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {subjects.map((subject) => {

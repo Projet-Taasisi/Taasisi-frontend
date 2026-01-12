@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
-import { UserCheck, Calendar, Clock, Users, Search, Filter, CheckCircle, XCircle, AlertCircle, Download, FileText, BarChart3, TrendingUp } from 'lucide-react';
+import { UserCheck, Calendar, Clock, Users, Search, Filter, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { useAdminEcoleAuth } from '../../../hooks/admin-ecole/useAdminEcoleAuth';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
 interface Presence {
   id: string;
   eleve: {
     id: string;
-    nom: string;
-    prenom: string;
-    classe: string;
+    lastName: string;
+    firstName: string;
+    className: string;
   };
   date: string;
   statut: 'present' | 'absent' | 'retard' | 'excuse';
@@ -31,15 +31,12 @@ const PresencesManagement: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split('T')[0]);
   const [selectedClasse, setSelectedClasse] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [dateDebut, setDateDebut] = useState<string>('');
-  const [dateFin, setDateFin] = useState<string>('');
-  const [selectedStatut, setSelectedStatut] = useState<string>('all');
 
   // Données mockées
   const mockPresences: Presence[] = [
     {
       id: '1',
-      eleve: { id: '1', nom: 'Mukendi', prenom: 'Jean', classe: '6ème A' },
+      eleve: { id: '1', lastName: 'Mukendi', firstName: 'Jean', className: '6ème A' },
       date: '2024-01-15',
       statut: 'present',
       heureArrivee: '07:45',
@@ -47,7 +44,7 @@ const PresencesManagement: React.FC = () => {
     },
     {
       id: '2',
-      eleve: { id: '2', nom: 'Kabongo', prenom: 'Marie', classe: '6ème A' },
+      eleve: { id: '2', lastName: 'Kabongo', firstName: 'Marie', className: '6ème A' },
       date: '2024-01-15',
       statut: 'retard',
       heureArrivee: '08:15',
@@ -56,7 +53,7 @@ const PresencesManagement: React.FC = () => {
     },
     {
       id: '3',
-      eleve: { id: '3', nom: 'Tshisekedi', prenom: 'Paul', classe: '5ème B' },
+      eleve: { id: '3', lastName: 'Tshisekedi', firstName: 'Paul', className: '5ème B' },
       date: '2024-01-15',
       statut: 'absent',
       motif: 'Maladie',
@@ -64,7 +61,7 @@ const PresencesManagement: React.FC = () => {
     },
     {
       id: '4',
-      eleve: { id: '4', nom: 'Kasongo', prenom: 'Grace', classe: '6ème A' },
+      eleve: { id: '4', lastName: 'Kasongo', firstName: 'Grace', className: '6ème A' },
       date: '2024-01-15',
       statut: 'absent',
       justifie: false
@@ -72,9 +69,9 @@ const PresencesManagement: React.FC = () => {
   ];
 
   const classes = [
-    { id: '1', nom: '6ème A' },
-    { id: '2', nom: '5ème B' },
-    { id: '3', nom: '4ème C' }
+    { id: '1', className: '6ème A' },
+    { id: '2', className: '5ème B' },
+    { id: '3', className: '4ème C' }
   ];
 
   const dashboardStats = {
@@ -116,8 +113,8 @@ const PresencesManagement: React.FC = () => {
   };
 
   const filteredPresences = mockPresences.filter(presence => {
-    const matchSearch = `${presence.eleve.prenom} ${presence.eleve.nom}`.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchClasse = selectedClasse === 'all' || presence.eleve.classe === selectedClasse;
+    const matchSearch = `${presence.eleve.firstName} ${presence.eleve.lastName}`.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchClasse = selectedClasse === 'all' || presence.eleve.className === selectedClasse;
     return matchSearch && matchClasse;
   });
 
@@ -195,10 +192,10 @@ const PresencesManagement: React.FC = () => {
                   {getStatutIcon(presence.statut)}
                   <div>
                     <h4 className="font-medium text-gray-900 dark:text-white">
-                      {presence.eleve.prenom} {presence.eleve.nom}
+                      {presence.eleve.firstName} {presence.eleve.lastName}
                     </h4>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      {presence.eleve.classe} • {presence.heureArrivee || 'Non renseigné'}
+                      {presence.eleve.className} • {presence.heureArrivee || 'Non renseigné'}
                     </p>
                   </div>
                 </div>
@@ -243,7 +240,7 @@ const PresencesManagement: React.FC = () => {
           >
             <option value="all">Toutes les classes</option>
             {classes.map(classe => (
-              <option key={classe.id} value={classe.nom}>{classe.nom}</option>
+              <option key={classe.id} value={classe.className}>{classe.className}</option>
             ))}
           </select>
 
@@ -290,13 +287,13 @@ const PresencesManagement: React.FC = () => {
                       {getStatutIcon(presence.statut)}
                       <div className="ml-3">
                         <div className="text-sm font-medium text-gray-900 dark:text-white">
-                          {presence.eleve.prenom} {presence.eleve.nom}
+                          {presence.eleve.firstName} {presence.eleve.lastName}
                         </div>
                       </div>
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900 dark:text-white">{presence.eleve.classe}</div>
+                    <div className="text-sm text-gray-900 dark:text-white">{presence.eleve.className}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     {getStatutBadge(presence.statut)}
@@ -314,7 +311,7 @@ const PresencesManagement: React.FC = () => {
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                     <div className="flex items-center space-x-2">
                       <button
-                        onClick={() => alert(`Modifier la présence de ${presence.eleve.prenom}`)}
+                        onClick={() => alert(`Modifier la présence de ${presence.eleve.firstName}`)}
                         className="text-emerald-600 hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-300"
                       >
                         Modifier

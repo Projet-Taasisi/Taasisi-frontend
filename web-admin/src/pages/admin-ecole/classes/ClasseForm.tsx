@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Save, BookOpen, Users, AlertCircle } from 'lucide-react';
 
-interface Classe {
+export interface Classe {
   id?: string;
   name: string;
   level: string;
   section: string;
   capacity: number;
+  currentStudents?: number;
   mainTeacher?: string;
   subjects: string[];
+  schedule?: string;
   classroom?: string;
   status: 'active' | 'inactive' | 'full';
   academicYear: string;

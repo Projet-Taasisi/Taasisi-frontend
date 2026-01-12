@@ -17,8 +17,8 @@ import { useNavigate } from 'react-router-dom';
 
 interface Enseignant {
   id: string;
-  nom: string;
-  prenom: string;
+  lastName: string;
+  firstName: string;
   email: string;
   telephone: string;
   specialites: string[];
@@ -38,8 +38,8 @@ const EnseignantsManagement: React.FC = () => {
   const enseignants: Enseignant[] = [
     {
       id: '1',
-      nom: 'Mukendi',
-      prenom: 'Jean-Pierre',
+      lastName: 'Mukendi',
+      firstName: 'Jean-Pierre',
       email: 'jp.mukendi@ecole.cd',
       telephone: '+243 81 234 5678',
       specialites: ['Mathématiques', 'Physique'],
@@ -50,8 +50,8 @@ const EnseignantsManagement: React.FC = () => {
     },
     {
       id: '2',
-      nom: 'Kabila',
-      prenom: 'Marie-Claire',
+      lastName: 'Kabila',
+      firstName: 'Marie-Claire',
       email: 'mc.kabila@ecole.cd',
       telephone: '+243 82 345 6789',
       specialites: ['Français', 'Littérature'],
@@ -62,8 +62,8 @@ const EnseignantsManagement: React.FC = () => {
     },
     {
       id: '3',
-      nom: 'Tshisekedi',
-      prenom: 'Paul',
+      lastName: 'Tshisekedi',
+      firstName: 'Paul',
       email: 'p.tshisekedi@ecole.cd',
       telephone: '+243 83 456 7890',
       specialites: ['Histoire', 'Géographie'],
@@ -74,8 +74,8 @@ const EnseignantsManagement: React.FC = () => {
     },
     {
       id: '4',
-      nom: 'Mbuyi',
-      prenom: 'Sylvie',
+      lastName: 'Mbuyi',
+      firstName: 'Sylvie',
       email: 's.mbuyi@ecole.cd',
       telephone: '+243 84 567 8901',
       specialites: ['Anglais'],
@@ -86,8 +86,8 @@ const EnseignantsManagement: React.FC = () => {
     },
     {
       id: '5',
-      nom: 'Kasongo',
-      prenom: 'Robert',
+      lastName: 'Kasongo',
+      firstName: 'Robert',
       email: 'r.kasongo@ecole.cd',
       telephone: '+243 85 678 9012',
       specialites: ['Sciences Naturelles', 'Biologie'],
@@ -100,8 +100,8 @@ const EnseignantsManagement: React.FC = () => {
 
   const filteredEnseignants = enseignants.filter(enseignant => {
     const matchesSearch = 
-      enseignant.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      enseignant.prenom.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      enseignant.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      enseignant.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       enseignant.specialites.some(spec => spec.toLowerCase().includes(searchTerm.toLowerCase()));
     
     const matchesFilter = filterStatus === 'all' || enseignant.statut === filterStatus;
@@ -149,7 +149,7 @@ const EnseignantsManagement: React.FC = () => {
   const handleDeleteEnseignant = (enseignantId: string) => {
     const enseignant = enseignants.find(e => e.id === enseignantId);
     const confirmation = window.confirm(
-      `Êtes-vous sûr de vouloir supprimer l'enseignant ${enseignant?.prenom} ${enseignant?.nom} ?\n\n⚠️ Cette action est irréversible et supprimera :\n• Toutes les données personnelles\n• L'historique des cours\n• Les évaluations associées\n• Les documents uploadés`
+      `Êtes-vous sûr de vouloir supprimer l'enseignant ${enseignant?.firstName} ${enseignant?.lastName} ?\n\n⚠️ Cette action est irréversible et supprimera :\\n• Toutes les données personnelles\\n• L'historique des cours\\n• Les évaluations associées\\n• Les documents uploadés`
     );
     
     if (confirmation) {
@@ -157,11 +157,11 @@ const EnseignantsManagement: React.FC = () => {
       
       // Simulation du processus de suppression
       setTimeout(() => {
-        window.alert(`✅ Enseignant ${enseignant?.prenom} ${enseignant?.nom} supprimé avec succès !\n\n📋 Actions effectuées :\n• Données personnelles supprimées\n• Comptes utilisateur désactivés\n• Documents archivés\n• Notifications envoyées à l'administration`);
+        window.alert(`✅ Enseignant ${enseignant?.firstName} ${enseignant?.lastName} supprimé avec succès !\\n\\n📋 Actions effectuées :\\n• Données personnelles supprimées\\n• Comptes utilisateur désactivés\\n• Documents archivés\\n• Notifications envoyées à l'administration`);
       }, 1500);
       
       // Feedback immédiat
-      window.alert(`⏳ Suppression en cours de ${enseignant?.prenom} ${enseignant?.nom}...`);
+      window.alert(`⏳ Suppression en cours de ${enseignant?.firstName} ${enseignant?.lastName}...`);
     }
   };
 
@@ -305,13 +305,13 @@ const EnseignantsManagement: React.FC = () => {
                       <div className="flex-shrink-0 h-10 w-10">
                         <div className="h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center">
                           <span className="text-sm font-medium text-blue-600 dark:text-blue-400">
-                            {enseignant.prenom[0]}{enseignant.nom[0]}
+                            {enseignant.firstName[0]}{enseignant.lastName[0]}
                           </span>
                         </div>
                       </div>
                       <div className="ml-4">
                         <div className="text-sm font-medium text-gray-900 dark:text-white">
-                          {enseignant.prenom} {enseignant.nom}
+                          {enseignant.firstName} {enseignant.lastName}
                         </div>
                         <div className="text-sm text-gray-500 dark:text-gray-400">
                           Depuis {new Date(enseignant.dateEmbauche).toLocaleDateString('fr-FR')}

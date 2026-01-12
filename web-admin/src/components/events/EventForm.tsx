@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Save, X, Calendar, MapPin, Clock, Users, Tag, FileText } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Textarea } from '../ui/textarea';
-import { Alert, AlertDescription } from '../ui/alert';
+import { Save, X, Calendar, MapPin, Clock, FileText } from 'lucide-react';
+import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/Select';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/Card';
+import { Textarea } from '../ui/Textarea';
+// Alert, AlertDescription removed (unused)
 
 interface EventData {
   id?: string;
@@ -233,10 +233,9 @@ const EventForm: React.FC<EventFormProps> = ({
               <label className="text-sm font-medium text-edu-gray-700">
                 Statut
               </label>
-              <Select 
-                value={formData.statut} 
-                onValueChange={(value: EventData['statut']) => 
-                  setFormData(prev => ({ ...prev, statut: value }))}
+              <Select
+                value={formData.statut}
+                onValueChange={(value) => setFormData({ ...formData, statut: value as EventData['statut'] })}
               >
                 <SelectTrigger>
                   <SelectValue />

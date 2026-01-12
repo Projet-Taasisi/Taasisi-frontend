@@ -1,8 +1,8 @@
 import React from 'react';
 import { MapPin, User, BookOpen, Calendar, Eye, Edit, Trash2 } from 'lucide-react';
-import AdminEcoleCard from '../../../components/ui/admin-ecole/AdminEcoleCard';
-import AdminEcoleButton from '../../../components/ui/admin-ecole/AdminEcoleButton';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { AdminEcoleCard } from '../../../components/ui/AdminEcole/AdminEcoleCard';
+import { AdminEcoleButton } from '../../../components/ui/AdminEcole/AdminEcoleButton';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
 interface Classe {
   id: string;

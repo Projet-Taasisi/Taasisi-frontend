@@ -15,15 +15,14 @@ import {
   FileText,
   Download,
   Upload,
-  MoreVertical,
   Eye,
   Trash2
 } from 'lucide-react';
 
 interface Enseignant {
   id: string;
-  nom: string;
-  prenom: string;
+  lastName: string;
+  firstName: string;
   email: string;
   telephone: string;
   adresse: string;
@@ -43,7 +42,7 @@ interface Enseignant {
 interface Cours {
   id: string;
   matiere: string;
-  classe: string;
+  className: string;
   nombreEleves: number;
   heuresParSemaine: number;
   salle: string;
@@ -65,8 +64,8 @@ const EnseignantDetails: React.FC = () => {
   // Données fictives pour la démonstration
   const enseignant: Enseignant = {
     id: id || '1',
-    nom: 'Mukendi',
-    prenom: 'Jean-Pierre',
+    lastName: 'Mukendi',
+    firstName: 'Jean-Pierre',
     email: 'jp.mukendi@ecole.cd',
     telephone: '+243 81 234 5678',
     adresse: 'Av. Lumumba, Quartier Gombe, Kinshasa',
@@ -87,7 +86,7 @@ const EnseignantDetails: React.FC = () => {
     {
       id: '1',
       matiere: 'Mathématiques',
-      classe: '5ème Primaire A',
+      className: '5ème Primaire A',
       nombreEleves: 32,
       heuresParSemaine: 6,
       salle: 'Salle 201'
@@ -95,7 +94,7 @@ const EnseignantDetails: React.FC = () => {
     {
       id: '2',
       matiere: 'Mathématiques',
-      classe: '5ème Primaire B',
+      className: '5ème Primaire B',
       nombreEleves: 30,
       heuresParSemaine: 6,
       salle: 'Salle 202'
@@ -103,7 +102,7 @@ const EnseignantDetails: React.FC = () => {
     {
       id: '3',
       matiere: 'Physique',
-      classe: '6ème Primaire A',
+      className: '6ème Primaire A',
       nombreEleves: 28,
       heuresParSemaine: 4,
       salle: 'Labo 1'
@@ -111,7 +110,7 @@ const EnseignantDetails: React.FC = () => {
     {
       id: '4',
       matiere: 'Physique',
-      classe: '6ème Primaire B',
+      className: '6ème Primaire B',
       nombreEleves: 30,
       heuresParSemaine: 4,
       salle: 'Labo 1'
@@ -197,7 +196,7 @@ const EnseignantDetails: React.FC = () => {
           </button>
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              {enseignant.prenom} {enseignant.nom}
+              {enseignant.firstName} {enseignant.lastName}
             </h1>
             <p className="text-gray-600 dark:text-gray-400">
               Enseignant - {enseignant.specialites.join(', ')}
@@ -223,11 +222,11 @@ const EnseignantDetails: React.FC = () => {
             <div className="text-center mb-6">
               <div className="w-24 h-24 bg-blue-100 dark:bg-blue-900/50 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                  {enseignant.prenom[0]}{enseignant.nom[0]}
+                  {enseignant.firstName[0]}{enseignant.lastName[0]}
                 </span>
               </div>
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                {enseignant.prenom} {enseignant.nom}
+                  {enseignant.firstName} {enseignant.lastName}
               </h3>
               <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium mt-2 ${getStatusBadge(enseignant.statut)}`}>
                 {getStatusText(enseignant.statut)}
@@ -333,7 +332,7 @@ const EnseignantDetails: React.FC = () => {
               return (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id as any)}
+                  onClick={() => setActiveTab(tab.id as 'profil' | 'cours' | 'performance' | 'documents')}
                   className={`flex items-center space-x-2 py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
                     activeTab === tab.id
                       ? 'border-blue-500 text-blue-600 dark:text-blue-400'
@@ -409,7 +408,7 @@ const EnseignantDetails: React.FC = () => {
                     <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
                       <div className="flex items-center space-x-2">
                         <BookOpen className="h-4 w-4" />
-                        <span>{cours.classe}</span>
+                        <span>{cours.className}</span>
                       </div>
                       <div className="flex items-center space-x-2">
                         <Users className="h-4 w-4" />

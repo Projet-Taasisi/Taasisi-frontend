@@ -12,8 +12,8 @@ import type { User } from '../../types/auth';
 export const mockSuperAdminUser: User = {
   id: 1,
   email: 'superadmin@eduempower.com',
-  first_name: 'Super',
-  last_name: 'Admin',
+  firstName: 'Super',
+  lastName: 'Admin',
   role: UserRole.SUPERADMIN,
   is_active: true,
   tenant_id: 'global',
@@ -34,8 +34,8 @@ export const mockSuperAdminUser: User = {
 export const mockAdminEcoleUser: User = {
   id: 2,
   email: 'admin@ecole.com',
-  first_name: 'Admin',
-  last_name: 'École',
+  firstName: 'Admin',
+  lastName: 'École',
   role: UserRole.ADMIN,
   is_active: true,
   tenant_id: 'ecole-001',
@@ -45,7 +45,10 @@ export const mockAdminEcoleUser: User = {
     id: 2,
     nom: 'ADMIN_ECOLE',
     niveau_hierarchique: 11,
-    permissions: ['school_management', 'user_management'],
+    permissions: [
+      { id: 1, nom: 'school_management', resource: 'school', action: 'manage' },
+      { id: 2, nom: 'user_management', resource: 'user', action: 'manage' }
+    ],
   }],
   ecoles: [{
     id: 1,
@@ -63,8 +66,8 @@ export const mockAdminEcoleUser: User = {
 export const mockTeacherUser: User = {
   id: 3,
   email: 'enseignant@ecole.com',
-  first_name: 'Jean',
-  last_name: 'Enseignant',
+  firstName: 'Jean',
+  lastName: 'Enseignant',
   role: UserRole.ENSEIGNANT,
   is_active: true,
   tenant_id: 'ecole-001',
@@ -74,7 +77,10 @@ export const mockTeacherUser: User = {
     id: 3,
     nom: 'ENSEIGNANT',
     niveau_hierarchique: 3,
-    permissions: ['grades:write', 'attendance:write'],
+    permissions: [
+      { id: 3, nom: 'grades:write', resource: 'grades', action: 'write' },
+      { id: 4, nom: 'attendance:write', resource: 'attendance', action: 'write' }
+    ],
   }],
   ecoles: [{
     id: 1,

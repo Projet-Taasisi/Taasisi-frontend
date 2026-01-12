@@ -8,12 +8,7 @@ import {
   Package,
   AlertTriangle,
   CheckCircle,
-  XCircle,
-  TrendingUp,
-  TrendingDown,
-  RotateCcw,
-  ShoppingCart,
-  Truck
+  XCircle
 } from 'lucide-react';
 import { useAdminEcoleAuth } from '../../../hooks/admin-ecole/useAdminEcoleAuth';
 
@@ -33,7 +28,7 @@ interface StockItem {
 }
 
 const Stocks: React.FC = () => {
-  const { user } = useAdminEcoleAuth();
+  useAdminEcoleAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');

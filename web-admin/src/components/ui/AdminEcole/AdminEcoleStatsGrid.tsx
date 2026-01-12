@@ -62,4 +62,4 @@ export const AdminEcoleStatsGrid: React.FC<AdminEcoleStatsGridProps> = ({
   );
 };
 
-export default AdminEcoleStatsGrid;
+

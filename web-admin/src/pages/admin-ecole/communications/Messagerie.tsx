@@ -1,20 +1,20 @@
 import React, { useState } from 'react';
-import { MessageSquare, Send, Search, Plus, Users, Clock, Paperclip, MoreVertical } from 'lucide-react';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { MessageSquare, Send, Search, Plus, Paperclip, MoreVertical } from 'lucide-react';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
 interface Message {
   id: string;
   expediteur: {
     id: string;
-    nom: string;
-    prenom: string;
+    lastName: string;
+    firstName: string;
     role: string;
     avatar?: string;
   };
   destinataires: Array<{
     id: string;
-    nom: string;
-    prenom: string;
+    lastName: string;
+    firstName: string;
     role: string;
   }>;
   sujet: string;
@@ -33,8 +33,8 @@ interface Conversation {
   id: string;
   participants: Array<{
     id: string;
-    nom: string;
-    prenom: string;
+    lastName: string;
+    firstName: string;
     role: string;
     avatar?: string;
   }>;
@@ -56,13 +56,13 @@ const Messagerie: React.FC<MessagerieProps> = ({ onNewMessage }) => {
     {
       id: '1',
       participants: [
-        { id: '1', nom: 'Mukendi', prenom: 'Jean', role: 'Directeur' },
-        { id: '2', nom: 'Tshiala', prenom: 'Marie', role: 'Enseignant' }
+        { id: '1', lastName: 'Mukendi', firstName: 'Jean', role: 'Directeur' },
+        { id: '2', lastName: 'Tshiala', firstName: 'Marie', role: 'Enseignant' }
       ],
       dernierMessage: {
         id: '1',
-        expediteur: { id: '1', nom: 'Mukendi', prenom: 'Jean', role: 'Directeur' },
-        destinataires: [{ id: '2', nom: 'Tshiala', prenom: 'Marie', role: 'Enseignant' }],
+        expediteur: { id: '1', lastName: 'Mukendi', firstName: 'Jean', role: 'Directeur' },
+        destinataires: [{ id: '2', lastName: 'Tshiala', firstName: 'Marie', role: 'Enseignant' }],
         sujet: 'Réunion pédagogique',
         contenu: 'Pouvons-nous programmer une réunion pour discuter du nouveau programme ?',
         dateEnvoi: '2024-09-11T14:30:00',
@@ -74,13 +74,13 @@ const Messagerie: React.FC<MessagerieProps> = ({ onNewMessage }) => {
     {
       id: '2',
       participants: [
-        { id: '3', nom: 'Kabongo', prenom: 'Paul', role: 'Secrétaire' },
-        { id: '4', nom: 'Kasongo', prenom: 'Grace', role: 'Enseignant' }
+        { id: '3', lastName: 'Kabongo', firstName: 'Paul', role: 'Secrétaire' },
+        { id: '4', lastName: 'Kasongo', firstName: 'Grace', role: 'Enseignant' }
       ],
       dernierMessage: {
         id: '2',
-        expediteur: { id: '3', nom: 'Kabongo', prenom: 'Paul', role: 'Secrétaire' },
-        destinataires: [{ id: '4', nom: 'Kasongo', prenom: 'Grace', role: 'Enseignant' }],
+        expediteur: { id: '3', lastName: 'Kabongo', firstName: 'Paul', role: 'Secrétaire' },
+        destinataires: [{ id: '4', lastName: 'Kasongo', firstName: 'Grace', role: 'Enseignant' }],
         sujet: 'Documents élèves',
         contenu: 'Les dossiers d\'inscription sont prêts pour vérification.',
         dateEnvoi: '2024-09-11T12:15:00',
@@ -97,13 +97,13 @@ const Messagerie: React.FC<MessagerieProps> = ({ onNewMessage }) => {
     {
       id: '3',
       participants: [
-        { id: '5', nom: 'Mbuyi', prenom: 'David', role: 'Comptable' },
-        { id: '6', nom: 'Ngozi', prenom: 'Sarah', role: 'Directeur' }
+        { id: '5', lastName: 'Mbuyi', firstName: 'David', role: 'Comptable' },
+        { id: '6', lastName: 'Ngozi', firstName: 'Sarah', role: 'Directeur' }
       ],
       dernierMessage: {
         id: '3',
-        expediteur: { id: '5', nom: 'Mbuyi', prenom: 'David', role: 'Comptable' },
-        destinataires: [{ id: '6', nom: 'Ngozi', prenom: 'Sarah', role: 'Directeur' }],
+        expediteur: { id: '5', lastName: 'Mbuyi', firstName: 'David', role: 'Comptable' },
+        destinataires: [{ id: '6', lastName: 'Ngozi', firstName: 'Sarah', role: 'Directeur' }],
         sujet: 'Rapport financier',
         contenu: 'Le rapport mensuel est disponible. Merci de le valider.',
         dateEnvoi: '2024-09-11T10:45:00',
@@ -117,8 +117,8 @@ const Messagerie: React.FC<MessagerieProps> = ({ onNewMessage }) => {
   const mockMessages: Message[] = [
     {
       id: '1',
-      expediteur: { id: '1', nom: 'Mukendi', prenom: 'Jean', role: 'Directeur' },
-      destinataires: [{ id: '2', nom: 'Tshiala', prenom: 'Marie', role: 'Enseignant' }],
+      expediteur: { id: '1', lastName: 'Mukendi', firstName: 'Jean', role: 'Directeur' },
+      destinataires: [{ id: '2', lastName: 'Tshiala', firstName: 'Marie', role: 'Enseignant' }],
       sujet: 'Réunion pédagogique',
       contenu: 'Bonjour Marie, pouvons-nous programmer une réunion pour discuter du nouveau programme de mathématiques ?',
       dateEnvoi: '2024-09-11T13:30:00',
@@ -127,8 +127,8 @@ const Messagerie: React.FC<MessagerieProps> = ({ onNewMessage }) => {
     },
     {
       id: '2',
-      expediteur: { id: '2', nom: 'Tshiala', prenom: 'Marie', role: 'Enseignant' },
-      destinataires: [{ id: '1', nom: 'Mukendi', prenom: 'Jean', role: 'Directeur' }],
+      expediteur: { id: '2', lastName: 'Tshiala', firstName: 'Marie', role: 'Enseignant' },
+      destinataires: [{ id: '1', lastName: 'Mukendi', firstName: 'Jean', role: 'Directeur' }],
       sujet: 'Re: Réunion pédagogique',
       contenu: 'Bonjour Monsieur le Directeur, je suis disponible demain après-midi ou vendredi matin.',
       dateEnvoi: '2024-09-11T14:15:00',
@@ -137,8 +137,8 @@ const Messagerie: React.FC<MessagerieProps> = ({ onNewMessage }) => {
     },
     {
       id: '3',
-      expediteur: { id: '1', nom: 'Mukendi', prenom: 'Jean', role: 'Directeur' },
-      destinataires: [{ id: '2', nom: 'Tshiala', prenom: 'Marie', role: 'Enseignant' }],
+      expediteur: { id: '1', lastName: 'Mukendi', firstName: 'Jean', role: 'Directeur' },
+      destinataires: [{ id: '2', lastName: 'Tshiala', firstName: 'Marie', role: 'Enseignant' }],
       sujet: 'Re: Réunion pédagogique',
       contenu: 'Parfait ! Fixons cela pour demain à 14h dans mon bureau.',
       dateEnvoi: '2024-09-11T14:30:00',
@@ -149,7 +149,7 @@ const Messagerie: React.FC<MessagerieProps> = ({ onNewMessage }) => {
 
   const filteredConversations = mockConversations.filter(conv =>
     conv.participants.some(p => 
-      `${p.prenom} ${p.nom}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      `${p.firstName} ${p.lastName}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
       p.role.toLowerCase().includes(searchTerm.toLowerCase())
     ) ||
     conv.dernierMessage.sujet.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -187,7 +187,7 @@ const Messagerie: React.FC<MessagerieProps> = ({ onNewMessage }) => {
       case 'comptable':
         return <AdminEcoleBadge variant="warning" size="sm">Comptable</AdminEcoleBadge>;
       default:
-        return <AdminEcoleBadge variant="neutral" size="sm">{role}</AdminEcoleBadge>;
+        return <AdminEcoleBadge variant="school" size="sm">{role}</AdminEcoleBadge>;
     }
   };
 
@@ -247,14 +247,14 @@ const Messagerie: React.FC<MessagerieProps> = ({ onNewMessage }) => {
               <div className="flex items-start space-x-3">
                 <div className="flex-shrink-0">
                   <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold text-sm">
-                    {conversation.participants[0]?.prenom?.charAt(0) || 'U'}
+                    {conversation.participants[0]?.firstName?.charAt(0) || 'U'}
                   </div>
                 </div>
                 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
-                      {conversation.participants.map(p => `${p.prenom} ${p.nom}`).join(', ')}
+                      {conversation.participants.map(p => `${p.firstName} ${p.lastName}`).join(', ')}
                     </p>
                     <div className="flex items-center space-x-2">
                       {conversation.nombreNonLus > 0 && (
@@ -315,11 +315,11 @@ const Messagerie: React.FC<MessagerieProps> = ({ onNewMessage }) => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold">
-                    {selectedConversationData.participants[0]?.prenom?.charAt(0) || 'U'}
+                    {selectedConversationData.participants[0]?.firstName?.charAt(0) || 'U'}
                   </div>
                   <div>
                     <h3 className="font-semibold text-gray-900 dark:text-white">
-                      {selectedConversationData.participants.map(p => `${p.prenom} ${p.nom}`).join(', ')}
+                      {selectedConversationData.participants.map(p => `${p.firstName} ${p.lastName}`).join(', ')}
                     </h3>
                     <div className="flex items-center space-x-2">
                       {selectedConversationData.participants.map((p, index) => (
@@ -341,14 +341,14 @@ const Messagerie: React.FC<MessagerieProps> = ({ onNewMessage }) => {
                 <div key={message.id} className="flex space-x-3">
                   <div className="flex-shrink-0">
                     <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-blue-600 rounded-full flex items-center justify-center text-white font-semibold text-xs">
-                      {message.expediteur.prenom.charAt(0)}
+                      {message.expediteur.firstName.charAt(0)}
                     </div>
                   </div>
                   
                   <div className="flex-1">
                     <div className="flex items-center space-x-2 mb-1">
                       <span className="text-sm font-medium text-gray-900 dark:text-white">
-                        {message.expediteur.prenom} {message.expediteur.nom}
+                        {message.expediteur.firstName} {message.expediteur.lastName}
                       </span>
                       {getRoleBadge(message.expediteur.role)}
                       <span className="text-xs text-gray-500 dark:text-gray-400">

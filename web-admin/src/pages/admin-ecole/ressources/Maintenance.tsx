@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { 
   Search, 
-  Filter, 
   Plus, 
   Edit, 
   Trash2, 
@@ -38,7 +37,7 @@ interface MaintenanceRequest {
 }
 
 const Maintenance: React.FC = () => {
-  const { user } = useAdminEcoleAuth();
+  useAdminEcoleAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');

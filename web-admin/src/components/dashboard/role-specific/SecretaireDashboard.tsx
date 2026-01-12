@@ -2,9 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   FileText, 
-  Users, 
   Calendar, 
-  Phone,
   Mail,
   ClipboardList,
   UserPlus,

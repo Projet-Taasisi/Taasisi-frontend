@@ -3,18 +3,14 @@ import {
   FileText, 
   Plus, 
   Edit3, 
-  Trash2, 
   Copy, 
   Send, 
   Eye, 
   Save,
   Search,
-  Filter,
   Mail,
   MessageSquare,
   Bell,
-  Users,
-  Calendar,
   CheckCircle,
   XCircle,
   Clock,
@@ -25,7 +21,7 @@ import {
   SuperAdminButton,
   SuperAdminBadge,
   SuperAdminInput
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface CommunicationTemplate {
   id: string;
@@ -49,7 +45,6 @@ const CommunicationTemplates: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedTemplate, setSelectedTemplate] = useState<CommunicationTemplate | null>(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [showPreview, setShowPreview] = useState(false);
 
   const [templates, setTemplates] = useState<CommunicationTemplate[]>([
     {
@@ -233,7 +228,7 @@ L'équipe technique EduEmpower`,
 
   const handlePreviewTemplate = (template: CommunicationTemplate) => {
     setSelectedTemplate(template);
-    setShowPreview(true);
+    alert(`Aperçu du template: ${template.name}`);
   };
 
   const handleDuplicateTemplate = (template: CommunicationTemplate) => {
@@ -370,7 +365,7 @@ L'équipe technique EduEmpower`,
                 placeholder="Rechercher un template..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                icon={<Search className="w-5 h-5" />}
+                icon={ Search }
               />
             </div>
             

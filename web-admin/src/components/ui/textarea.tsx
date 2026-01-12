@@ -2,14 +2,14 @@ import * as React from "react"
 import { clsx } from 'clsx';
 
 // Utility function for combining class names
-const cn = (...classes: (string | undefined | null | false)[]) => {
+export const cn = (...classes: (string | undefined | null | false)[]) => {
   return clsx(classes.filter(Boolean));
 };
 
 export interface TextareaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {}
 
-const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
+export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ className, ...props }, ref) => {
     return (
       <textarea
@@ -25,4 +25,3 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
 )
 Textarea.displayName = "Textarea"
 
-export { Textarea }

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Save, X, User, Phone, MapPin, Calendar, AlertCircle } from 'lucide-react';
-import AdminEcoleCard from '../../../components/ui/admin-ecole/AdminEcoleCard';
-import AdminEcoleButton from '../../../components/ui/admin-ecole/AdminEcoleButton';
+import { ArrowLeft, Save, User, Phone, Calendar, AlertCircle } from 'lucide-react';
+import { AdminEcoleCard } from '../../../components/ui/AdminEcole/AdminEcoleCard';
+import { AdminEcoleButton } from '../../../components/ui/AdminEcole/AdminEcoleButton';
 
 interface Student {
   id?: string;

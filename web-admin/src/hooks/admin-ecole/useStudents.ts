@@ -4,25 +4,27 @@ import { useState } from 'react';
 // Types
 export interface Student {
   id: string;
-  nom: string;
-  prenom: string;
-  dateNaissance: string;
-  genre: 'M' | 'F';
-  classe: string;
-  statut: 'actif' | 'inactif' | 'transfere' | 'diplome';
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  gender: 'M' | 'F';
+  className: string;
+  classId?: string;
+  level?: string;
+  status: 'active' | 'inactive' | 'transferred' | 'graduated';
   email?: string;
-  telephone?: string;
-  adresse?: string;
-  parent: {
-    nom: string;
-    prenom: string;
-    telephone: string;
-    email?: string;
-    profession?: string;
-  };
+  phone?: string;
+  address?: string;
+  parentName: string;
+  parentPhone: string;
+  parentEmail?: string;
   photo?: string;
-  dateInscription: string;
-  numeroMatricule: string;
+  enrollmentDate: string;
+  studentNumber: string;
+  medicalInfo?: string;
+  emergencyContact?: string;
+  emergencyPhone?: string;
+  notes?: string;
 }
 
 export interface StudentFilters {
@@ -51,33 +53,29 @@ export interface StudentStats {
 
 // API Functions (simulées pour le moment)
 const studentsApi = {
-  getStudents: async (filters: StudentFilters = {}): Promise<{ data: Student[]; total: number }> => {
+  getStudents: async (_filters: StudentFilters = {}): Promise<{ data: Student[]; total: number }> => {
     // Simulation d'appel API
     await new Promise(resolve => setTimeout(resolve, 500));
     
     const mockStudents: Student[] = [
       {
         id: '1',
-        nom: 'Mukendi',
-        prenom: 'Jean',
-        dateNaissance: '2010-05-15',
-        genre: 'M',
-        classe: '5ème Primaire A',
-        statut: 'actif',
+        firstName: 'Jean',
+        lastName: 'Mukendi',
+        dateOfBirth: '2010-05-15',
+        gender: 'M',
+        className: '5ème Primaire A',
+        status: 'active',
         email: 'jean.mukendi@parent.cd',
-        telephone: '+243 81 234 5678',
-        adresse: 'Av. Lumumba, Kinshasa',
-        parent: {
-          nom: 'Mukendi',
-          prenom: 'Pierre',
-          telephone: '+243 81 234 5678',
-          email: 'pierre.mukendi@email.cd',
-          profession: 'Ingénieur'
-        },
-        dateInscription: '2023-09-01',
-        numeroMatricule: 'EL2023001'
+        phone: '+243 81 234 5678',
+        address: 'Av. Lumumba, Kinshasa',
+        parentName: 'Mukendi Pierre',
+        parentPhone: '+243 81 234 5678',
+        parentEmail: 'pierre.mukendi@email.cd',
+        enrollmentDate: '2023-09-01',
+        studentNumber: 'EL2023001',
+        notes: 'Élève très assidu et participe activement en classe.'
       },
-      // Ajouter plus d'étudiants fictifs...
     ];
 
     return {
@@ -91,19 +89,17 @@ const studentsApi = {
     // Retourner un étudiant fictif
     return {
       id,
-      nom: 'Mukendi',
-      prenom: 'Jean',
-      dateNaissance: '2010-05-15',
-      genre: 'M',
-      classe: '5ème Primaire A',
-      statut: 'actif',
-      parent: {
-        nom: 'Mukendi',
-        prenom: 'Pierre',
-        telephone: '+243 81 234 5678'
-      },
-      dateInscription: '2023-09-01',
-      numeroMatricule: 'EL2023001'
+      firstName: 'Jean',
+      lastName: 'Mukendi',
+      dateOfBirth: '2010-05-15',
+      gender: 'M',
+      className: '5ème Primaire A',
+      status: 'active',
+      parentName: 'Mukendi Pierre',
+      parentPhone: '+243 81 234 5678',
+      enrollmentDate: '2023-09-01',
+      studentNumber: 'EL2023001',
+      notes: 'Élève très assidu et participe activement en classe.'
     };
   },
 
@@ -123,7 +119,7 @@ const studentsApi = {
     } as Student;
   },
 
-  deleteStudent: async (id: string): Promise<void> => {
+  deleteStudent: async (_id: string): Promise<void> => {
     await new Promise(resolve => setTimeout(resolve, 400));
   },
 
@@ -225,11 +221,11 @@ export const useStudentFilters = () => {
     limit: 20
   });
 
-  const updateFilter = (key: keyof StudentFilters, value: any) => {
+  const updateFilter = <K extends keyof StudentFilters>(key: K, value: StudentFilters[K]) => {
     setFilters(prev => ({
       ...prev,
       [key]: value,
-      page: key !== 'page' ? 1 : value // Reset page when other filters change
+      page: key !== 'page' ? 1 : (value as number) // Reset page when other filters change
     }));
   };
 

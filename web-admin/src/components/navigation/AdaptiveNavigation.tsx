@@ -295,7 +295,7 @@ const useAdaptiveNavigation = (): AdaptiveNavigationReturn | null => {
       badge: getPriorityBadge(item)
     })),
     userRole: user.role,
-    userName: `${user.first_name} ${user.last_name}`
+    userName: `${user.firstName} ${user.lastName}`
   };
 };
 

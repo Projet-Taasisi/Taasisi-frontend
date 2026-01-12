@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Users, User, BookOpen, Calendar, Clock, Edit, Trash2, Plus, UserPlus } from 'lucide-react';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
 interface Classe {
   id: string;
@@ -17,14 +17,7 @@ interface Classe {
   academicYear: string;
 }
 
-interface Student {
-  id: string;
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string;
-  status: 'active' | 'pending' | 'suspended';
-  enrollmentDate: string;
-}
+import type { Student } from '../../../hooks/admin-ecole/useStudents';
 
 interface Subject {
   id: string;
@@ -40,6 +33,10 @@ interface ClasseDetailsProps {
   onDelete?: (classe: Classe) => void;
   onBack: () => void;
   onRemoveStudent?: (studentId: string, classeId: string) => void;
+  onAddStudent?: (classeId: string) => void;
+  onAddSubject?: (classeId: string) => void;
+  onEditSchedule?: (classeId: string) => void;
+  onViewStudentProfile?: (studentId: string) => void;
 }
 
 const ClasseDetails: React.FC<ClasseDetailsProps> = ({
@@ -47,7 +44,11 @@ const ClasseDetails: React.FC<ClasseDetailsProps> = ({
   onEdit,
   onDelete,
   onBack,
-  onRemoveStudent
+  onRemoveStudent,
+  onAddStudent,
+  onAddSubject,
+  onEditSchedule,
+  onViewStudentProfile
 }) => {
   const [activeTab, setActiveTab] = useState<'info' | 'students' | 'subjects' | 'schedule'>('info');
 
@@ -59,7 +60,12 @@ const ClasseDetails: React.FC<ClasseDetailsProps> = ({
       lastName: 'Mukendi',
       dateOfBirth: '2010-03-15',
       status: 'active',
-      enrollmentDate: '2024-09-01'
+      enrollmentDate: '2024-09-01',
+      gender: 'M',
+      className: '6ème A',
+      parentName: 'M. Mukendi',
+      parentPhone: '0812345678',
+      studentNumber: 'STUD001'
     },
     {
       id: '2',
@@ -67,15 +73,25 @@ const ClasseDetails: React.FC<ClasseDetailsProps> = ({
       lastName: 'Tshiala',
       dateOfBirth: '2010-07-22',
       status: 'active',
-      enrollmentDate: '2024-09-01'
+      enrollmentDate: '2024-09-01',
+      gender: 'F',
+      className: '6ème A',
+      parentName: 'M. Tshiala',
+      parentPhone: '0812345679',
+      studentNumber: 'STUD002'
     },
     {
       id: '3',
       firstName: 'Paul',
       lastName: 'Kabongo',
       dateOfBirth: '2010-01-10',
-      status: 'pending',
-      enrollmentDate: '2024-09-15'
+      status: 'inactive',
+      enrollmentDate: '2024-09-15',
+      gender: 'M',
+      className: '6ème A',
+      parentName: 'M. Kabongo',
+      parentPhone: '0812345680',
+      studentNumber: 'STUD003'
     }
   ];
 
@@ -111,13 +127,11 @@ const ClasseDetails: React.FC<ClasseDetailsProps> = ({
       case 'full':
         return <AdminEcoleBadge variant="warning">Complet</AdminEcoleBadge>;
       case 'inactive':
-        return <AdminEcoleBadge variant="error">Inactif</AdminEcoleBadge>;
-      case 'pending':
-        return <AdminEcoleBadge variant="warning">En attente</AdminEcoleBadge>;
-      case 'suspended':
-        return <AdminEcoleBadge variant="error">Suspendu</AdminEcoleBadge>;
+        return <AdminEcoleBadge variant="warning">Inactif</AdminEcoleBadge>;
+      case 'transferred':
+        return <AdminEcoleBadge variant="error">Transféré</AdminEcoleBadge>;
       default:
-        return <AdminEcoleBadge variant="neutral">Inconnu</AdminEcoleBadge>;
+        return <AdminEcoleBadge variant="info">Inconnu</AdminEcoleBadge>;
     }
   };
 
@@ -134,24 +148,40 @@ const ClasseDetails: React.FC<ClasseDetailsProps> = ({
 
   // Handlers pour les actions
   const handleAddStudent = () => {
-    console.log('Ajout élève à la classe:', classe.id);
-    window.alert(`👨‍🎓 Ajouter un élève à ${classe.name}\n\n🔧 Fonctionnalités:\n• Sélectionner élève existant\n• Transférer d'une autre classe\n• Inscrire nouvel élève\n\n✅ Interface d'ajout ouverte`);
+    if (onAddStudent) {
+      onAddStudent(classe.id);
+    } else {
+      console.log('Ajout élève à la classe:', classe.id);
+      window.alert(`👨‍🎓 Ajouter un élève à ${classe.name}\n\n🔧 Fonctionnalité bientôt disponible`);
+    }
   };
 
   const handleAddSubject = () => {
-    console.log('Ajout matière à la classe:', classe.id);
-    window.alert(`📚 Ajouter une matière à ${classe.name}\n\n📋 Informations requises:\n• Nom de la matière\n• Enseignant assigné\n• Nombre d'heures/semaine\n• Coefficient\n• Horaires\n\n✅ Formulaire d'ajout ouvert`);
+    if (onAddSubject) {
+      onAddSubject(classe.id);
+    } else {
+      console.log('Ajout matière à la classe:', classe.id);
+      window.alert(`📚 Ajouter une matière à ${classe.name}\n\n🔧 Fonctionnalité bientôt disponible`);
+    }
   };
 
   const handleEditSchedule = () => {
-    console.log('Modification emploi du temps classe:', classe.id);
-    window.alert(`📅 Modifier l'emploi du temps de ${classe.name}\n\n🔧 Fonctionnalités:\n• Ajouter/supprimer créneaux\n• Modifier horaires\n• Assigner salles\n• Gérer conflits\n• Prévisualiser changements\n\n✅ Éditeur d'emploi du temps ouvert`);
+    if (onEditSchedule) {
+      onEditSchedule(classe.id);
+    } else {
+      console.log('Modification emploi du temps classe:', classe.id);
+      window.alert(`📅 Modifier l'emploi du temps de ${classe.name}\n\n🔧 Fonctionnalité bientôt disponible`);
+    }
   };
 
   const handleViewStudentProfile = (studentId: string) => {
-    const student = mockStudents.find(s => s.id === studentId);
-    console.log('Voir profil élève:', studentId);
-    window.alert(`👤 Profil de ${student?.firstName} ${student?.lastName}\n\n📋 Informations disponibles:\n• Données personnelles\n• Historique scolaire\n• Notes et évaluations\n• Présences/absences\n• Documents\n• Contact parents\n\n✅ Profil ouvert`);
+    if (onViewStudentProfile) {
+      onViewStudentProfile(studentId);
+    } else {
+      const student = mockStudents.find(s => s.id === studentId);
+      console.log('Voir profil élève:', studentId);
+      window.alert(`👤 Profil de ${student?.firstName} ${student?.lastName}\n\n📋 Informations détaillées bientôt disponibles`);
+    }
   };
 
   const handleRemoveStudent = (studentId: string) => {
@@ -332,7 +362,7 @@ const ClasseDetails: React.FC<ClasseDetailsProps> = ({
                 </div>
                 <div className="text-center">
                   <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
-                    {mockStudents.filter(s => s.status === 'pending').length}
+                    {mockStudents.filter(s => s.status === 'inactive').length}
                   </p>
                   <p className="text-sm text-gray-600 dark:text-gray-400">En attente</p>
                 </div>

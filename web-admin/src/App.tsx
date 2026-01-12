@@ -10,8 +10,8 @@ import { ErrorProvider } from './contexts/ErrorContext';
 import ErrorBoundary from './components/ErrorBoundary';
 
 // Layout components
-import LoadingSpinner from './components/ui/LoadingSpinner';
-import NotificationContainer from './components/ui/NotificationContainer';
+import { LoadingSpinner } from './components/ui/LoadingSpinner';
+import { NotificationContainer } from './components/ui/NotificationContainer';
 import RoleBasedNavigator from './components/auth/RoleBasedNavigator';
 
 // Pages

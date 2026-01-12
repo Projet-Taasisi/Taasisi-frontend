@@ -16,7 +16,7 @@ import {
   SuperAdminCard,
   SuperAdminButton,
   SuperAdminInput
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface SchoolFormData {
   name: string;
@@ -324,7 +324,7 @@ const SchoolCreate: React.FC = () => {
                 onChange={(e) => handleInputChange('phone', e.target.value)}
                 error={errors.phone}
                 placeholder="+243 81 234 5678"
-                icon={<Phone className="w-5 h-5" />}
+                icon={ Phone }
               />
               
               <SuperAdminInput
@@ -334,7 +334,7 @@ const SchoolCreate: React.FC = () => {
                 onChange={(e) => handleInputChange('email', e.target.value)}
                 error={errors.email}
                 placeholder="contact@ecole.cd"
-                icon={<Mail className="w-5 h-5" />}
+                icon={ Mail }
               />
             </div>
           </div>
@@ -374,7 +374,7 @@ const SchoolCreate: React.FC = () => {
                 onChange={(e) => handleInputChange('director.email', e.target.value)}
                 error={errors['director.email']}
                 placeholder="marie.kabila@ecole.cd"
-                icon={<Mail className="w-5 h-5" />}
+                icon={ Mail }
               />
               
               <SuperAdminInput
@@ -383,7 +383,7 @@ const SchoolCreate: React.FC = () => {
                 onChange={(e) => handleInputChange('director.phone', e.target.value)}
                 error={errors['director.phone']}
                 placeholder="+243 81 234 5678"
-                icon={<Phone className="w-5 h-5" />}
+                icon={ Phone }
               />
             </div>
           </div>

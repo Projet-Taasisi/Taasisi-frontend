@@ -1,33 +1,26 @@
 import React, { useState } from 'react';
 import { 
   Search,
-  Filter,
   Plus,
-  Download,
-  Upload,
   Edit,
   Trash2,
   Eye,
   BookOpen,
-  Users,
   Calendar,
   Award,
   TrendingUp,
   FileText,
-  Save,
-  X,
   Check,
   Printer,
-  Mail,
-  Share2
+  Mail
 } from 'lucide-react';
 
 interface Bulletin {
   id: string;
   eleveId: string;
-  eleveNom: string;
-  elevePrenom: string;
-  classe: string;
+  eleveLastName: string;
+  eleveFirstName: string;
+  className: string;
   periode: string;
   anneeAcademique: string;
   moyenneGenerale: number;
@@ -58,7 +51,6 @@ const BulletinsManagement: React.FC = () => {
   const [selectedClasse, setSelectedClasse] = useState('');
   const [selectedPeriode, setSelectedPeriode] = useState('');
   const [selectedStatut, setSelectedStatut] = useState('');
-  const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [selectedBulletins, setSelectedBulletins] = useState<string[]>([]);
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
 
@@ -67,9 +59,9 @@ const BulletinsManagement: React.FC = () => {
     {
       id: '1',
       eleveId: '1',
-      eleveNom: 'Mukendi',
-      elevePrenom: 'Jean',
-      classe: '5ème Primaire A',
+      eleveLastName: 'Mukendi',
+      eleveFirstName: 'Jean',
+      className: '5ème Primaire A',
       periode: 'Trimestre 2',
       anneeAcademique: '2023-2024',
       moyenneGenerale: 15.2,
@@ -88,9 +80,9 @@ const BulletinsManagement: React.FC = () => {
     {
       id: '2',
       eleveId: '2',
-      eleveNom: 'Tshisekedi',
-      elevePrenom: 'Marie',
-      classe: '5ème Primaire A',
+      eleveLastName: 'Tshisekedi',
+      eleveFirstName: 'Marie',
+      className: '5ème Primaire A',
       periode: 'Trimestre 2',
       anneeAcademique: '2023-2024',
       moyenneGenerale: 17.8,
@@ -110,9 +102,9 @@ const BulletinsManagement: React.FC = () => {
     {
       id: '3',
       eleveId: '3',
-      eleveNom: 'Kasongo',
-      elevePrenom: 'Paul',
-      classe: '6ème Primaire B',
+      eleveLastName: 'Kasongo',
+      eleveFirstName: 'Paul',
+      className: '6ème Primaire B',
       periode: 'Trimestre 2',
       anneeAcademique: '2023-2024',
       moyenneGenerale: 12.5,
@@ -142,10 +134,10 @@ const BulletinsManagement: React.FC = () => {
 
   const filteredBulletins = bulletins.filter(bulletin => {
     const matchesSearch = 
-      bulletin.eleveNom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      bulletin.elevePrenom.toLowerCase().includes(searchTerm.toLowerCase());
+      bulletin.eleveLastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      bulletin.eleveFirstName.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesClasse = !selectedClasse || bulletin.classe === selectedClasse;
+    const matchesClasse = !selectedClasse || bulletin.className === selectedClasse;
     const matchesPeriode = !selectedPeriode || bulletin.periode === selectedPeriode;
     const matchesStatut = !selectedStatut || bulletin.statut === selectedStatut;
 
@@ -186,7 +178,7 @@ const BulletinsManagement: React.FC = () => {
 
   const handleValidateBulletin = (bulletinId: string) => {
     const bulletin = bulletins.find(b => b.id === bulletinId);
-    if (confirm(`Valider le bulletin de ${bulletin?.elevePrenom} ${bulletin?.eleveNom} ?`)) {
+    if (confirm(`Valider le bulletin de ${bulletin?.eleveFirstName} ${bulletin?.eleveLastName} ?`)) {
       console.log('Validation du bulletin:', bulletinId);
       window.alert(`✅ Bulletin validé !`);
     }
@@ -194,7 +186,7 @@ const BulletinsManagement: React.FC = () => {
 
   const handleSendBulletin = (bulletinId: string) => {
     const bulletin = bulletins.find(b => b.id === bulletinId);
-    if (confirm(`Envoyer le bulletin de ${bulletin?.elevePrenom} ${bulletin?.eleveNom} ?`)) {
+    if (confirm(`Envoyer le bulletin de ${bulletin?.eleveFirstName} ${bulletin?.eleveLastName} ?`)) {
       console.log('Envoi du bulletin:', bulletinId);
       window.alert(`📧 Bulletin envoyé avec succès !`);
     }
@@ -203,24 +195,24 @@ const BulletinsManagement: React.FC = () => {
   const handlePrintBulletin = (bulletinId: string) => {
     const bulletin = bulletins.find(b => b.id === bulletinId);
     console.log('Impression du bulletin:', bulletinId);
-    window.alert(`🖨️ Impression du bulletin\n\n👤 ${bulletin?.elevePrenom} ${bulletin?.eleveNom}\n📊 ${bulletin?.classe} - ${bulletin?.periode}\n\n⏳ Génération PDF...\n✅ Bulletin prêt à imprimer !`);
+    window.alert(`🖨️ Impression du bulletin\n\n👤 ${bulletin?.eleveFirstName} ${bulletin?.eleveLastName}\n📊 ${bulletin?.className} - ${bulletin?.periode}\n\n⏳ Génération PDF...\n✅ Bulletin prêt à imprimer !`);
   };
 
   const handleViewBulletin = (bulletinId: string) => {
     const bulletin = bulletins.find(b => b.id === bulletinId);
     console.log('Visualisation du bulletin:', bulletinId);
-    window.alert(`👁️ Aperçu du bulletin\n\n👤 ${bulletin?.elevePrenom} ${bulletin?.eleveNom}\n📊 Moyenne: ${bulletin?.moyenneGenerale}/20\n🏆 Rang: ${bulletin?.rang}/${bulletin?.totalEleves}\n\n✅ Ouverture de la vue détaillée...`);
+    window.alert(`👁️ Aperçu du bulletin\n\n👤 ${bulletin?.eleveFirstName} ${bulletin?.eleveLastName}\n📊 Moyenne: ${bulletin?.moyenneGenerale}/20\n🏆 Rang: ${bulletin?.rang}/${bulletin?.totalEleves}\n\n✅ Ouverture de la vue détaillée...`);
   };
 
   const handleEditBulletin = (bulletinId: string) => {
     const bulletin = bulletins.find(b => b.id === bulletinId);
     console.log('Modification du bulletin:', bulletinId);
-    window.alert(`✏️ Modification du bulletin\n\n👤 ${bulletin?.elevePrenom} ${bulletin?.eleveNom}\n📝 Éléments modifiables:\n• Notes par matière\n• Appréciations\n• Commentaires\n\n✅ Éditeur ouvert`);
+    window.alert(`✏️ Modification du bulletin\n\n👤 ${bulletin?.eleveFirstName} ${bulletin?.eleveLastName}\n📝 Éléments modifiables:\n• Notes par matière\n• Appréciations\n• Commentaires\n\n✅ Éditeur ouvert`);
   };
 
   const handleDeleteBulletin = (bulletinId: string) => {
     const bulletin = bulletins.find(b => b.id === bulletinId);
-    if (confirm(`Supprimer le bulletin de ${bulletin?.elevePrenom} ${bulletin?.eleveNom} ?`)) {
+    if (confirm(`Supprimer le bulletin de ${bulletin?.eleveFirstName} ${bulletin?.eleveLastName} ?`)) {
       console.log('Suppression du bulletin:', bulletinId);
       window.alert(`🗑️ Bulletin supprimé avec succès !`);
     }
@@ -470,11 +462,11 @@ const BulletinsManagement: React.FC = () => {
                       <td className="py-4 px-4">
                         <div>
                           <p className="font-medium text-gray-900 dark:text-white">
-                            {bulletin.elevePrenom} {bulletin.eleveNom}
+                            {bulletin.eleveFirstName} {bulletin.eleveLastName}
                           </p>
                         </div>
                       </td>
-                      <td className="py-4 px-4 text-gray-600 dark:text-gray-400">{bulletin.classe}</td>
+                      <td className="py-4 px-4 text-gray-600 dark:text-gray-400">{bulletin.className}</td>
                       <td className="py-4 px-4 text-gray-600 dark:text-gray-400">{bulletin.periode}</td>
                       <td className="py-4 px-4">
                         <span className={`text-lg font-bold ${getMoyenneColor(bulletin.moyenneGenerale)}`}>
@@ -561,13 +553,13 @@ const BulletinsManagement: React.FC = () => {
                   </div>
 
                   <h3 className="font-medium text-gray-900 dark:text-white mb-2">
-                    {bulletin.elevePrenom} {bulletin.eleveNom}
+                    {bulletin.eleveFirstName} {bulletin.eleveLastName}
                   </h3>
                   
                   <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400 mb-4">
                     <div className="flex items-center space-x-2">
                       <BookOpen className="h-4 w-4" />
-                      <span>{bulletin.classe}</span>
+                      <span>{bulletin.className}</span>
                     </div>
                     <div className="flex items-center space-x-2">
                       <Calendar className="h-4 w-4" />

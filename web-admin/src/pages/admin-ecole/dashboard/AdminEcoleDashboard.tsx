@@ -14,13 +14,43 @@ import {
   Eye,
   Check,
   X,
-  CheckCircle
+  CheckCircle,
+  type LucideIcon
 } from 'lucide-react';
+
+interface AlertDetail {
+  studentName?: string;
+  className: string;
+  montant?: string;
+  retard?: string;
+  periode?: string;
+  eleves?: number;
+  enseignant?: string;
+}
+
+interface Alert {
+  id: number;
+  type: 'warning' | 'info' | 'error' | 'success';
+  title: string;
+  message: string;
+  action: string;
+  details: AlertDetail[];
+}
+
+interface Activity {
+  id: number;
+  type: string;
+  title: string;
+  description: string;
+  time: string;
+  icon: LucideIcon;
+  color: string;
+}
 
 const AdminEcoleDashboard: React.FC = () => {
   const navigate = useNavigate();
   const [showAlertsModal, setShowAlertsModal] = useState(false);
-  const [selectedAlert, setSelectedAlert] = useState<any>(null);
+  const [selectedAlert, setSelectedAlert] = useState<Alert | null>(null);
   
   // Données fictives pour l'école
   const schoolStats = {
@@ -75,7 +105,7 @@ const AdminEcoleDashboard: React.FC = () => {
     }
   ];
 
-  const alerts = [
+  const alerts: Alert[] = [
     {
       id: 1,
       type: 'warning',
@@ -83,11 +113,11 @@ const AdminEcoleDashboard: React.FC = () => {
       message: '15 élèves ont des paiements en retard',
       action: 'Voir la liste',
       details: [
-        { nom: 'Jean Mukendi', classe: '5ème A', montant: '50,000 CDF', retard: '15 jours' },
-        { nom: 'Marie Kabila', classe: '6ème B', montant: '75,000 CDF', retard: '8 jours' },
-        { nom: 'Paul Tshimanga', classe: '4ème C', montant: '60,000 CDF', retard: '22 jours' },
-        { nom: 'Sarah Lumumba', classe: '3ème A', montant: '45,000 CDF', retard: '5 jours' },
-        { nom: 'David Kasongo', classe: '5ème B', montant: '55,000 CDF', retard: '12 jours' }
+        { studentName: 'Jean Mukendi', className: '5ème A', montant: '50,000 CDF', retard: '15 jours' },
+        { studentName: 'Marie Kabila', className: '6ème B', montant: '75,000 CDF', retard: '8 jours' },
+        { studentName: 'Paul Tshimanga', className: '4ème C', montant: '60,000 CDF', retard: '22 jours' },
+        { studentName: 'Sarah Lumumba', className: '3ème A', montant: '45,000 CDF', retard: '5 jours' },
+        { studentName: 'David Kasongo', className: '5ème B', montant: '55,000 CDF', retard: '12 jours' }
       ]
     },
     {
@@ -97,19 +127,19 @@ const AdminEcoleDashboard: React.FC = () => {
       message: '3 classes ont des bulletins en attente de validation',
       action: 'Valider',
       details: [
-        { classe: '5ème Primaire A', periode: 'Trimestre 2', eleves: 28, enseignant: 'Prof. Kabila' },
-        { classe: '6ème Primaire B', periode: 'Trimestre 2', eleves: 25, enseignant: 'Prof. Lumumba' },
-        { classe: '4ème Primaire C', periode: 'Trimestre 2', eleves: 30, enseignant: 'Prof. Mobutu' }
+        { className: '5ème Primaire A', periode: 'Trimestre 2', eleves: 28, enseignant: 'Prof. Kabila' },
+        { className: '6ème Primaire B', periode: 'Trimestre 2', eleves: 25, enseignant: 'Prof. Lumumba' },
+        { className: '4ème Primaire C', periode: 'Trimestre 2', eleves: 30, enseignant: 'Prof. Mobutu' }
       ]
     }
   ];
 
-  const handleViewAlert = (alert: any) => {
+  const handleViewAlert = (alert: Alert) => {
     setSelectedAlert(alert);
     setShowAlertsModal(true);
   };
 
-  const handleValidateAlert = (alert: any) => {
+  const handleValidateAlert = (alert: Alert) => {
     if (alert.type === 'info' && alert.title.includes('Bulletins')) {
       window.alert('Bulletins validés avec succès !');
     } else {
@@ -166,7 +196,7 @@ const AdminEcoleDashboard: React.FC = () => {
   };
 
   // Handler pour les activités récentes
-  const handleActivityClick = (activity: any) => {
+  const handleActivityClick = (activity: Activity) => {
     console.log('Activité cliquée:', activity);
     switch (activity.type) {
       case 'payment':
@@ -238,7 +268,7 @@ const AdminEcoleDashboard: React.FC = () => {
             <span>Alertes & Notifications</span>
           </h2>
           <div className="grid gap-4">
-            {alerts.map((alert) => (
+            {alerts.map((alert: Alert) => (
               <div key={alert.id} className="bg-white dark:bg-slate-800 border border-orange-200 dark:border-orange-800/30 rounded-xl p-6 shadow-sm">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-4">
@@ -565,10 +595,10 @@ const AdminEcoleDashboard: React.FC = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {selectedAlert.details.map((item: any, index: number) => (
+                        {selectedAlert.details.map((item: AlertDetail, index: number) => (
                           <tr key={index} className="border-b border-gray-100 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700">
-                            <td className="py-4 px-4 font-medium text-gray-900 dark:text-white">{item.nom}</td>
-                            <td className="py-4 px-4 text-gray-600 dark:text-gray-400">{item.classe}</td>
+                            <td className="py-4 px-4 font-medium text-gray-900 dark:text-white">{item.studentName}</td>
+                            <td className="py-4 px-4 text-gray-600 dark:text-gray-400">{item.className}</td>
                             <td className="py-4 px-4 text-gray-600 dark:text-gray-400">{item.montant}</td>
                             <td className="py-4 px-4">
                               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300">
@@ -580,8 +610,8 @@ const AdminEcoleDashboard: React.FC = () => {
                                 onClick={(e) => {
                                   e.preventDefault();
                                   e.stopPropagation();
-                                  console.log('Bouton Contacter cliqué pour:', item.nom);
-                                  handleContactParent(item.nom);
+                                  console.log('Bouton Contacter cliqué pour:', item.studentName);
+                                  handleContactParent(item.studentName || 'Élève inconnu');
                                 }}
                                 className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 font-medium text-sm px-3 py-1 rounded hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
                               >
@@ -601,11 +631,11 @@ const AdminEcoleDashboard: React.FC = () => {
                   </div>
                   
                   <div className="grid gap-4">
-                    {selectedAlert.details.map((item: any, index: number) => (
-                      <div key={index} className="bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 rounded-lg p-4">
+                    {selectedAlert.details.map((item: AlertDetail, index: number) => (
+                      <div key={index} className="bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-700 rounded-lg p-4">
                         <div className="flex items-center justify-between">
                           <div>
-                            <h3 className="font-medium text-gray-900 dark:text-white">{item.classe}</h3>
+                            <h3 className="font-medium text-gray-900 dark:text-white">{item.className}</h3>
                             <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">
                               <p>{item.periode} • {item.eleves} élèves • {item.enseignant}</p>
                             </div>
@@ -614,8 +644,8 @@ const AdminEcoleDashboard: React.FC = () => {
                             onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
-                              console.log('Bouton Valider cliqué pour:', item.classe);
-                              handleValidateBulletin(item.classe);
+                              console.log('Bouton Valider cliqué pour:', item.className);
+                              handleValidateBulletin(item.className);
                             }}
                             className="flex items-center space-x-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors"
                           >

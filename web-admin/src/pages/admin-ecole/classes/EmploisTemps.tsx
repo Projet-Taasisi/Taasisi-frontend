@@ -6,7 +6,6 @@ import {
   Edit, 
   Trash2, 
   Save,
-  X,
   ChevronLeft,
   ChevronRight,
   BookOpen,
@@ -35,11 +34,10 @@ interface EmploisTempsProps {
   className?: string;
 }
 
-const EmploisTemps: React.FC<EmploisTempsProps> = ({ classeId, className = "5ème Primaire A" }) => {
+const EmploisTemps: React.FC<EmploisTempsProps> = ({ className = "5ème Primaire A" }) => {
   const [selectedWeek, setSelectedWeek] = useState(new Date());
   const [isEditing, setIsEditing] = useState(false);
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [selectedSlot, setSelectedSlot] = useState<{ jour: string; heure: string } | null>(null);
+
 
   // Heures de cours
   const heures = [
@@ -301,9 +299,8 @@ const EmploisTemps: React.FC<EmploisTempsProps> = ({ classeId, className = "5èm
 
   const weekDates = getWeekDates(selectedWeek);
 
-  const handleAddCours = (jour: string, heure: string) => {
-    setSelectedSlot({ jour, heure });
-    setShowAddModal(true);
+  const handleAddCours = (_jour: string, _heure: string) => {
+    alert('Ajouter un cours');
   };
 
   const handleEditCours = (cours: Cours) => {

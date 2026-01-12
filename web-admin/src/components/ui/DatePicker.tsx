@@ -1,7 +1,7 @@
 import React from 'react';
 import { Calendar } from 'lucide-react';
-import { Button } from './button';
-import { Input } from './input';
+
+import { Input } from './Input';
 
 interface DatePickerProps {
   selected?: Date;

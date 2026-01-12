@@ -1,9 +1,10 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import ClasseForm from './ClasseForm';
+import type { Classe } from './ClasseForm';
 
 // Données fictives pour les classes
-const mockClasses = [
+const mockClasses: Classe[] = [
   {
     id: '1',
     name: '6ème A',
@@ -39,7 +40,7 @@ const ClasseFormWrapper: React.FC = () => {
   // Trouver la classe par ID si en mode édition
   const classe = id ? mockClasses.find(c => c.id === id) : undefined;
 
-  const handleSubmit = async (classeData: Partial<typeof mockClasses[0]>) => {
+  const handleSubmit = (classeData: Partial<Classe>) => {
     try {
       if (id) {
         // Mode édition

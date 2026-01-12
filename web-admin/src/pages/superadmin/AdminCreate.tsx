@@ -17,9 +17,8 @@ import {
 import {
   SuperAdminCard,
   SuperAdminButton,
-  SuperAdminInput,
-  SuperAdminAlert
-} from '../../components/ui/superadmin';
+  SuperAdminInput
+} from '../../components/ui/SuperAdmin';
 
 interface School {
   id: number;

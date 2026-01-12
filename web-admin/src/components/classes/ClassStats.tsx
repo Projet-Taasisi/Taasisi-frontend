@@ -1,8 +1,8 @@
 import React from 'react';
 import { Users, TrendingUp, TrendingDown, BookOpen, DollarSign, Calendar, Award, AlertTriangle } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Progress } from '../ui/progress';
-import { Badge } from '../ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/Card';
+import { Progress } from '../ui/Progress';
+import { Badge } from '../ui/Badge';
 
 interface ClassStatistics {
   totalStudents: number;
@@ -48,14 +48,13 @@ interface ClassStatistics {
 }
 
 interface ClassStatsProps {
-  classId: string;
+
   className: string;
   stats: ClassStatistics;
   capacity: number;
 }
 
 const ClassStats: React.FC<ClassStatsProps> = ({
-  classId,
   className,
   stats,
   capacity

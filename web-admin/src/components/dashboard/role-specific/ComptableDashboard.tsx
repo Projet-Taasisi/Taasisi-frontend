@@ -10,9 +10,7 @@ import {
   PieChart,
   Receipt,
   Wallet,
-  CheckCircle,
-  Clock,
-  Users
+  Clock
 } from 'lucide-react';
 import StatCard from '../widgets/StatCard';
 import QuickActionCard from '../widgets/QuickActionCard';

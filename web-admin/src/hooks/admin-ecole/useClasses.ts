@@ -179,6 +179,7 @@ const classesApi = {
   },
 
   deleteClasse: async (id: string): Promise<void> => {
+    void id;
     await new Promise(resolve => setTimeout(resolve, 400));
   },
 
@@ -203,6 +204,7 @@ const classesApi = {
   },
 
   getEmploiTemps: async (classeId: string): Promise<EmploiTempsSlot[]> => {
+    void classeId;
     await new Promise(resolve => setTimeout(resolve, 400));
     return [
       {
@@ -226,10 +228,13 @@ const classesApi = {
   },
 
   updateEmploiTemps: async (classeId: string, emploiTemps: EmploiTempsSlot[]): Promise<void> => {
+    void classeId;
+    void emploiTemps;
     await new Promise(resolve => setTimeout(resolve, 600));
   },
 
   getElevesClasse: async (classeId: string) => {
+    void classeId;
     await new Promise(resolve => setTimeout(resolve, 400));
     return [
       {
@@ -243,10 +248,14 @@ const classesApi = {
   },
 
   assignEleveToClasse: async (eleveId: string, classeId: string): Promise<void> => {
+    void eleveId;
+    void classeId;
     await new Promise(resolve => setTimeout(resolve, 500));
   },
 
   removeEleveFromClasse: async (eleveId: string, classeId: string): Promise<void> => {
+    void eleveId;
+    void classeId;
     await new Promise(resolve => setTimeout(resolve, 400));
   }
 };

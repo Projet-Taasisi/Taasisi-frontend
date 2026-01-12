@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Send, Users, FileText, Calendar, Upload, X, Plus } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Select } from '../ui/select';
-import { Badge } from '../ui/badge';
-import { Textarea } from '../ui/textarea';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog';
+import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
+import { Select } from '../ui/Select';
+import { Badge } from '../ui/Badge';
+import { Textarea } from '../ui/Textarea';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/Dialog';
 // import { useAuth } from '../../contexts/AuthContext'; // Removed unused import
 
 interface Recipient {

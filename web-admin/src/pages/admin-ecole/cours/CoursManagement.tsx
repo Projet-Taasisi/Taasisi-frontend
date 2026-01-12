@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
 import { BookOpen, Plus, Search, Edit, Trash2, Users, Clock, Calendar, X, Save } from 'lucide-react';
 import { useAdminEcoleAuth } from '../../../hooks/admin-ecole/useAdminEcoleAuth';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
 interface Cours {
   id: string;
   nom: string;
   code: string;
   niveau: string;
-  classe: string;
+  className: string;
   enseignant: {
     id: string;
-    nom: string;
-    prenom: string;
+    lastName: string;
+    firstName: string;
   };
   heuresParSemaine: number;
   coefficient: number;
@@ -28,13 +28,13 @@ interface PlanningCours {
   heureDebut: string;
   heureFin: string;
   salle: string;
-  classe: string;
+  className: string;
 }
 
 interface Enseignant {
   id: string;
-  nom: string;
-  prenom: string;
+  lastName: string;
+  firstName: string;
   email: string;
   specialites: string[];
   coursAssignes: string[];
@@ -45,7 +45,7 @@ interface NouveauCours {
   nom: string;
   code: string;
   niveau: string;
-  classe: string;
+  className: string;
   enseignantId: string;
   heuresParSemaine: number;
   coefficient: number;
@@ -58,7 +58,7 @@ interface NouveauCreneau {
   heureDebut: string;
   heureFin: string;
   salle: string;
-  classe: string;
+  className: string;
 }
 
 type CoursView = 'dashboard' | 'liste' | 'planning' | 'enseignants';
@@ -77,7 +77,7 @@ const CoursManagement: React.FC = () => {
     nom: '',
     code: '',
     niveau: '',
-    classe: '',
+    className: '',
     enseignantId: '',
     heuresParSemaine: 1,
     coefficient: 1,
@@ -89,7 +89,7 @@ const CoursManagement: React.FC = () => {
     heureDebut: '08:00',
     heureFin: '09:30',
     salle: '',
-    classe: ''
+    className: ''
   });
 
   // Données mockées
@@ -99,11 +99,11 @@ const CoursManagement: React.FC = () => {
       nom: 'Mathématiques',
       code: 'MATH101',
       niveau: 'Primaire',
-      classe: '6ème Année',
+      className: '6ème Année',
       enseignant: {
         id: '1',
-        nom: 'Mukendi',
-        prenom: 'Jean'
+        lastName: 'Mukendi',
+        firstName: 'Jean'
       },
       heuresParSemaine: 6,
       coefficient: 4,
@@ -116,11 +116,11 @@ const CoursManagement: React.FC = () => {
       nom: 'Français',
       code: 'FR101',
       niveau: 'Primaire',
-      classe: '6ème Année',
+      className: '6ème Année',
       enseignant: {
         id: '2',
-        nom: 'Kabongo',
-        prenom: 'Marie'
+        lastName: 'Kabongo',
+        firstName: 'Marie'
       },
       heuresParSemaine: 8,
       coefficient: 4,
@@ -133,11 +133,11 @@ const CoursManagement: React.FC = () => {
       nom: 'Sciences',
       code: 'SCI101',
       niveau: 'Primaire',
-      classe: '5ème Année',
+      className: '5ème Année',
       enseignant: {
         id: '3',
-        nom: 'Tshisekedi',
-        prenom: 'Paul'
+        lastName: 'Tshisekedi',
+        firstName: 'Paul'
       },
       heuresParSemaine: 4,
       coefficient: 3,
@@ -150,8 +150,8 @@ const CoursManagement: React.FC = () => {
   const mockEnseignants: Enseignant[] = [
     {
       id: '1',
-      nom: 'Mukendi',
-      prenom: 'Jean',
+      lastName: 'Mukendi',
+      firstName: 'Jean',
       email: 'jean.mukendi@ecole.cd',
       specialites: ['Mathématiques', 'Physique'],
       coursAssignes: ['1', '3'],
@@ -159,8 +159,8 @@ const CoursManagement: React.FC = () => {
     },
     {
       id: '2',
-      nom: 'Kabila',
-      prenom: 'Marie',
+      lastName: 'Kabila',
+      firstName: 'Marie',
       email: 'marie.kabila@ecole.cd',
       specialites: ['Français', 'Littérature'],
       coursAssignes: ['2'],
@@ -168,8 +168,8 @@ const CoursManagement: React.FC = () => {
     },
     {
       id: '3',
-      nom: 'Tshisekedi',
-      prenom: 'Paul',
+      lastName: 'Tshisekedi',
+      firstName: 'Paul',
       email: 'paul.tshisekedi@ecole.cd',
       specialites: ['Histoire', 'Géographie'],
       coursAssignes: ['4'],
@@ -177,8 +177,8 @@ const CoursManagement: React.FC = () => {
     },
     {
       id: '4',
-      nom: 'Lumumba',
-      prenom: 'Patrice',
+      lastName: 'Lumumba',
+      firstName: 'Patrice',
       email: 'patrice.lumumba@ecole.cd',
       specialites: ['Sciences Naturelles', 'Biologie'],
       coursAssignes: [],
@@ -194,7 +194,7 @@ const CoursManagement: React.FC = () => {
       heureDebut: '08:00',
       heureFin: '09:30',
       salle: 'Salle A1',
-      classe: '6ème Année'
+      className: '6ème Année'
     },
     {
       id: '2',
@@ -203,7 +203,7 @@ const CoursManagement: React.FC = () => {
       heureDebut: '09:45',
       heureFin: '11:15',
       salle: 'Salle B2',
-      classe: '5ème Année'
+      className: '5ème Année'
     },
     {
       id: '3',
@@ -212,7 +212,7 @@ const CoursManagement: React.FC = () => {
       heureDebut: '10:00',
       heureFin: '11:30',
       salle: 'Salle A1',
-      classe: '6ème Année'
+      className: '6ème Année'
     },
     {
       id: '4',
@@ -221,7 +221,7 @@ const CoursManagement: React.FC = () => {
       heureDebut: '14:00',
       heureFin: '15:30',
       salle: 'Laboratoire',
-      classe: '6ème Année'
+      className: '6ème Année'
     },
     {
       id: '5',
@@ -230,7 +230,7 @@ const CoursManagement: React.FC = () => {
       heureDebut: '08:00',
       heureFin: '09:30',
       salle: 'Salle C3',
-      classe: '4ème Année'
+      className: '4ème Année'
     },
     {
       id: '6',
@@ -239,7 +239,7 @@ const CoursManagement: React.FC = () => {
       heureDebut: '13:30',
       heureFin: '15:00',
       salle: 'Salle B2',
-      classe: '5ème Année'
+      className: '5ème Année'
     }
   ];
 
@@ -253,7 +253,7 @@ const CoursManagement: React.FC = () => {
   const filteredCours = mockCours.filter(cours => {
     const matchSearch = cours.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
                        cours.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                       `${cours.enseignant.prenom} ${cours.enseignant.nom}`.toLowerCase().includes(searchTerm.toLowerCase());
+                       `${cours.enseignant.firstName} ${cours.enseignant.lastName}`.toLowerCase().includes(searchTerm.toLowerCase());
     const matchNiveau = niveauFilter === 'all' || cours.niveau === niveauFilter;
     const matchStatut = statutFilter === 'all' || cours.statut === statutFilter;
     
@@ -265,7 +265,7 @@ const CoursManagement: React.FC = () => {
   };
 
   const handleSaveNouveauCours = () => {
-    if (!nouveauCours.nom || !nouveauCours.code || !nouveauCours.niveau || !nouveauCours.classe || !nouveauCours.enseignantId) {
+    if (!nouveauCours.nom || !nouveauCours.code || !nouveauCours.niveau || !nouveauCours.className || !nouveauCours.enseignantId) {
       alert('Veuillez remplir tous les champs obligatoires');
       return;
     }
@@ -275,7 +275,7 @@ const CoursManagement: React.FC = () => {
       nom: '',
       code: '',
       niveau: '',
-      classe: '',
+      className: '',
       enseignantId: '',
       heuresParSemaine: 1,
       coefficient: 1,
@@ -292,7 +292,7 @@ const CoursManagement: React.FC = () => {
   };
 
   const handleSaveNouveauCreneau = () => {
-    if (!nouveauCreneau.coursId || !nouveauCreneau.salle || !nouveauCreneau.classe) {
+    if (!nouveauCreneau.coursId || !nouveauCreneau.salle || !nouveauCreneau.className) {
       alert('Veuillez remplir tous les champs obligatoires');
       return;
     }
@@ -304,7 +304,7 @@ const CoursManagement: React.FC = () => {
       heureDebut: '08:00',
       heureFin: '09:30',
       salle: '',
-      classe: ''
+      className: ''
     });
   };
 
@@ -316,13 +316,13 @@ const CoursManagement: React.FC = () => {
       heureDebut: creneau.heureDebut,
       heureFin: creneau.heureFin,
       salle: creneau.salle,
-      classe: creneau.classe
+      className: creneau.className
     });
     setShowEditCreneauModal(true);
   };
 
   const handleSaveEditCreneau = () => {
-    if (!nouveauCreneau.coursId || !nouveauCreneau.salle || !nouveauCreneau.classe) {
+    if (!nouveauCreneau.coursId || !nouveauCreneau.salle || !nouveauCreneau.className) {
       alert('Veuillez remplir tous les champs obligatoires');
       return;
     }
@@ -335,7 +335,7 @@ const CoursManagement: React.FC = () => {
       heureDebut: '08:00',
       heureFin: '09:30',
       salle: '',
-      classe: ''
+      className: ''
     });
   };
 
@@ -352,7 +352,7 @@ const CoursManagement: React.FC = () => {
       heureDebut: heure,
       heureFin: getNextHour(heure),
       salle: '',
-      classe: ''
+      className: ''
     });
     setShowNouveauCreneauModal(true);
   };
@@ -451,7 +451,7 @@ const CoursManagement: React.FC = () => {
                   <div>
                     <h4 className="font-medium text-gray-900 dark:text-white">{cours.nom}</h4>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      {cours.classe} • {cours.enseignant.prenom} {cours.enseignant.nom}
+                      {cours.className} • {cours.enseignant.firstName} {cours.enseignant.lastName}
                     </p>
                   </div>
                 </div>
@@ -527,10 +527,10 @@ const CoursManagement: React.FC = () => {
                                     {coursInfo.nom}
                                   </div>
                                   <div className="text-xs text-emerald-700 dark:text-emerald-300 mt-1">
-                                    {cours.classe} • {cours.salle}
+                                    {cours.className} • {cours.salle}
                                   </div>
                                   <div className="text-xs text-emerald-600 dark:text-emerald-400">
-                                    {coursInfo.enseignant.prenom} {coursInfo.enseignant.nom}
+                                    {coursInfo.enseignant.firstName} {coursInfo.enseignant.lastName}
                                   </div>
                                   <div className="text-xs text-emerald-500 dark:text-emerald-500 mt-1">
                                     {cours.heureDebut} - {cours.heureFin}
@@ -578,7 +578,7 @@ const CoursManagement: React.FC = () => {
                   <div className="w-3 h-3 bg-emerald-500 rounded-full"></div>
                   <div className="flex-1">
                     <div className="text-sm font-medium text-gray-900 dark:text-white">
-                      {cours.nom} - {planning.classe}
+                      {cours.nom} - {planning.className}
                     </div>
                     <div className="text-xs text-gray-600 dark:text-gray-400">
                       {planning.jour.charAt(0).toUpperCase() + planning.jour.slice(1)} • {planning.heureDebut}-{planning.heureFin} • {planning.salle}
@@ -673,12 +673,12 @@ const CoursManagement: React.FC = () => {
                   <div className="flex items-center space-x-4">
                     <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-full flex items-center justify-center">
                       <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                        {enseignant.prenom.charAt(0)}{enseignant.nom.charAt(0)}
+                        {enseignant.firstName.charAt(0)}{enseignant.lastName.charAt(0)}
                       </span>
                     </div>
                     <div>
                       <h4 className="text-lg font-medium text-gray-900 dark:text-white">
-                        {enseignant.prenom} {enseignant.nom}
+                        {enseignant.firstName} {enseignant.lastName}
                       </h4>
                       <p className="text-sm text-gray-600 dark:text-gray-400">{enseignant.email}</p>
                       <div className="flex items-center space-x-2 mt-1">
@@ -711,7 +711,7 @@ const CoursManagement: React.FC = () => {
                                 {cours.nom}
                               </div>
                               <div className="text-xs text-gray-600 dark:text-gray-400">
-                                {cours.classe} • {cours.heuresParSemaine}h/sem
+                                {cours.className} • {cours.heuresParSemaine}h/sem
                               </div>
                             </div>
                             <button
@@ -747,7 +747,7 @@ const CoursManagement: React.FC = () => {
                       .filter(cours => !enseignant.coursAssignes.includes(cours.id))
                       .map(cours => (
                         <option key={cours.id} value={cours.id}>
-                          {cours.nom} - {cours.classe}
+                          {cours.nom} - {cours.className}
                         </option>
                       ))}
                   </select>
@@ -846,11 +846,11 @@ const CoursManagement: React.FC = () => {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm text-gray-900 dark:text-white">
-                      {cours.enseignant.prenom} {cours.enseignant.nom}
+                      {cours.enseignant.firstName} {cours.enseignant.lastName}
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900 dark:text-white">{cours.classe}</div>
+                    <div className="text-sm text-gray-900 dark:text-white">{cours.className}</div>
                     <div className="text-sm text-gray-500 dark:text-gray-400">{cours.niveau}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
@@ -992,8 +992,8 @@ const CoursManagement: React.FC = () => {
                       Classe *
                     </label>
                     <select
-                      value={nouveauCours.classe}
-                      onChange={(e) => handleNouveauCoursChange('classe', e.target.value)}
+                      value={nouveauCours.className}
+                      onChange={(e) => handleNouveauCoursChange('className', e.target.value)}
                       className="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                     >
                       <option value="">Sélectionner une classe</option>
@@ -1018,7 +1018,7 @@ const CoursManagement: React.FC = () => {
                       <option value="">Sélectionner un enseignant</option>
                       {mockEnseignants.map(enseignant => (
                         <option key={enseignant.id} value={enseignant.id}>
-                          {enseignant.prenom} {enseignant.nom}
+                          {enseignant.firstName} {enseignant.lastName}
                         </option>
                       ))}
                     </select>
@@ -1117,7 +1117,7 @@ const CoursManagement: React.FC = () => {
                     <option value="">Sélectionner un cours</option>
                     {mockCours.map(cours => (
                       <option key={cours.id} value={cours.id}>
-                        {cours.nom} - {cours.classe}
+                        {cours.nom} - {cours.className}
                       </option>
                     ))}
                   </select>
@@ -1147,8 +1147,8 @@ const CoursManagement: React.FC = () => {
                       Classe *
                     </label>
                     <select
-                      value={nouveauCreneau.classe}
-                      onChange={(e) => handleNouveauCreneauChange('classe', e.target.value)}
+                      value={nouveauCreneau.className}
+                      onChange={(e) => handleNouveauCreneauChange('className', e.target.value)}
                       className="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                     >
                       <option value="">Sélectionner une classe</option>
@@ -1270,7 +1270,7 @@ const CoursManagement: React.FC = () => {
                       <option value="">Sélectionner un cours</option>
                       {mockCours.map(cours => (
                         <option key={cours.id} value={cours.id}>
-                          {cours.nom} - {cours.classe}
+                          {cours.nom} - {cours.className}
                         </option>
                       ))}
                     </select>
@@ -1300,8 +1300,8 @@ const CoursManagement: React.FC = () => {
                         Classe *
                       </label>
                       <select
-                        value={nouveauCreneau.classe}
-                        onChange={(e) => handleNouveauCreneauChange('classe', e.target.value)}
+                        value={nouveauCreneau.className}
+                        onChange={(e) => handleNouveauCreneauChange('className', e.target.value)}
                         className="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                       >
                         <option value="">Sélectionner une classe</option>

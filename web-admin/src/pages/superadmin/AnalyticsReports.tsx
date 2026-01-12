@@ -8,15 +8,9 @@ import {
   GraduationCap,
   Building,
   DollarSign,
-  Calendar,
   Download,
-  RefreshCw,
-  Filter,
-  Eye,
   Target,
-  Award,
-  Clock,
-  Zap
+  Award
 } from 'lucide-react';
 import {
   SuperAdminCard,
@@ -24,7 +18,7 @@ import {
   SuperAdminBadge,
   SuperAdminStats,
   SuperAdminRefreshButton
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface AnalyticsData {
   performance: {
@@ -151,7 +145,7 @@ const AnalyticsReports: React.FC = () => {
         <div className="flex items-center space-x-3">
           <select
             value={timeRange}
-            onChange={(e) => setTimeRange(e.target.value as any)}
+            onChange={(e) => setTimeRange(e.target.value as 'month' | 'quarter' | 'year')}
             className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
           >
             <option value="month">Ce mois</option>
@@ -177,28 +171,28 @@ const AnalyticsReports: React.FC = () => {
           title="Réussite Académique"
           value={`${analytics.performance.academicSuccess}%`}
           change={{ value: 5.2, type: 'increase', period: 'mois' }}
-          icon={<Award className="w-6 h-6" />}
+          icon={ Award }
           variant="success"
         />
         <SuperAdminStats
           title="Rétention Étudiants"
           value={`${analytics.performance.studentRetention}%`}
           change={{ value: 2.1, type: 'increase', period: 'mois' }}
-          icon={<Users className="w-6 h-6" />}
+          icon={ Users }
           variant="info"
         />
         <SuperAdminStats
           title="Satisfaction Enseignants"
           value={`${analytics.performance.teacherSatisfaction}%`}
           change={{ value: 3.5, type: 'increase', period: 'mois' }}
-          icon={<GraduationCap className="w-6 h-6" />}
+          icon={ GraduationCap }
           variant="warning"
         />
         <SuperAdminStats
           title="Satisfaction Parents"
           value={`${analytics.performance.parentSatisfaction}%`}
           change={{ value: 4.2, type: 'increase', period: 'mois' }}
-          icon={<Target className="w-6 h-6" />}
+          icon={ Target }
           variant="default"
         />
       </div>

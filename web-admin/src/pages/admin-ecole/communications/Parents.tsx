@@ -7,28 +7,24 @@ import {
   Phone,
   Mail,
   Search,
-  Filter,
-  Plus,
   Send,
   Eye,
-  Download,
   Clock,
-  CheckCircle,
-  AlertCircle
+  CheckCircle
 } from 'lucide-react';
 import { useAdminEcoleAuth } from '../../../hooks/admin-ecole/useAdminEcoleAuth';
 
 interface Parent {
   id: string;
-  nom: string;
-  prenom: string;
+  lastName: string;
+  firstName: string;
   email: string;
   telephone: string;
   enfants: {
     id: string;
-    nom: string;
-    prenom: string;
-    classe: string;
+    lastName: string;
+    firstName: string;
+    className: string;
   }[];
   dernierContact: string;
   statut: 'actif' | 'inactif';
@@ -49,7 +45,7 @@ interface CommunicationParent {
 }
 
 const Parents: React.FC = () => {
-  const { user } = useAdminEcoleAuth();
+  useAdminEcoleAuth();
   const [activeTab, setActiveTab] = useState<'parents' | 'communications' | 'rapports'>('parents');
   const [searchTerm, setSearchTerm] = useState('');
   const [statutFilter, setStatutFilter] = useState<string>('all');
@@ -59,13 +55,13 @@ const Parents: React.FC = () => {
   const mockParents: Parent[] = [
     {
       id: '1',
-      nom: 'Mukendi',
-      prenom: 'Marie',
+      lastName: 'Mukendi',
+      firstName: 'Marie',
       email: 'marie.mukendi@email.com',
       telephone: '+243 81 234 5678',
       enfants: [
-        { id: '1', nom: 'Mukendi', prenom: 'Jean', classe: '6ème A' },
-        { id: '2', nom: 'Mukendi', prenom: 'Grace', classe: '4ème B' }
+        { id: '1', lastName: 'Mukendi', firstName: 'Jean', className: '6ème A' },
+        { id: '2', lastName: 'Mukendi', firstName: 'Grace', className: '4ème B' }
       ],
       dernierContact: '2024-01-15',
       statut: 'actif',
@@ -73,12 +69,12 @@ const Parents: React.FC = () => {
     },
     {
       id: '2',
-      nom: 'Kabongo',
-      prenom: 'Pierre',
+      lastName: 'Kabongo',
+      firstName: 'Pierre',
       email: 'p.kabongo@email.com',
       telephone: '+243 82 345 6789',
       enfants: [
-        { id: '3', nom: 'Kabongo', prenom: 'Sarah', classe: '5ème C' }
+        { id: '3', lastName: 'Kabongo', firstName: 'Sarah', className: '5ème C' }
       ],
       dernierContact: '2024-01-12',
       statut: 'actif',
@@ -86,12 +82,12 @@ const Parents: React.FC = () => {
     },
     {
       id: '3',
-      nom: 'Tshala',
-      prenom: 'Claudine',
+      lastName: 'Tshala',
+      firstName: 'Claudine',
       email: 'claudine.tshala@email.com',
       telephone: '+243 83 456 7890',
       enfants: [
-        { id: '4', nom: 'Tshala', prenom: 'David', classe: '3ème A' }
+        { id: '4', lastName: 'Tshala', firstName: 'David', className: '3ème A' }
       ],
       dernierContact: '2024-01-08',
       statut: 'inactif',
@@ -138,12 +134,12 @@ const Parents: React.FC = () => {
 
   // Filtrage
   const filteredParents = mockParents.filter(parent => {
-    const matchesSearch = parent.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         parent.prenom.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    const matchesSearch = parent.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         parent.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          parent.email.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatut = statutFilter === 'all' || parent.statut === statutFilter;
     const matchesClasse = classeFilter === 'all' || 
-                         parent.enfants.some(enfant => enfant.classe === classeFilter);
+                         parent.enfants.some(enfant => enfant.className === classeFilter);
     
     return matchesSearch && matchesStatut && matchesClasse;
   });
@@ -299,7 +295,7 @@ const Parents: React.FC = () => {
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div>
                       <div className="text-sm font-medium text-gray-900 dark:text-white">
-                        {parent.prenom} {parent.nom}
+                        {parent.firstName} {parent.lastName}
                       </div>
                       <div className="text-sm text-gray-500 dark:text-gray-400">
                         {parent.email}
@@ -310,9 +306,9 @@ const Parents: React.FC = () => {
                     <div className="space-y-1">
                       {parent.enfants.map((enfant) => (
                         <div key={enfant.id} className="text-sm text-gray-900 dark:text-white">
-                          {enfant.prenom} {enfant.nom}
+                          {enfant.firstName} {enfant.lastName}
                           <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">
-                            ({enfant.classe})
+                            ({enfant.className})
                           </span>
                         </div>
                       ))}
@@ -419,7 +415,7 @@ const Parents: React.FC = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                      {parent ? `${parent.prenom} ${parent.nom}` : 'Parent inconnu'}
+                      {parent ? `${parent.firstName} ${parent.lastName}` : 'Parent inconnu'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center text-sm text-gray-900 dark:text-white">

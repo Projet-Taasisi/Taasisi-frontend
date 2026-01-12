@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import LoadingSpinner from '../ui/LoadingSpinner';
+import { LoadingSpinner } from '../ui/LoadingSpinner';
 
 const RoleBasedRedirect: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading, isAuthenticated } = useAuth();

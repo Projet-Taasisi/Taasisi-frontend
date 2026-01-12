@@ -3,7 +3,7 @@ import { adminEcoleClasses } from '../../../styles/admin-ecole-theme';
 
 interface AdminEcoleBadgeProps {
   children: React.ReactNode;
-  variant?: 'primary' | 'success' | 'warning' | 'error' | 'info' | 'school';
+  variant?: 'primary' | 'success' | 'warning' | 'error' | 'info' | 'school' | 'neutral';
   size?: 'sm' | 'md' | 'lg';
   icon?: React.ComponentType<{ className?: string }>;
   className?: string;
@@ -25,6 +25,7 @@ export const AdminEcoleBadge: React.FC<AdminEcoleBadgeProps> = ({
     error: adminEcoleClasses.badge.error,
     info: 'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-300',
     school: adminEcoleClasses.badge.school,
+    neutral: 'bg-slate-100 text-slate-800 dark:bg-slate-900/20 dark:text-slate-300',
   };
   
   const sizeClasses = {
@@ -41,4 +42,4 @@ export const AdminEcoleBadge: React.FC<AdminEcoleBadgeProps> = ({
   );
 };
 
-export default AdminEcoleBadge;
+

@@ -11,7 +11,7 @@ interface TypographyProps {
   as?: React.ElementType;
 }
 
-const Typography: React.FC<TypographyProps> = ({
+export const Typography: React.FC<TypographyProps> = ({
   children,
   variant = 'body',
   color = 'primary',
@@ -143,4 +143,4 @@ const Typography: React.FC<TypographyProps> = ({
   );
 };
 
-export default Typography;
+

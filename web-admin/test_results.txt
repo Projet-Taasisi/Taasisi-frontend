@@ -1,0 +1,96 @@
+﻿
+> web-admin@0.0.0 test
+> vitest
+
+
+[1m[44m DEV [49m[22m [34mv3.2.4 [39m[90mC:/Users/VMT/Projet_Taasisi/Odyssey/Ecole/Taasisi-frontend/web-admin[39m
+
+ [32mÔ£ô[39m src/hooks/__tests__/useAuth.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 194[2mms[22m[39m
+ [32mÔ£ô[39m src/contexts/__tests__/ThemeContext.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 521[2mms[22m[39m
+ [32mÔ£ô[39m src/components/ui/__tests__/Button.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 620[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m Button Component[2m > [22mrenders with default props [33m 352[2mms[22m[39m
+ [32mÔ£ô[39m src/components/ui/__tests__/Modal.test.tsx [2m([22m[2m19 tests[22m[2m)[22m[33m 1018[2mms[22m[39m
+   [33m[2mÔ£ô[22m[39m Modal Component[2m > [22mrendering[2m > [22mrenders when isOpen is true [33m 311[2mms[22m[39m
+ [32mÔ£ô[39m src/components/ui/__tests__/Input.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 471[2mms[22m[39m
+ [32mÔ£ô[39m src/components/ui/__tests__/Card.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 469[2mms[22m[39m
+ [32mÔ£ô[39m src/components/ui/__tests__/Badge.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 289[2mms[22m[39m
+ [32mÔ£ô[39m src/components/ui/__tests__/LoadingSpinner.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 247[2mms[22m[39m
+ [32mÔ£ô[39m src/types/__tests__/auth.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32mÔ£ô[39m src/utils/__tests__/roleHelpers.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+node.exe : [90mstderr[2m | src/services/_
+_tests__/AuthService.test.ts[2m > 
+[22m[2mAuthService[2m > 
+[22m[2mgetStoredUser[2m > 
+[22m[2mreturns null when invalid JSON is 
+stored
+Au caractère C:\Users\VMT\AppData\Roaming\n
+pm\npm.ps1:24 : 5
++     & "node$exe"  
+"$basedir/node_modules/npm/bin/npm-cli.js" 
+$args
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified 
+   : ([90mstderr[2m... JSON is stored:S  
+  tring) [], RemoteException
+    + FullyQualifiedErrorId : NativeComman 
+   dError
+ 
+[22m[39mErreur parsing utilisateur: 
+SyntaxError: Unexpected token 'i', 
+"invalid-json" is not valid JSON
+    at JSON.parse (<anonymous>)
+    at Function.getStoredUser [90m(C:\User
+s\VMT\Projet_Taasisi\Odyssey\Ecole\Taasisi-
+frontend\web-admin\[39msrc\services\AuthSe
+rvice.ts:235:29[90m)[39m
+    at [90mC:\Users\VMT\Projet_Taasisi\Ody
+ssey\Ecole\Taasisi-frontend\web-admin\[39m
+src\services\__tests__\AuthService.test.ts:
+107:26
+    at [90mfile:///C:/Users/VMT/Projet_Taa
+sisi/Odyssey/Ecole/Taasisi-frontend/web-adm
+in/[39mnode_modules/[4m@vitest[24m/runne
+r/dist/chunk-hooks.js:155:11
+    at [90mfile:///C:/Users/VMT/Projet_Taa
+sisi/Odyssey/Ecole/Taasisi-frontend/web-adm
+in/[39mnode_modules/[4m@vitest[24m/runne
+r/dist/chunk-hooks.js:752:26
+    at [90mfile:///C:/Users/VMT/Projet_Taa
+sisi/Odyssey/Ecole/Taasisi-frontend/web-adm
+in/[39mnode_modules/[4m@vitest[24m/runne
+r/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///C:/User
+s/VMT/Projet_Taasisi/Odyssey/Ecole/Taasisi-
+frontend/web-admin/[39mnode_modules/[4m@v
+itest[24m/runner/dist/chunk-hooks.js:1863:
+10[90m)[39m
+    at runTest [90m(file:///C:/Users/VMT/P
+rojet_Taasisi/Odyssey/Ecole/Taasisi-fronten
+d/web-admin/[39mnode_modules/[4m@vitest[
+24m/runner/dist/chunk-hooks.js:1574:12[90m
+)[39m
+[90m    at processTicksAndRejections (node
+:internal/process/task_queues:95:5)[39m
+
+ [32mÔ£ô[39m src/services/__tests__/AuthService.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m11 passed[39m[22m[90m (11)[39m
+[2m      Tests [22m [1m[32m134 passed[39m[22m[90m (134)[39m
+[2m   Start at [22m 19:27:12
+[2m   Duration [22m 35.23s[2m (transform 2.39s, setup 11.19s, collect 13.56s, tests 3.94s, environment 71.20s, prepare 22.55s)[22m
+
+[1m[42m PASS [49m[22m [32mWaiting for file changes...[39m
+       [2mpress [22m[1mh[22m[2m to show help[22m[2m, [22m[2mpress [22m[1mq[22m[2m to quit[22m
+c[3J[1m[44m RERUN [49m[22m [34m[2msrc/components/ui/Card.tsx [22m[34mx1 [34m[39m
+
+ [32mÔ£ô[39m src/components/ui/__tests__/Card.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 313[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m13 passed[39m[22m[90m (13)[39m
+[2m   Start at [22m 19:37:48
+[2m   Duration [22m 1.98s
+
+[1m[42m PASS [49m[22m [32mWaiting for file changes...[39m
+       [2mpress [22m[1mh[22m[2m to show help[22m[2m, [22m[2mpress [22m[1mq[22m[2m to quit[22m

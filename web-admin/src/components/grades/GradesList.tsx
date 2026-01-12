@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Edit, Trash2, Eye, FileText, Download, MoreVertical, Calendar, User, BookOpen } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Badge } from '../ui/badge';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu';
-import { Alert, AlertDescription } from '../ui/alert';
+import { Button } from '../ui/Button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/Card';
+import { Badge } from '../ui/Badge';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/DropdownMenu';
+import { Alert, AlertDescription } from '../ui/Alert';
 
 interface Grade {
   id: string;

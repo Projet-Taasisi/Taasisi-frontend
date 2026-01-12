@@ -1,21 +1,13 @@
 import React, { useState } from 'react';
 import { 
   Search,
-  Filter,
   Plus,
-  Download,
-  Upload,
   Edit,
   Trash2,
   Eye,
   Calendar,
   Clock,
   CheckCircle,
-  XCircle,
-  AlertCircle,
-  Save,
-  X,
-  Check,
   Play,
   Pause,
   Square
@@ -57,8 +49,6 @@ const PeriodesAcademiques: React.FC = () => {
   const [selectedAnnee, setSelectedAnnee] = useState('');
   const [selectedStatut, setSelectedStatut] = useState('');
   const [selectedType, setSelectedType] = useState('');
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [editingPeriode, setEditingPeriode] = useState<PeriodeAcademique | null>(null);
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
 
   // Données fictives
@@ -208,13 +198,13 @@ const PeriodesAcademiques: React.FC = () => {
   const handleAddPeriode = () => {
     console.log('Ajout nouvelle période');
     window.alert(`➕ Nouvelle Période Académique\n\n📋 Informations requises:\n• Nom de la période\n• Dates début/fin\n• Type (Trimestre/Semestre)\n• Vacances associées\n• Périodes d'évaluation\n\n✅ Formulaire d'ajout ouvert`);
-    setShowAddModal(true);
+    // setShowAddModal(true);
   };
 
   const handleEditPeriode = (periode: PeriodeAcademique) => {
     console.log('Modification période:', periode.id);
     window.alert(`✏️ Modification de ${periode.nom}\n\n📝 Éléments modifiables:\n• Dates début/fin\n• Vacances\n• Périodes d'évaluation\n• Description\n\n✅ Éditeur ouvert`);
-    setEditingPeriode(periode);
+    // setEditingPeriode(periode);
   };
 
   const handleDeletePeriode = (periodeId: string) => {

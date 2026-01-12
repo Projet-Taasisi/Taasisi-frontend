@@ -4,8 +4,8 @@ import {
   SuperAdminButton, 
   SuperAdminBadge,
   SuperAdminAlert 
-} from '../../components/ui/superadmin';
-import { Download, Package, RefreshCw, CheckCircle, Clock } from 'lucide-react';
+} from '../../components/ui/SuperAdmin';
+import { Download, Package, RefreshCw, CheckCircle, Clock, AlertTriangle } from 'lucide-react';
 
 interface SystemUpdate {
   id: string;

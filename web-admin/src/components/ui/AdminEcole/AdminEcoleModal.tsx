@@ -10,19 +10,19 @@ interface AdminEcoleModalProps {
   title?: string;
   children: React.ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl';
-  showCloseButton?: boolean;
+
   closeOnOverlayClick?: boolean;
   footer?: React.ReactNode;
   className?: string;
 }
 
-const AdminEcoleModal: React.FC<AdminEcoleModalProps> = ({
+export const AdminEcoleModal: React.FC<AdminEcoleModalProps> = ({
   isOpen,
   onClose,
   title,
   children,
   size = 'md',
-  showCloseButton = true,
+
   closeOnOverlayClick = true,
   footer,
   className
@@ -117,7 +117,7 @@ interface AdminEcoleConfirmModalProps {
   message: string;
   confirmText?: string;
   cancelText?: string;
-  variant?: 'danger' | 'warning' | 'info';
+  variant?: 'error' | 'warning' | 'info';
   loading?: boolean;
 }
 
@@ -136,7 +136,7 @@ export const AdminEcoleConfirmModal: React.FC<AdminEcoleConfirmModalProps> = ({
     onConfirm();
   };
 
-  const confirmVariant = variant === 'danger' ? 'danger' : 'primary';
+  const confirmVariant = variant === 'error' ? 'error' : 'primary';
 
   return (
     <AdminEcoleModal
@@ -170,4 +170,4 @@ export const AdminEcoleConfirmModal: React.FC<AdminEcoleConfirmModalProps> = ({
   );
 };
 
-export default AdminEcoleModal;
+

@@ -1,8 +1,8 @@
 export interface User {
   id: string;
   uuid: string;
-  nom: string;
-  prenom: string;
+  lastName: string;
+  firstName: string;
   nom_complet: string;
   email?: string;
   numero_telephone?: string;
@@ -60,7 +60,7 @@ export interface LoginCredentials {
 export interface VerifyOTPCredentials {
   phoneNumber: string;
   code: string;
-  confirmationResult?: any;
+  confirmationResult?: unknown;
 }
 
 export interface AuthResponse {

@@ -5,7 +5,6 @@ import {
   Users, 
   GraduationCap, 
   TrendingUp, 
-  AlertTriangle,
   DollarSign,
   Calendar,
   BarChart3,

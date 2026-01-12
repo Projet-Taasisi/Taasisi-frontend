@@ -1,7 +1,7 @@
 import React from 'react';
-import { Student } from '../../hooks/admin-ecole/useStudents';
-import AdminEcoleForm, { FormField, useAdminEcoleForm } from '../ui/admin-ecole/AdminEcoleForm';
-import AdminEcoleButton from '../ui/admin-ecole/AdminEcoleButton';
+import { type Student } from '../../hooks/admin-ecole/useStudents';
+import AdminEcoleForm, { type FormField, useAdminEcoleForm } from '../ui/AdminEcole/AdminEcoleForm';
+import { AdminEcoleButton } from '../ui/AdminEcole/AdminEcoleButton';
 
 interface EleveFormProps {
   student?: Student;
@@ -9,6 +9,24 @@ interface EleveFormProps {
   onCancel: () => void;
   loading?: boolean;
 }
+
+type EleveFormValues = {
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+  gender: 'M' | 'F';
+  classId: string;
+  level: string;
+  status: 'active' | 'inactive' | 'transferred' | 'graduated';
+  parentName: string;
+  parentPhone: string;
+  parentEmail: string;
+  address: string;
+  medicalInfo: string;
+  emergencyContact: string;
+  emergencyPhone: string;
+  [key: string]: any;
+};
 
 const EleveForm: React.FC<EleveFormProps> = ({
   student,
@@ -18,14 +36,14 @@ const EleveForm: React.FC<EleveFormProps> = ({
 }) => {
   const isEditing = !!student;
 
-  const initialValues = {
+  const initialValues: EleveFormValues = {
     firstName: student?.firstName || '',
     lastName: student?.lastName || '',
     dateOfBirth: student?.dateOfBirth || '',
-    gender: student?.gender || '',
+    gender: (student?.gender || 'M') as 'M' | 'F',
     classId: student?.classId || '',
     level: student?.level || '',
-    status: student?.status || 'active',
+    status: (student?.status || 'active') as 'active' | 'inactive' | 'transferred' | 'graduated',
     parentName: student?.parentName || '',
     parentPhone: student?.parentPhone || '',
     parentEmail: student?.parentEmail || '',
@@ -68,8 +86,8 @@ const EleveForm: React.FC<EleveFormProps> = ({
     },
     parentPhone: (value: string) => {
       if (!value.trim()) return 'Le téléphone du parent est requis';
-      const phoneRegex = /^\+?[0-9\s\-\(\)]{8,}$/;
-      if (!phoneRegex.test(value)) return 'Format de téléphone invalide';
+      const phoneRegex = /^\+?[0-9\s-()]{8,}$/;
+      if (!phoneRegex.test(value)) return "Format de téléphone invalide";
       return null;
     },
     parentEmail: (value: string) => {
@@ -80,12 +98,17 @@ const EleveForm: React.FC<EleveFormProps> = ({
       return null;
     },
     address: (value: string) => {
-      if (!value.trim()) return 'L\'adresse est requise';
+      if (!value.trim()) return "L'adresse est requise";
       return null;
-    }
+    },
+    classId: () => null,
+    status: () => null,
+    medicalInfo: () => null,
+    emergencyContact: () => null,
+    emergencyPhone: () => null
   };
 
-  const { values, errors, setValue, validateAll, hasErrors } = useAdminEcoleForm(
+  const { values, errors, setValue, validateAll, hasErrors } = useAdminEcoleForm<EleveFormValues>(
     initialValues,
     validationRules
   );
@@ -225,12 +248,8 @@ const EleveForm: React.FC<EleveFormProps> = ({
 
         <div className="p-6">
           <AdminEcoleForm
-            fields={[]}
-            values={values}
-            errors={errors}
-            onChange={setValue}
             onSubmit={handleSubmit}
-            loading={loading}
+            className="space-y-0"
           >
             <div className="space-y-8">
               {/* Informations personnelles */}
@@ -255,10 +274,8 @@ const EleveForm: React.FC<EleveFormProps> = ({
                           disabled={loading}
                         >
                           <option value="">Sélectionner...</option>
-                          {field.options?.map(option => (
-                            <option key={option.value} value={option.value}>
-                              {option.label}
-                            </option>
+                          {field.options?.map(opt => (
+                            <option key={opt.value} value={opt.value}>{opt.label}</option>
                           ))}
                         </select>
                       ) : (
@@ -281,10 +298,10 @@ const EleveForm: React.FC<EleveFormProps> = ({
                 </div>
               </div>
 
-              {/* Informations du parent/tuteur */}
+              {/* Informations des parents */}
               <div>
                 <h3 className="text-lg font-medium text-gray-900 mb-4">
-                  Informations du parent/tuteur
+                  Informations des parents / tuteurs
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {parentFields.map(field => (
@@ -296,7 +313,7 @@ const EleveForm: React.FC<EleveFormProps> = ({
                       
                       <input
                         type={field.type}
-                        value={values[field.name] || ''}
+                        value={(values as any)[field.name] || ''}
                         onChange={(e) => setValue(field.name, e.target.value)}
                         placeholder={field.placeholder}
                         className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"

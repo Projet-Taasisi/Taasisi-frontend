@@ -249,8 +249,20 @@ export class AuthService {
   /**
    * Vérifier si l'utilisateur a un rôle spécifique
    */
-  static hasRole(user: User | null, roleName: string): boolean {
-    return user?.roles.some(role => role.nom === roleName) || false;
+  static hasRole(
+    user: User | null, 
+    role: string | UserRoleType | (string | UserRoleType)[]
+  ): boolean {
+    if (!user) return false;
+
+    const rolesToCheck = Array.isArray(role) ? role : [role];
+
+    return rolesToCheck.some(r => {
+      if (typeof r === 'number') {
+        return user.role === r;
+      }
+      return user.roles.some(userRole => userRole.nom === r);
+    });
   }
 
   /**
@@ -275,8 +287,8 @@ export class AuthService {
       id: 2,
       email: 'admin@ecole.com',
       role: 11, // ADMIN_ECOLE au lieu de SUPERADMIN
-      first_name: 'Admin',
-      last_name: 'École',
+      firstName: 'Admin',
+      lastName: 'User',
       is_active: true,
       tenant_id: 'ecole-001',
       created_at: new Date().toISOString(),
@@ -285,7 +297,10 @@ export class AuthService {
         id: 2,
         nom: 'ADMIN_ECOLE',
         niveau_hierarchique: 11,
-        permissions: ['school_management', 'user_management']
+        permissions: [
+          { id: 1, nom: 'school_management', resource: 'school', action: 'manage' },
+          { id: 2, nom: 'user_management', resource: 'user', action: 'manage' }
+        ]
       }],
       ecoles: [{
         id: 1,
@@ -316,8 +331,8 @@ export class AuthService {
         id: 1,
         email: 'superadmin@eduempower.com',
         role: 12,
-        first_name: 'Super',
-        last_name: 'Admin',
+        firstName: 'Super',
+        lastName: 'Admin',
         is_active: true,
         tenant_id: 'global',
         created_at: new Date().toISOString(),
@@ -326,7 +341,9 @@ export class AuthService {
           id: 1,
           nom: 'SUPERADMIN',
           niveau_hierarchique: 12,
-          permissions: [] // Toutes les permissions
+          permissions: [
+            { id: 10, nom: 'all', resource: 'all', action: 'all' }
+          ] // Toutes les permissions
         }],
         ecoles: [] // Accès global
       },
@@ -334,8 +351,8 @@ export class AuthService {
         id: 2,
         email: 'admin@ecole.com',
         role: 11,
-        first_name: 'Admin',
-        last_name: 'École',
+        firstName: 'Admin',
+        lastName: 'École',
         is_active: true,
         tenant_id: 'ecole-1',
         created_at: new Date().toISOString(),
@@ -344,7 +361,10 @@ export class AuthService {
           id: 2,
           nom: 'ADMIN_ECOLE',
           niveau_hierarchique: 11,
-          permissions: ['school_management', 'user_management']
+          permissions: [
+            { id: 1, nom: 'school_management', resource: 'school', action: 'manage' },
+            { id: 2, nom: 'user_management', resource: 'user', action: 'manage' }
+          ]
         }],
         ecoles: [{
           id: 1,
@@ -356,7 +376,7 @@ export class AuthService {
         }]
       },
       // Ajouter d'autres rôles selon les besoins...
-    } as Record<UserRoleType, User>;
+    } as Partial<Record<UserRoleType, User>>;
 
     const mockUser = mockUsers[role];
     if (!mockUser) {

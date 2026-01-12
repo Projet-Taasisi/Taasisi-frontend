@@ -3,7 +3,6 @@ import {
   School, 
   Users, 
   TrendingUp, 
-  TrendingDown, 
   BarChart3, 
   PieChart, 
   Calendar,
@@ -11,9 +10,7 @@ import {
   Award,
   AlertTriangle,
   CheckCircle,
-  Filter,
-  Download,
-  RefreshCw
+  Download
 } from 'lucide-react';
 import {
   SuperAdminCard,
@@ -21,7 +18,7 @@ import {
   SuperAdminBadge,
   SuperAdminStats,
   SuperAdminRefreshButton
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface SchoolStatistics {
   totalSchools: number;
@@ -240,28 +237,28 @@ const SchoolsStats: React.FC = () => {
           title="Total Écoles"
           value={stats.totalSchools}
           change={{ value: stats.monthlyGrowth, type: 'increase', period: 'ce mois' }}
-          icon={<School className="w-6 h-6" />}
+          icon={ School }
           variant="default"
         />
         <SuperAdminStats
           title="Élèves Inscrits"
           value={stats.totalStudents.toLocaleString()}
           change={{ value: 8.5, type: 'increase', period: 'ce mois' }}
-          icon={<Users className="w-6 h-6" />}
+          icon={ Users }
           variant="success"
         />
         <SuperAdminStats
           title="Enseignants"
           value={stats.totalTeachers.toLocaleString()}
           change={{ value: 3.2, type: 'increase', period: 'ce mois' }}
-          icon={<Award className="w-6 h-6" />}
+          icon={ Award }
           variant="info"
         />
         <SuperAdminStats
           title="Taux d'Occupation Moyen"
           value={`${stats.averageOccupancy}%`}
           change={{ value: 2.1, type: 'increase', period: 'ce trimestre' }}
-          icon={<TrendingUp className="w-6 h-6" />}
+          icon={ TrendingUp }
           variant="warning"
         />
       </div>
@@ -465,7 +462,7 @@ const SchoolsStats: React.FC = () => {
           
           <div className="overflow-x-auto">
             <div className="flex space-x-4 pb-4" style={{minWidth: '800px'}}>
-              {stats.enrollmentTrends.map((trend, index) => (
+              {stats.enrollmentTrends.map((trend) => (
                 <div key={trend.month} className="flex-1 min-w-0">
                   <div className="text-center mb-2">
                     <div className="text-sm font-medium text-gray-900 dark:text-white">

@@ -14,7 +14,7 @@ interface SuperAdminRefreshButtonProps {
   refreshAction?: () => Promise<void> | void;
 }
 
-const SuperAdminRefreshButton: React.FC<SuperAdminRefreshButtonProps> = ({
+export const SuperAdminRefreshButton: React.FC<SuperAdminRefreshButtonProps> = ({
   variant = 'outline',
   size = 'md',
   loading: externalLoading = false,
@@ -92,5 +92,5 @@ const SuperAdminRefreshButton: React.FC<SuperAdminRefreshButtonProps> = ({
   );
 };
 
-export { SuperAdminRefreshButton };
-export default SuperAdminRefreshButton;
+
+

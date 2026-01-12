@@ -4,36 +4,17 @@ import {
   Edit, 
   Trash2, 
   User, 
-  Calendar, 
-  Phone, 
-  Mail, 
-  MapPin, 
+  Phone,
   GraduationCap,
   FileText,
   Clock,
   AlertCircle
 } from 'lucide-react';
-import AdminEcoleCard from '../../../components/ui/admin-ecole/AdminEcoleCard';
-import AdminEcoleButton from '../../../components/ui/admin-ecole/AdminEcoleButton';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { AdminEcoleCard } from '../../../components/ui/AdminEcole/AdminEcoleCard';
+import { AdminEcoleButton } from '../../../components/ui/AdminEcole/AdminEcoleButton';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
-interface Student {
-  id: string;
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string;
-  gender: 'M' | 'F';
-  class: string;
-  status: 'active' | 'pending' | 'suspended' | 'graduated';
-  parentName: string;
-  parentPhone: string;
-  parentEmail?: string;
-  address?: string;
-  enrollmentDate: string;
-  photo?: string;
-  medicalInfo?: string;
-  notes?: string;
-}
+import type { Student } from '../../../hooks/admin-ecole/useStudents';
 
 interface Grade {
   id: string;
@@ -66,7 +47,7 @@ const EleveDetails: React.FC<EleveDetailsProps> = ({
   onBack
 }) => {
   const [activeTab, setActiveTab] = useState<'info' | 'grades' | 'attendance' | 'documents'>('info');
-  const [documents, setDocuments] = useState<any[]>([]);
+  const [documents, setDocuments] = useState<{ id: string; name: string; type: string; uploadDate: string }[]>([]);
 
   const handleAddDocument = () => {
     console.log('Ajout d\'un document pour l\'élève:', student.id);
@@ -136,16 +117,16 @@ const EleveDetails: React.FC<EleveDetailsProps> = ({
   };
 
   const getStatusBadge = (status: Student['status']) => {
-    const statusConfig = {
-      active: { variant: 'success' as const, label: 'Actif', dot: true },
-      pending: { variant: 'warning' as const, label: 'En attente', dot: true },
-      suspended: { variant: 'error' as const, label: 'Suspendu', dot: true },
-      graduated: { variant: 'info' as const, label: 'Diplômé', dot: true }
+    const statusConfig: Record<Student['status'], { variant: 'success' | 'warning' | 'error' | 'info'; label: string; dot: boolean }> = {
+      active: { variant: 'success', label: 'Actif', dot: true },
+      inactive: { variant: 'warning', label: 'Inactif', dot: true },
+      transferred: { variant: 'error', label: 'Transféré', dot: true },
+      graduated: { variant: 'info', label: 'Diplômé', dot: true }
     };
 
-    const config = statusConfig[status];
+    const config = statusConfig[status] || statusConfig.active;
     return (
-      <AdminEcoleBadge variant={config.variant} dot={config.dot}>
+      <AdminEcoleBadge variant={config.variant}>
         {config.label}
       </AdminEcoleBadge>
     );
@@ -224,7 +205,7 @@ const EleveDetails: React.FC<EleveDetailsProps> = ({
                 <h1 className="text-2xl font-bold text-gray-900">
                   {student.firstName} {student.lastName}
                 </h1>
-                <p className="text-gray-600">{student.class} • {calculateAge(student.dateOfBirth)} ans</p>
+                <p className="text-gray-600">{student.className} • {calculateAge(student.dateOfBirth)} ans</p>
                 <div className="mt-2">
                   {getStatusBadge(student.status)}
                 </div>
@@ -243,10 +224,12 @@ const EleveDetails: React.FC<EleveDetailsProps> = ({
             )}
             {onDelete && (
               <AdminEcoleButton
-                variant="danger"
+                variant="error"
                 icon={Trash2}
                 onClick={() => onDelete(student)}
-              />
+              >
+                Supprimer
+              </AdminEcoleButton>
             )}
           </div>
         </div>
@@ -258,7 +241,7 @@ const EleveDetails: React.FC<EleveDetailsProps> = ({
           {tabs.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as 'info' | 'grades' | 'attendance' | 'documents')}
               className={`py-2 px-1 border-b-2 font-medium text-sm flex items-center space-x-2 ${
                 activeTab === tab.id
                   ? 'border-emerald-500 text-emerald-600'
@@ -300,7 +283,7 @@ const EleveDetails: React.FC<EleveDetailsProps> = ({
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-600">Classe</label>
-                <p className="text-gray-900">{student.class}</p>
+                <p className="text-gray-900">{student.className}</p>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-600">Date d'inscription</label>
@@ -337,7 +320,7 @@ const EleveDetails: React.FC<EleveDetailsProps> = ({
 
           {/* Informations médicales */}
           {student.medicalInfo && (
-            <AdminEcoleCard title="Informations Médicales" icon={AlertCircle} variant="bordered">
+            <AdminEcoleCard title="Informations Médicales" icon={AlertCircle} variant="base">
               <p className="text-gray-900">{student.medicalInfo}</p>
             </AdminEcoleCard>
           )}

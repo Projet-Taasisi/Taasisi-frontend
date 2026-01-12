@@ -1,8 +1,7 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { LucideProps } from 'lucide-react';
-import { Card, CardContent } from '../../ui/card';
-import { Button } from '../../ui/button';
+import { Card, CardContent } from '../../ui/Card';
 
 interface QuickActionCardProps {
   title: string;

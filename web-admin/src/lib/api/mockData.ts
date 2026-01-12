@@ -3,8 +3,8 @@ import type { User, School, Student, Attendance } from './client';
 
 export const mockUser: User = {
   id: '1',
-  nom: 'Administrateur',
-  prenom: 'Test',
+  lastName: 'Administrateur',
+  firstName: 'Test',
   telephone: '+243123456789',
   role: 'ADMINISTRATEUR',
   schoolId: 'school-1'
@@ -28,93 +28,93 @@ export const mockSchools: School[] = [
 ];
 
 export const mockClasses = [
-  { id: 'class-1', nom: '6ème A' },
-  { id: 'class-2', nom: '6ème B' },
-  { id: 'class-3', nom: '5ème A' },
-  { id: 'class-4', nom: '5ème B' },
-  { id: 'class-5', nom: '4ème A' },
-  { id: 'class-6', nom: '4ème B' },
-  { id: 'class-7', nom: '3ème A' },
-  { id: 'class-8', nom: '3ème B' }
+  { id: 'class-1', className: '6ème A' },
+  { id: 'class-2', className: '6ème B' },
+  { id: 'class-3', className: '5ème A' },
+  { id: 'class-4', className: '5ème B' },
+  { id: 'class-5', className: '4ème A' },
+  { id: 'class-6', className: '4ème B' },
+  { id: 'class-7', className: '3ème A' },
+  { id: 'class-8', className: '3ème B' }
 ];
 
 export const mockStudents: Student[] = [
   {
     id: 'student-1',
-    nom: 'Mukendi',
-    prenom: 'Jean-Pierre',
+    lastName: 'Mukendi',
+    firstName: 'Jean-Pierre',
     dateNaissance: '2010-03-15',
     classeId: 'class-1',
     schoolId: 'school-1'
   },
   {
     id: 'student-2',
-    nom: 'Kabila',
-    prenom: 'Marie-Claire',
+    lastName: 'Kabila',
+    firstName: 'Marie-Claire',
     dateNaissance: '2010-07-22',
     classeId: 'class-1',
     schoolId: 'school-1'
   },
   {
     id: 'student-3',
-    nom: 'Tshisekedi',
-    prenom: 'Paul-Emmanuel',
+    lastName: 'Tshisekedi',
+    firstName: 'Paul-Emmanuel',
     dateNaissance: '2010-11-08',
     classeId: 'class-1',
     schoolId: 'school-1'
   },
   {
     id: 'student-4',
-    nom: 'Mbuyi',
-    prenom: 'Grace-Divine',
+    lastName: 'Mbuyi',
+    firstName: 'Grace-Divine',
     dateNaissance: '2010-05-14',
     classeId: 'class-1',
     schoolId: 'school-1'
   },
   {
     id: 'student-5',
-    nom: 'Kasongo',
-    prenom: 'David-Junior',
+    lastName: 'Kasongo',
+    firstName: 'David-Junior',
     dateNaissance: '2010-09-30',
     classeId: 'class-1',
     schoolId: 'school-1'
   },
   {
     id: 'student-6',
-    nom: 'Mulamba',
-    prenom: 'Sarah-Esperance',
+    lastName: 'Mulamba',
+    firstName: 'Sarah-Esperance',
     dateNaissance: '2010-12-03',
     classeId: 'class-2',
     schoolId: 'school-1'
   },
   {
     id: 'student-7',
-    nom: 'Ngoy',
-    prenom: 'Michel-Ange',
+    lastName: 'Ngoy',
+    firstName: 'Michel-Ange',
     dateNaissance: '2010-04-18',
     classeId: 'class-2',
     schoolId: 'school-1'
   },
   {
     id: 'student-8',
-    nom: 'Kalala',
-    prenom: 'Joséphine-Béatrice',
+    lastName: 'Kalala',
+    firstName: 'Joséphine-Béatrice',
     dateNaissance: '2010-08-25',
     classeId: 'class-2',
     schoolId: 'school-1'
   },
   {
     id: 'student-9',
-    nom: 'Ilunga',
-    prenom: 'Christian-Pacifique',
+    lastName: 'Ilunga',
+    firstName: 'Christian-Pacifique',
     dateNaissance: '2010-01-12',
     classeId: 'class-2',
     schoolId: 'school-1'
   },
   {
     id: 'student-10',
-    nom: 'Mwamba',
-    prenom: 'Esther-Victoire',
+    lastName: 'Mwamba',
+    firstName: 'Esther-Victoire',
     dateNaissance: '2010-06-07',
     classeId: 'class-2',
     schoolId: 'school-1'

@@ -13,7 +13,7 @@ interface AuthContextType {
   quickLogin: (role: UserRoleType) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
-  hasRole: (roleName: string) => boolean;
+  hasRole: (role: string | UserRoleType | (string | UserRoleType)[]) => boolean;
   hasSchoolAccess: (schoolId: number) => boolean;
   isSuperAdmin: boolean;
   error: string | null;

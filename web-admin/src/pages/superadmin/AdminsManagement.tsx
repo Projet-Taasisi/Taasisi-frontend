@@ -4,8 +4,6 @@ import {
   Users, 
   Plus, 
   Search, 
-  Filter, 
-  MoreVertical, 
   Edit, 
   Trash2, 
   Eye, 
@@ -17,9 +15,7 @@ import {
   CheckCircle,
   XCircle,
   AlertTriangle,
-  Download,
-  RefreshCw,
-  School
+  Download
 } from 'lucide-react';
 import {
   SuperAdminCard,
@@ -28,7 +24,7 @@ import {
   SuperAdminStats,
   SuperAdminRefreshButton,
   SuperAdminInput
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface SchoolAdmin {
   id: number;
@@ -283,13 +279,7 @@ const AdminsManagement: React.FC = () => {
     );
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('fr-FR', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
-  };
+
 
   const formatDateTime = (dateString: string) => {
     return new Date(dateString).toLocaleString('fr-FR', {
@@ -356,25 +346,25 @@ const AdminsManagement: React.FC = () => {
             title="Total Admins"
             value={stats.totalAdmins}
             change={{ value: stats.newThisMonth, type: 'increase', period: 'ce mois' }}
-            icon={<Users className="w-6 h-6" />}
+            icon={ Users }
             variant="default"
           />
           <SuperAdminStats
             title="Actifs"
             value={stats.activeAdmins}
-            icon={<CheckCircle className="w-6 h-6" />}
+            icon={ CheckCircle }
             variant="success"
           />
           <SuperAdminStats
             title="Directeurs"
             value={stats.byRole.directeurs}
-            icon={<Shield className="w-6 h-6" />}
+            icon={ Shield }
             variant="info"
           />
           <SuperAdminStats
             title="Suspendus"
             value={stats.suspendedAdmins}
-            icon={<AlertTriangle className="w-6 h-6" />}
+            icon={ AlertTriangle }
             variant="warning"
           />
         </div>
@@ -398,7 +388,7 @@ const AdminsManagement: React.FC = () => {
               
               <select
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as any)}
+                onChange={(e) => setStatusFilter(e.target.value as SchoolAdmin['status'] | 'all')}
                 className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="all">Tous les statuts</option>
@@ -409,7 +399,7 @@ const AdminsManagement: React.FC = () => {
               
               <select
                 value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value as any)}
+                onChange={(e) => setRoleFilter(e.target.value as SchoolAdmin['role'] | 'all')}
                 className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="all">Tous les rôles</option>

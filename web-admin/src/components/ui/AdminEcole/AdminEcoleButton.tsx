@@ -1,16 +1,13 @@
 import React from 'react';
 import { adminEcoleClasses } from '../../../styles/admin-ecole-theme';
 
-interface AdminEcoleButtonProps {
-  children: React.ReactNode;
+interface AdminEcoleButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  children?: React.ReactNode;
   variant?: 'primary' | 'secondary' | 'accent' | 'success' | 'warning' | 'error' | 'crown' | 'school' | 'outline' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
-  disabled?: boolean;
   loading?: boolean;
   fullWidth?: boolean;
   icon?: React.ComponentType<{ className?: string }>;
-  onClick?: () => void;
-  className?: string;
 }
 
 export const AdminEcoleButton: React.FC<AdminEcoleButtonProps> = ({
@@ -21,8 +18,8 @@ export const AdminEcoleButton: React.FC<AdminEcoleButtonProps> = ({
   loading = false,
   fullWidth = false,
   icon: Icon,
-  onClick,
   className = '',
+  ...props
 }) => {
   const baseClasses = adminEcoleClasses.button.base;
   
@@ -47,7 +44,6 @@ export const AdminEcoleButton: React.FC<AdminEcoleButtonProps> = ({
 
   return (
     <button
-      onClick={onClick}
       disabled={disabled || loading}
       className={`
         ${baseClasses}
@@ -57,6 +53,7 @@ export const AdminEcoleButton: React.FC<AdminEcoleButtonProps> = ({
         ${fullWidth ? 'w-full' : ''}
         ${className}
       `}
+      {...props}
     >
       {loading && (
         <svg className="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
@@ -64,10 +61,10 @@ export const AdminEcoleButton: React.FC<AdminEcoleButtonProps> = ({
           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
         </svg>
       )}
-      {!loading && Icon && <Icon className="w-4 h-4 mr-2" />}
+      {!loading && Icon && <Icon className={`w-4 h-4 ${children ? 'mr-2' : ''}`} />}
       {children}
     </button>
   );
 };
 
-export default AdminEcoleButton;
+

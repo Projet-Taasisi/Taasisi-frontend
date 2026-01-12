@@ -20,10 +20,9 @@ import {
   SuperAdminBadge,
   SuperAdminInput,
   SuperAdminStats,
-  SuperAdminDropdown,
   SchoolDetailsModal,
   SchoolEditModal
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface School {
   id: number;
@@ -181,19 +180,19 @@ const SchoolsManagement: React.FC = () => {
     switch (status) {
       case 'active':
         return (
-          <SuperAdminBadge variant="success" icon={<CheckCircle className="w-5 h-5" />}>
+          <SuperAdminBadge variant="success" icon={ CheckCircle }>
             Actif
           </SuperAdminBadge>
         );
       case 'inactive':
         return (
-          <SuperAdminBadge variant="error" icon={<XCircle className="w-5 h-5" />}>
+          <SuperAdminBadge variant="error" icon={ XCircle }>
             Inactif
           </SuperAdminBadge>
         );
       case 'pending':
         return (
-          <SuperAdminBadge variant="warning" icon={<AlertTriangle className="w-5 h-5" />}>
+          <SuperAdminBadge variant="warning" icon={ AlertTriangle }>
             En attente
           </SuperAdminBadge>
         );
@@ -223,15 +222,7 @@ const SchoolsManagement: React.FC = () => {
     console.log('Saving school:', updatedSchool);
   };
 
-  const handleDeleteSchool = (school: School) => {
-    // TODO: Implement delete confirmation and API call
-    console.log('Deleting school:', school.name);
-  };
 
-  const handleArchiveSchool = (school: School) => {
-    // TODO: Implement archive functionality
-    console.log('Archiving school:', school.name);
-  };
 
   const handleSelectAll = () => {
     if (selectedSchools.length === filteredSchools.length) {
@@ -268,27 +259,27 @@ const SchoolsManagement: React.FC = () => {
         <SuperAdminStats
           title="Écoles Totales"
           value={stats.totalSchools}
-          icon={<School className="w-6 h-6" />}
+          icon={ School }
           variant="default"
         />
         <SuperAdminStats
           title="Écoles Actives"
           value={stats.activeSchools}
           change={{ value: 12.5, type: 'increase', period: 'ce mois' }}
-          icon={<CheckCircle className="w-6 h-6" />}
+          icon={ CheckCircle }
           variant="success"
         />
         <SuperAdminStats
           title="En Attente"
           value={stats.pendingSchools}
-          icon={<AlertTriangle className="w-6 h-6" />}
+          icon={ AlertTriangle }
           variant="warning"
         />
         <SuperAdminStats
           title="Élèves Totaux"
           value={stats.totalStudents.toLocaleString()}
           change={{ value: 8.3, type: 'increase', period: 'ce trimestre' }}
-          icon={<Users className="w-6 h-6" />}
+          icon={ Users }
           variant="default"
         />
       </div>
@@ -302,7 +293,7 @@ const SchoolsManagement: React.FC = () => {
                 placeholder="Rechercher par nom, code ou ville..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                icon={<Search className="w-5 h-5" />}
+                icon={ Search }
               />
             </div>
             

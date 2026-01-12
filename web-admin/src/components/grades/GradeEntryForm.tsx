@@ -1,18 +1,12 @@
 import React, { useState } from 'react';
-import { Plus, Save, X, Calculator, BookOpen, User } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Badge } from '../ui/badge';
-import { Textarea } from '../ui/textarea';
+import { Save, X, Calculator, BookOpen, User } from 'lucide-react';
+import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/Card';
+import { Badge } from '../ui/Badge';
+import { Textarea } from '../ui/Textarea';
 
-interface Student {
-  id: string;
-  nom: string;
-  prenom: string;
-  classe: string;
-}
+import type { Student } from '../../hooks/admin-ecole/useStudents';
 
 interface Grade {
   id?: string;
@@ -78,7 +72,7 @@ const GradeEntryForm: React.FC<GradeEntryFormProps> = ({
     ? Math.max(...validGrades.map(g => (g.value / g.maxValue) * 20)) 
     : 0;
 
-  const handleGradeChange = (studentId: string, field: keyof Grade, value: any) => {
+  const handleGradeChange = (studentId: string, field: keyof Grade, value: string | number) => {
     setGrades(prev => ({
       ...prev,
       [studentId]: {
@@ -268,10 +262,10 @@ const GradeEntryForm: React.FC<GradeEntryFormProps> = ({
                       <User className="h-8 w-8 text-edu-gray-400" />
                       <div>
                         <div className="font-medium text-edu-gray-900">
-                          {student.prenom} {student.nom}
+                          {student.firstName} {student.lastName}
                         </div>
                         <div className="text-sm text-edu-gray-600">
-                          {student.classe}
+                          {student.className}
                         </div>
                       </div>
                     </div>

@@ -9,7 +9,6 @@ import {
   Building,
   DollarSign,
   Activity,
-  RefreshCw,
   Eye,
   Share2,
   Printer,
@@ -21,7 +20,7 @@ import {
   SuperAdminBadge,
   SuperAdminStats,
   SuperAdminRefreshButton
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface ReportData {
   id: string;
@@ -213,13 +212,13 @@ const ConsolidatedReports: React.FC = () => {
   const getTypeBadge = (type: ReportData['type']) => {
     switch (type) {
       case 'academic':
-        return <SuperAdminBadge variant="info">ACADÉMIQUE</SuperAdminBadge>;
+        return <SuperAdminBadge variant="primary">ACADÉMIQUE</SuperAdminBadge>;
       case 'financial':
         return <SuperAdminBadge variant="success">FINANCIER</SuperAdminBadge>;
       case 'operational':
         return <SuperAdminBadge variant="warning">OPÉRATIONNEL</SuperAdminBadge>;
       case 'performance':
-        return <SuperAdminBadge variant="default">PERFORMANCE</SuperAdminBadge>;
+        return <SuperAdminBadge variant="primary">PERFORMANCE</SuperAdminBadge>;
     }
   };
 
@@ -354,26 +353,26 @@ const ConsolidatedReports: React.FC = () => {
             title="Total Rapports"
             value={stats.totalReports}
             change={{ value: stats.readyReports, type: 'increase', period: 'prêts' }}
-            icon={<FileText className="w-6 h-6" />}
+            icon={ FileText }
             variant="default"
           />
           <SuperAdminStats
             title="Écoles Couvertes"
             value={stats.totalSchools}
-            icon={<Building className="w-6 h-6" />}
+            icon={ Building }
             variant="default"
           />
           <SuperAdminStats
             title="Étudiants Total"
             value={stats.totalStudents.toLocaleString()}
-            icon={<Users className="w-6 h-6" />}
+            icon={ Users }
             variant="success"
           />
           <SuperAdminStats
             title="Revenus Consolidés"
             value={formatCurrency(stats.totalRevenue)}
             change={{ value: stats.monthlyGrowth, type: 'increase', period: 'mois' }}
-            icon={<DollarSign className="w-6 h-6" />}
+            icon={ DollarSign }
             variant="warning"
           />
         </div>

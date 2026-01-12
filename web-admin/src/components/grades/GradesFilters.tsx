@@ -1,8 +1,8 @@
 import React from 'react';
 import { Search, Filter, BookOpen, Calendar, Users, FileText } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/Select';
 
 interface GradesFiltersProps {
   selectedClass: string;
@@ -38,7 +38,6 @@ const GradesFilters: React.FC<GradesFiltersProps> = ({
   onTypeChange,
   onPeriodChange,
   onSearchChange,
-  onDateRangeChange,
   onClearFilters,
   classes,
   subjects,

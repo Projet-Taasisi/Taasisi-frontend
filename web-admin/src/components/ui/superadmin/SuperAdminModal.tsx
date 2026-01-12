@@ -1,6 +1,6 @@
 import React from 'react';
 import { X } from 'lucide-react';
-import SuperAdminButton from './SuperAdminButton';
+import { SuperAdminButton } from './SuperAdminButton';
 
 interface SuperAdminModalProps {
   isOpen: boolean;

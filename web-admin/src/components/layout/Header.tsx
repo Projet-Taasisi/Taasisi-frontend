@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Menu, X, Bell, Search, User, Settings, LogOut, ChevronDown } from 'lucide-react';
-import { Button } from '../ui/button';
-import { ThemeToggle } from '../ui/theme-toggle';
+import { Menu, Bell, Search, User, Settings, LogOut, ChevronDown } from 'lucide-react';
+import { Button } from '../ui/Button';
+import { ThemeToggle } from '../ui/ThemeToggle';
 import { useAuth } from '../../contexts/AuthContext';
 import { getRoleLabel } from '../../utils/roleHelpers';
 
@@ -68,9 +68,9 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
             <div className="relative">
               <div className="flex items-center space-x-3">
                 <div className="hidden md:block text-right">
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                    {user.first_name} {user.last_name}
-                  </p>
+                  <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                    {user?.firstName} {user?.lastName}
+                  </span>
                   <p className="text-xs text-gray-500 dark:text-gray-400">
                     {getRoleLabel(user.role)}
                   </p>
@@ -84,7 +84,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                 >
                   <div className="w-9 h-9 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-sm">
                     <span className="text-white font-semibold text-sm">
-                      {user.first_name?.[0]}{user.last_name?.[0]}
+                      {user.firstName?.[0]}{user.lastName?.[0]}
                     </span>
                   </div>
                   <ChevronDown className="w-4 h-4 text-gray-500 dark:text-slate-400" />
@@ -98,12 +98,12 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                     <div className="flex items-center space-x-3">
                       <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
                         <span className="text-white font-semibold text-sm">
-                          {user.first_name?.[0]}{user.last_name?.[0]}
+                          {user.firstName?.[0]}{user.lastName?.[0]}
                         </span>
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-gray-900 dark:text-slate-100">
-                          {user.first_name} {user.last_name}
+                          {user.firstName} {user.lastName}
                         </p>
                         <p className="text-xs text-gray-500 dark:text-slate-400">
                           {user.email}

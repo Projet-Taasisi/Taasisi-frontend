@@ -1,31 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { 
   BarChart3, 
-  TrendingUp, 
-  TrendingDown, 
   Cpu, 
   HardDrive, 
   Wifi, 
   Clock, 
-  RefreshCw,
   AlertTriangle,
   CheckCircle,
   Activity,
   Database,
-  Server,
-  Zap,
   Users,
-  Globe,
   Download,
-  Upload
+  Upload,
+  Zap
 } from 'lucide-react';
 import {
   SuperAdminCard,
-  SuperAdminButton,
   SuperAdminBadge,
   SuperAdminStats,
   SuperAdminRefreshButton
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface PerformanceMetrics {
   timestamp: string;
@@ -80,7 +74,7 @@ interface Alert {
 const SystemPerformance: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(true);
-  const [refreshInterval, setRefreshInterval] = useState(30); // seconds
+  const [refreshInterval] = useState(30); // seconds
   const [timeRange, setTimeRange] = useState<'1h' | '6h' | '24h' | '7d'>('1h');
 
   const [currentMetrics, setCurrentMetrics] = useState<PerformanceMetrics>({
@@ -124,7 +118,7 @@ const SystemPerformance: React.FC = () => {
     }
   });
 
-  const [alerts, setAlerts] = useState<Alert[]>([
+  const [alerts] = useState<Alert[]>([
     {
       id: '1',
       type: 'warning',
@@ -151,15 +145,8 @@ const SystemPerformance: React.FC = () => {
     }
   ]);
 
-  const [historicalData] = useState([
-    { time: '14:00', cpu: 35, memory: 38, disk: 42, network: 25 },
-    { time: '14:05', cpu: 42, memory: 40, disk: 43, network: 28 },
-    { time: '14:10', cpu: 38, memory: 39, disk: 44, network: 32 },
-    { time: '14:15', cpu: 45, memory: 41, disk: 45, network: 35 },
-    { time: '14:20', cpu: 52, memory: 42, disk: 46, network: 38 },
-    { time: '14:25', cpu: 48, memory: 40, disk: 45, network: 42 },
-    { time: '14:30', cpu: 45, memory: 40, disk: 45, network: 40 }
-  ]);
+  // Historical data for charts potentially used elsewhere
+  // Removing unused state to fix lint error if not referenced in TSX
 
   useEffect(() => {
     if (autoRefresh) {
@@ -243,7 +230,7 @@ const SystemPerformance: React.FC = () => {
       case 'info':
         return 'success';
       default:
-        return 'default';
+        return 'primary';
     }
   };
 
@@ -279,7 +266,7 @@ const SystemPerformance: React.FC = () => {
           
           <select
             value={timeRange}
-            onChange={(e) => setTimeRange(e.target.value as any)}
+            onChange={(e) => setTimeRange(e.target.value as '1h' | '6h' | '24h' | '7d')}
             className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white"
           >
             <option value="1h">1 heure</option>
@@ -303,33 +290,29 @@ const SystemPerformance: React.FC = () => {
         <SuperAdminStats
           title="CPU"
           value={`${currentMetrics.cpu.usage.toFixed(1)}%`}
-          icon={<Cpu className="w-6 h-6" />}
+          icon={ Cpu }
           variant={getStatusColor(currentMetrics.cpu.usage)}
-          trend={currentMetrics.cpu.usage > 50 ? 'up' : 'down'}
         />
         
         <SuperAdminStats
           title="Mémoire"
           value={`${currentMetrics.memory.percentage}%`}
-          icon={<HardDrive className="w-6 h-6" />}
+          icon={ HardDrive }
           variant={getStatusColor(currentMetrics.memory.percentage)}
-          trend={currentMetrics.memory.percentage > 50 ? 'up' : 'down'}
         />
         
         <SuperAdminStats
           title="Disque"
           value={`${currentMetrics.disk.percentage}%`}
-          icon={<Database className="w-6 h-6" />}
+          icon={ Database }
           variant={getStatusColor(currentMetrics.disk.percentage)}
-          trend="stable"
         />
         
         <SuperAdminStats
           title="Utilisateurs Actifs"
           value={currentMetrics.application.activeUsers.toLocaleString()}
-          icon={<Users className="w-6 h-6" />}
+          icon={ Users }
           variant="success"
-          trend="up"
         />
       </div>
 

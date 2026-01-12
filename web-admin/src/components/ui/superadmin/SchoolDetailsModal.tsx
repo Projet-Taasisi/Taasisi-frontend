@@ -58,11 +58,11 @@ export const SchoolDetailsModal: React.FC<SchoolDetailsModalProps> = ({
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'active':
-        return <SuperAdminBadge variant="success" icon={<CheckCircle className="w-5 h-5" />}>Actif</SuperAdminBadge>;
+        return <SuperAdminBadge variant="success" icon={ CheckCircle }>Actif</SuperAdminBadge>;
       case 'inactive':
-        return <SuperAdminBadge variant="error" icon={<XCircle className="w-5 h-5" />}>Inactif</SuperAdminBadge>;
+        return <SuperAdminBadge variant="error" icon={ XCircle }>Inactif</SuperAdminBadge>;
       case 'pending':
-        return <SuperAdminBadge variant="warning" icon={<AlertTriangle className="w-5 h-5" />}>En attente</SuperAdminBadge>;
+        return <SuperAdminBadge variant="warning" icon={ AlertTriangle }>En attente</SuperAdminBadge>;
       default:
         return <SuperAdminBadge variant="primary">Inconnu</SuperAdminBadge>;
     }

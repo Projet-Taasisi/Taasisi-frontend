@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { getRoleLabel, getRoleColor } from '../roleHelpers';
 import { UserRole } from '../../types/auth';
+import type { UserRoleType } from '../../types/auth';
 
 describe('roleHelpers', () => {
   describe('getRoleLabel', () => {
@@ -38,7 +39,7 @@ describe('roleHelpers', () => {
     });
 
     it('returns "Rôle inconnu" for unknown role', () => {
-      expect(getRoleLabel(999 as UserRole)).toBe('Rôle inconnu');
+      expect(getRoleLabel(999 as UserRoleType)).toBe('Rôle inconnu');
     });
   });
 
@@ -64,7 +65,7 @@ describe('roleHelpers', () => {
     });
 
     it('returns default gray color for unknown role', () => {
-      expect(getRoleColor(999 as UserRole)).toBe('bg-gray-100 text-gray-800');
+      expect(getRoleColor(999 as UserRoleType)).toBe('bg-gray-100 text-gray-800');
     });
   });
 });

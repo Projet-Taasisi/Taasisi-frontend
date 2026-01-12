@@ -4,12 +4,10 @@ import {
   BookOpen, 
   Users, 
   ClipboardCheck, 
-  FileText,
   Calendar,
   TrendingUp,
   Clock,
   Award,
-  MessageSquare,
   CheckCircle,
   AlertCircle,
   PenTool

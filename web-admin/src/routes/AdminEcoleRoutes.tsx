@@ -102,8 +102,8 @@ const AdminEcoleRoutes: React.FC = () => {
                     parentPhone: '987654321',
                     enrollmentDate: '2024-09-01',
                     status: 'active',
-                    classe: '6ème A',
-                    academicYear: '2024-2025'
+                    className: '6ème A',
+                    studentNumber: '2024001'
                   }}
                   onEdit={() => {}}
                   onDelete={() => {}}

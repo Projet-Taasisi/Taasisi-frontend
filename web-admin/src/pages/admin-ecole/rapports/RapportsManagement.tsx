@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { FileText, Download, Calendar, Users, DollarSign, BookOpen, BarChart3, PieChart, TrendingUp } from 'lucide-react';
+import { FileText, Download, Calendar, Users, DollarSign, BookOpen, BarChart3, TrendingUp } from 'lucide-react';
 import { useAdminEcoleAuth } from '../../../hooks/admin-ecole/useAdminEcoleAuth';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
 interface Rapport {
   id: string;

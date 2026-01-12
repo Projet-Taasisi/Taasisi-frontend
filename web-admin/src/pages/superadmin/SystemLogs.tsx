@@ -3,10 +3,7 @@ import {
   FileText, 
   Search, 
   Download, 
-  RefreshCw, 
-  ChevronDown, 
   Eye, 
-  X, 
   Server, 
   Database, 
   Shield, 
@@ -25,7 +22,7 @@ import {
   SuperAdminRefreshButton,
   SuperAdminStats,
   SuperAdminInput
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface LogEntry {
   id: string;
@@ -321,31 +318,31 @@ const SystemLogs: React.FC = () => {
             title="Total Logs"
             value={stats.totalLogs.toLocaleString()}
             change={{ value: stats.last24Hours, type: 'increase', period: '24h' }}
-            icon={<FileText className="w-6 h-6" />}
+            icon={ FileText }
             variant="default"
           />
           <SuperAdminStats
             title="Erreurs"
             value={stats.errorCount}
-            icon={<XCircle className="w-6 h-6" />}
+            icon={ XCircle }
             variant="error"
           />
           <SuperAdminStats
             title="Avertissements"
             value={stats.warningCount}
-            icon={<AlertTriangle className="w-6 h-6" />}
+            icon={ AlertTriangle }
             variant="warning"
           />
           <SuperAdminStats
             title="Informations"
             value={stats.infoCount.toLocaleString()}
-            icon={<Info className="w-6 h-6" />}
+            icon={ Info }
             variant="default"
           />
           <SuperAdminStats
             title="Debug"
             value={stats.debugCount.toLocaleString()}
-            icon={<Activity className="w-6 h-6" />}
+            icon={ Activity }
             variant="success"
           />
         </div>
@@ -369,7 +366,7 @@ const SystemLogs: React.FC = () => {
               
               <select
                 value={levelFilter}
-                onChange={(e) => setLevelFilter(e.target.value as any)}
+                onChange={(e) => setLevelFilter(e.target.value as LogEntry['level'] | 'all')}
                 className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="all">Tous les niveaux</option>
@@ -396,7 +393,7 @@ const SystemLogs: React.FC = () => {
               
               <select
                 value={dateFilter}
-                onChange={(e) => setDateFilter(e.target.value as any)}
+                onChange={(e) => setDateFilter(e.target.value as 'today' | 'week' | 'month' | 'all')}
                 className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="today">Aujourd'hui</option>

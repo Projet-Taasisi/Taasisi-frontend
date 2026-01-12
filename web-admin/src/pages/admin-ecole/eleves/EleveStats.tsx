@@ -4,11 +4,9 @@ import {
   TrendingUp, 
   TrendingDown, 
   UserCheck, 
-  UserX,
   GraduationCap,
   Calendar,
-  Award,
-  AlertTriangle
+  Award
 } from 'lucide-react';
 
 interface EleveStatsProps {
@@ -36,7 +34,7 @@ interface StatsData {
   }[];
 }
 
-const EleveStats: React.FC<EleveStatsProps> = ({ schoolId }) => {
+const EleveStats: React.FC<EleveStatsProps> = () => {
   // Données fictives pour la démonstration
   const statsData: StatsData = {
     totalStudents: 847,

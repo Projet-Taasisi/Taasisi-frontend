@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ChevronDown, Crown, School } from 'lucide-react';
 
-const RoleSwitcher: React.FC = () => {
+export const RoleSwitcher: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -51,8 +51,12 @@ const RoleSwitcher: React.FC = () => {
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center space-x-2 px-3 py-2 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 transition-colors"
       >
-        <currentRole.icon className={`h-5 w-5 ${currentRole.color}`} />
-        <span className="font-medium text-gray-900">{currentRole.name}</span>
+        {currentRole && (
+          <>
+            <currentRole.icon className={`h-5 w-5 ${currentRole.color}`} />
+            <span className="font-medium text-gray-900">{currentRole.name}</span>
+          </>
+        )}
         <ChevronDown className={`h-4 w-4 text-gray-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
@@ -104,4 +108,4 @@ const RoleSwitcher: React.FC = () => {
   );
 };
 
-export default RoleSwitcher;
+

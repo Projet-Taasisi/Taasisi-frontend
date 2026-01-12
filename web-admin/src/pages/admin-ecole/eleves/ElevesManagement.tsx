@@ -1,28 +1,11 @@
 import React, { useState } from 'react';
 import { Users } from 'lucide-react';
 import { useAdminEcoleAuth } from '../../../hooks/admin-ecole/useAdminEcoleAuth';
-import { AdminEcoleStatsGrid } from '../../../components/ui/admin-ecole/AdminEcoleStatsGrid';
-import ElevesList from './ElevesList';
+import { AdminEcoleStatsGrid } from '../../../components/ui/AdminEcole/AdminEcoleStatsGrid';
+import type { Student } from '../../../hooks/admin-ecole/useStudents';
+import ElevesList from '../../../components/admin-ecole/ElevesList';
 import EleveDetails from './EleveDetails';
-import EleveForm from './EleveForm';
-
-interface Student {
-  id: string;
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string;
-  gender: 'M' | 'F';
-  class: string;
-  status: 'active' | 'pending' | 'suspended' | 'graduated';
-  parentName: string;
-  parentPhone: string;
-  parentEmail?: string;
-  address?: string;
-  enrollmentDate: string;
-  photo?: string;
-  medicalInfo?: string;
-  notes?: string;
-}
+import EleveForm from '../../../components/admin-ecole/EleveForm';
 
 type ViewMode = 'list' | 'details' | 'add' | 'edit';
 
@@ -125,10 +108,7 @@ const ElevesManagement: React.FC = () => {
     setSelectedStudent(null);
   };
 
-  const handleAddDocument = () => {
-    console.log('Ajout de document pour les élèves');
-    window.alert(`📄 Ajouter un document\n\n📋 Types de documents disponibles :\n• Certificats médicaux\n• Bulletins de notes\n• Autorisations parentales\n• Photos d'identité\n• Dossiers d'inscription\n• Rapports disciplinaires\n\n🔧 Interface d'upload de documents à implémenter`);
-  };
+  // Rendu conditionnel selon le mode de vue
 
   // Vérification des permissions de lecture
   if (!canRead) {
@@ -195,11 +175,10 @@ const ElevesManagement: React.FC = () => {
 
       {/* Liste des élèves */}
       <ElevesList
-        onAdd={canWrite ? handleAddStudent : undefined}
-        onEdit={canWrite ? handleEditStudent : undefined}
-        onView={handleViewStudent}
-        onDelete={canDelete ? handleDeleteStudent : undefined}
-        onAddDocument={canWrite ? handleAddDocument : undefined}
+        onAddStudent={canWrite ? handleAddStudent : undefined}
+        onEditStudent={canWrite ? handleEditStudent : undefined}
+        onViewStudent={handleViewStudent}
+        onDeleteStudent={canDelete ? handleDeleteStudent : undefined}
       />
     </div>
   );

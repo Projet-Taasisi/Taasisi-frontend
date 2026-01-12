@@ -3,44 +3,30 @@ import { useNavigate } from 'react-router-dom';
 import { 
   Users, 
   School, 
-  TrendingUp, 
   AlertTriangle, 
   CheckCircle, 
-  Clock,
   DollarSign,
-  BookOpen,
-  UserCheck,
-  Settings,
   Activity,
   Database,
-  Wifi,
   Server,
-  RefreshCw,
-  Eye,
-  Plus,
-  BarChart3,
-  Globe,
   Crown,
   Building2,
   Wrench,
   Zap,
   UserPlus
 } from 'lucide-react';
-import { useAuth } from '../../hooks/useAuth';
 import {
   SuperAdminCard,
   SuperAdminStats,
-  SuperAdminButton,
   SuperAdminBadge,
-  SuperAdminAlert,
   SuperAdminRefreshButton
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 const GlobalDashboard: React.FC = () => {
   const navigate = useNavigate();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [lastUpdate, setLastUpdate] = useState(new Date());
-  const [systemStatus, setSystemStatus] = useState<'online' | 'maintenance' | 'issues'>('online');
+  const [systemStatus] = useState<'online' | 'maintenance' | 'issues'>('online');
 
   // Mock data pour le dashboard avec état dynamique
   const [globalStats, setGlobalStats] = useState({
@@ -141,7 +127,7 @@ const GlobalDashboard: React.FC = () => {
           title="Écoles Totales"
           value={globalStats.totalSchools}
           change={{ value: 8.3, type: 'increase', period: 'ce trimestre' }}
-          icon={<School className="w-6 h-6" />}
+          icon={ School }
           variant="default"
         />
 
@@ -149,7 +135,7 @@ const GlobalDashboard: React.FC = () => {
           title="Utilisateurs Actifs"
           value={globalStats.totalUsers.toLocaleString()}
           change={{ value: 12.7, type: 'increase', period: 'ce mois' }}
-          icon={<Users className="w-6 h-6" />}
+          icon={ Users }
           variant="success"
         />
         
@@ -157,15 +143,15 @@ const GlobalDashboard: React.FC = () => {
           title="Connexions Actives"
           value={globalStats.activeConnections}
           change={{ value: 5.2, type: 'increase', period: 'temps réel' }}
-          icon={<Activity className="w-6 h-6" />}
-          variant="info"
+          icon={ Activity }
+          variant="default"
         />
         
         <SuperAdminStats
           title="Revenus Mensuels"
           value={`${(globalStats.monthlyRevenue / 1000000).toFixed(1)}M CDF`}
           change={{ value: 15.3, type: 'increase', period: 'ce mois' }}
-          icon={<DollarSign className="w-6 h-6" />}
+          icon={ DollarSign }
           variant="warning"
         />
       </div>

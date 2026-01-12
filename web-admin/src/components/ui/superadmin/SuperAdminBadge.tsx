@@ -3,19 +3,19 @@ import { clsx } from 'clsx';
 import { superAdminClasses } from '../../../styles/superadmin-theme';
 
 interface SuperAdminBadgeProps {
-  variant?: 'primary' | 'success' | 'warning' | 'error' | 'crown';
+  variant?: 'primary' | 'success' | 'warning' | 'error' | 'crown' | 'neutral' | 'info' | 'default' | 'accent';
   size?: 'sm' | 'md' | 'lg';
   children: React.ReactNode;
   className?: string;
-  icon?: React.ReactNode;
+  icon?: React.ComponentType<{ className?: string }>;
 }
 
-const SuperAdminBadge: React.FC<SuperAdminBadgeProps> = ({
+export const SuperAdminBadge: React.FC<SuperAdminBadgeProps> = ({
   variant = 'primary',
   size = 'md',
   children,
   className,
-  icon,
+  icon: Icon,
 }) => {
   const sizeClasses = {
     sm: 'px-2 py-0.5 text-xs',
@@ -32,11 +32,8 @@ const SuperAdminBadge: React.FC<SuperAdminBadgeProps> = ({
         className
       )}
     >
-      {icon && <span className="mr-1">{icon}</span>}
+      {Icon && <Icon className="w-3.5 h-3.5 mr-1" />}
       {children}
     </span>
   );
 };
-
-export { SuperAdminBadge };
-export default SuperAdminBadge;

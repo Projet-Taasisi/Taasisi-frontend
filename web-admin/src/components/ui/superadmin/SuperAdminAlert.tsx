@@ -10,15 +10,17 @@ interface SuperAdminAlertProps {
   className?: string;
   dismissible?: boolean;
   onDismiss?: () => void;
+  icon?: React.ComponentType<{ className?: string }>;
 }
 
-const SuperAdminAlert: React.FC<SuperAdminAlertProps> = ({
+export const SuperAdminAlert: React.FC<SuperAdminAlertProps> = ({
   variant = 'info',
   title,
   children,
   className,
   dismissible = false,
   onDismiss,
+  icon: customIcon,
 }) => {
   const icons = {
     info: Info,
@@ -27,7 +29,7 @@ const SuperAdminAlert: React.FC<SuperAdminAlertProps> = ({
     error: XCircle,
   };
 
-  const Icon = icons[variant];
+  const Icon = customIcon || icons[variant];
 
   return (
     <div
@@ -62,5 +64,5 @@ const SuperAdminAlert: React.FC<SuperAdminAlertProps> = ({
   );
 };
 
-export { SuperAdminAlert };
-export default SuperAdminAlert;
+
+

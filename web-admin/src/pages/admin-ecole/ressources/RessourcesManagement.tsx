@@ -6,12 +6,12 @@ import Salles from './Salles';
 import Maintenance from './Maintenance';
 import Stocks from './Stocks';
 import Rapports from './Rapports';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
 type RessourcesView = 'dashboard' | 'inventaire' | 'salles' | 'maintenance' | 'stocks' | 'rapports';
 
 const RessourcesManagement: React.FC = () => {
-  const { user } = useAdminEcoleAuth();
+  useAdminEcoleAuth();
   const [currentView, setCurrentView] = useState<RessourcesView>('dashboard');
 
   // Données fictives pour le tableau de bord
@@ -29,21 +29,21 @@ const RessourcesManagement: React.FC = () => {
     alert('Fonctionnalité à implémenter : Ajouter un équipement');
   };
 
-  const handleEditEquipement = (equipement: any) => {
+  const handleEditEquipement = (equipement: { nom: string }) => {
     alert(`Fonctionnalité à implémenter : Modifier l'équipement ${equipement.nom}`);
   };
 
-  const handleDeleteEquipement = (equipement: any) => {
+  const handleDeleteEquipement = (equipement: { nom: string }) => {
     if (confirm(`Êtes-vous sûr de vouloir supprimer l'équipement "${equipement.nom}" ?`)) {
       alert('Fonctionnalité à implémenter : Supprimer l\'équipement');
     }
   };
 
-  const handleReserveSalle = (salle: any) => {
+  const handleReserveSalle = (salle: { nom: string }) => {
     alert(`Fonctionnalité à implémenter : Réserver la salle ${salle.nom}`);
   };
 
-  const handleEditSalle = (salle: any) => {
+  const handleEditSalle = (salle: { nom: string }) => {
     alert(`Fonctionnalité à implémenter : Modifier la salle ${salle.nom}`);
   };
 
@@ -216,18 +216,7 @@ const RessourcesManagement: React.FC = () => {
     </div>
   );
 
-  const renderPlaceholder = (title: string, description: string) => (
-    <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 border border-gray-200 dark:border-slate-700 shadow-sm">
-      <div className="text-center">
-        <Package className="h-16 w-16 mx-auto text-gray-400 dark:text-gray-500 mb-4" />
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{title}</h3>
-        <p className="text-gray-600 dark:text-gray-400">{description}</p>
-        <p className="text-sm text-gray-500 dark:text-gray-500 mt-2">
-          Cette fonctionnalité sera développée prochainement.
-        </p>
-      </div>
-    </div>
-  );
+
 
   const renderContent = () => {
     switch (currentView) {

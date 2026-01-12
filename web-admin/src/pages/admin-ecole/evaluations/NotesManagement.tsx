@@ -20,11 +20,11 @@ import {
 interface Note {
   id: string;
   eleveId: string;
-  eleveNom: string;
-  elevePrenom: string;
+  eleveLastName: string;
+  eleveFirstName: string;
   matiere: string;
   enseignant: string;
-  classe: string;
+  className: string;
   typeEvaluation: 'interrogation' | 'devoir' | 'examen' | 'composition';
   note: number;
   noteMax: number;
@@ -45,7 +45,7 @@ interface NouvelleNote {
   eleveId: string;
   matiere: string;
   enseignant: string;
-  classe: string;
+  className: string;
   typeEvaluation: 'interrogation' | 'devoir' | 'examen' | 'composition';
   note: number;
   noteMax: number;
@@ -67,7 +67,7 @@ const NotesManagement: React.FC = () => {
     eleveId: '',
     matiere: '',
     enseignant: '',
-    classe: '',
+    className: '',
     typeEvaluation: 'interrogation',
     note: 0,
     noteMax: 20,
@@ -82,11 +82,11 @@ const NotesManagement: React.FC = () => {
     {
       id: '1',
       eleveId: '1',
-      eleveNom: 'Mukendi',
-      elevePrenom: 'Jean',
+      eleveLastName: 'Mukendi',
+      eleveFirstName: 'Jean',
       matiere: 'Mathématiques',
       enseignant: 'Prof. Kabila',
-      classe: '5ème Primaire A',
+      className: '5ème Primaire A',
       typeEvaluation: 'interrogation',
       note: 16,
       noteMax: 20,
@@ -97,11 +97,11 @@ const NotesManagement: React.FC = () => {
     {
       id: '2',
       eleveId: '2',
-      eleveNom: 'Tshisekedi',
-      elevePrenom: 'Marie',
+      eleveLastName: 'Tshisekedi',
+      eleveFirstName: 'Marie',
       matiere: 'Français',
       enseignant: 'Prof. Lumumba',
-      classe: '5ème Primaire A',
+      className: '5ème Primaire A',
       typeEvaluation: 'devoir',
       note: 14,
       noteMax: 20,
@@ -112,11 +112,11 @@ const NotesManagement: React.FC = () => {
     {
       id: '3',
       eleveId: '3',
-      eleveNom: 'Kasongo',
-      elevePrenom: 'Paul',
+      eleveLastName: 'Kasongo',
+      eleveFirstName: 'Paul',
       matiere: 'Sciences',
       enseignant: 'Prof. Mobutu',
-      classe: '6ème Primaire B',
+      className: '6ème Primaire B',
       typeEvaluation: 'examen',
       note: 18,
       noteMax: 20,
@@ -127,11 +127,11 @@ const NotesManagement: React.FC = () => {
     {
       id: '4',
       eleveId: '1',
-      eleveNom: 'Mukendi',
-      elevePrenom: 'Jean',
+      eleveLastName: 'Mukendi',
+      eleveFirstName: 'Jean',
       matiere: 'Histoire',
       enseignant: 'Prof. Kasa-Vubu',
-      classe: '5ème Primaire A',
+      className: '5ème Primaire A',
       typeEvaluation: 'composition',
       note: 12,
       noteMax: 20,
@@ -149,11 +149,11 @@ const NotesManagement: React.FC = () => {
   
   // Données fictives d'élèves
   const eleves = [
-    { id: '1', nom: 'Mukendi', prenom: 'Jean', classe: '5ème Primaire A' },
-    { id: '2', nom: 'Tshisekedi', prenom: 'Marie', classe: '5ème Primaire A' },
-    { id: '3', nom: 'Kasongo', prenom: 'Paul', classe: '6ème Primaire B' },
-    { id: '4', nom: 'Kabila', prenom: 'Sarah', classe: '5ème Primaire B' },
-    { id: '5', nom: 'Lumumba', prenom: 'David', classe: '6ème Primaire A' }
+    { id: '1', lastName: 'Mukendi', firstName: 'Jean', className: '5ème Primaire A' },
+    { id: '2', lastName: 'Tshisekedi', firstName: 'Marie', className: '5ème Primaire A' },
+    { id: '3', lastName: 'Kasongo', firstName: 'Paul', className: '6ème Primaire B' },
+    { id: '4', lastName: 'Kabila', firstName: 'Sarah', className: '5ème Primaire B' },
+    { id: '5', lastName: 'Lumumba', firstName: 'David', className: '6ème Primaire A' }
   ];
 
   const statistiques: Statistiques = {
@@ -166,11 +166,11 @@ const NotesManagement: React.FC = () => {
 
   const filteredNotes = notes.filter(note => {
     const matchesSearch = 
-      note.eleveNom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      note.elevePrenom.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      note.eleveLastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      note.eleveFirstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       note.matiere.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesClasse = !selectedClasse || note.classe === selectedClasse;
+    const matchesClasse = !selectedClasse || note.className === selectedClasse;
     const matchesMatiere = !selectedMatiere || note.matiere === selectedMatiere;
     const matchesPeriode = !selectedPeriode || note.periode === selectedPeriode;
     const matchesType = !selectedType || note.typeEvaluation === selectedType;
@@ -219,7 +219,7 @@ const NotesManagement: React.FC = () => {
     if (!nouvelleNote.eleveId) champsManquants.push('Élève');
     if (!nouvelleNote.matiere) champsManquants.push('Matière');
     if (!nouvelleNote.enseignant) champsManquants.push('Enseignant');
-    if (!nouvelleNote.classe) champsManquants.push('Classe');
+    if (!nouvelleNote.className) champsManquants.push('Classe');
     if (!nouvelleNote.date) champsManquants.push('Date');
     
     if (champsManquants.length > 0) {
@@ -254,7 +254,7 @@ const NotesManagement: React.FC = () => {
       eleveId: '',
       matiere: '',
       enseignant: '',
-      classe: '',
+      className: '',
       typeEvaluation: 'interrogation',
       note: 0,
       noteMax: 20,
@@ -323,7 +323,7 @@ const NotesManagement: React.FC = () => {
     const csvContent = [
       'Élève,Classe,Matière,Type,Note,Note Max,Date,Période,Commentaire',
       ...filteredNotes.map(note => 
-        `"${note.elevePrenom} ${note.eleveNom}","${note.classe}","${note.matiere}","${getTypeEvaluationText(note.typeEvaluation)}","${note.note}","${note.noteMax}","${note.date}","${note.periode}","${note.commentaire || ''}"`
+        `"${note.eleveFirstName} ${note.eleveLastName}","${note.className}","${note.matiere}","${getTypeEvaluationText(note.typeEvaluation)}","${note.note}","${note.noteMax}","${note.date}","${note.periode}","${note.commentaire || ''}"`
       )
     ].join('\n');
 
@@ -461,8 +461,8 @@ const NotesManagement: React.FC = () => {
               className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-700 dark:text-white"
             >
               <option value="">Toutes les classes</option>
-              {classes.map(classe => (
-                <option key={classe} value={classe}>{classe}</option>
+              {classes.map(className => (
+                <option key={className} value={className}>{className}</option>
               ))}
             </select>
           </div>
@@ -562,11 +562,11 @@ const NotesManagement: React.FC = () => {
                       <td className="py-4 px-4">
                         <div>
                           <p className="font-medium text-gray-900 dark:text-white">
-                            {note.elevePrenom} {note.eleveNom}
+                            {note.eleveFirstName} {note.eleveLastName}
                           </p>
                         </div>
                       </td>
-                      <td className="py-4 px-4 text-gray-600 dark:text-gray-400">{note.classe}</td>
+                      <td className="py-4 px-4 text-gray-600 dark:text-gray-400">{note.className}</td>
                       <td className="py-4 px-4 text-gray-600 dark:text-gray-400">{note.matiere}</td>
                       <td className="py-4 px-4">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getTypeEvaluationBadge(note.typeEvaluation)}`}>
@@ -609,7 +609,7 @@ const NotesManagement: React.FC = () => {
                 <div key={note.id} className="p-4 border border-gray-200 dark:border-slate-600 rounded-lg hover:shadow-md transition-shadow">
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="font-medium text-gray-900 dark:text-white">
-                      {note.elevePrenom} {note.eleveNom}
+                      {note.eleveFirstName} {note.eleveLastName}
                     </h3>
                     <span className={`text-xl font-bold ${getNoteColor(note.note, note.noteMax)}`}>
                       {note.note}/{note.noteMax}
@@ -623,7 +623,7 @@ const NotesManagement: React.FC = () => {
                     </div>
                     <div className="flex items-center space-x-2">
                       <Users className="h-4 w-4" />
-                      <span>{note.classe}</span>
+                      <span>{note.className}</span>
                     </div>
                     <div className="flex items-center space-x-2">
                       <Calendar className="h-4 w-4" />
@@ -700,7 +700,7 @@ const NotesManagement: React.FC = () => {
                         const selectedEleve = eleves.find(eleve => eleve.id === e.target.value);
                         handleNouvelleNoteChange('eleveId', e.target.value);
                         if (selectedEleve) {
-                          handleNouvelleNoteChange('classe', selectedEleve.classe);
+                          handleNouvelleNoteChange('className', selectedEleve.className);
                         }
                       }}
                       className="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
@@ -708,7 +708,7 @@ const NotesManagement: React.FC = () => {
                       <option value="">Sélectionner un élève</option>
                       {eleves.map(eleve => (
                         <option key={eleve.id} value={eleve.id}>
-                          {eleve.prenom} {eleve.nom} - {eleve.classe}
+                          {eleve.firstName} {eleve.lastName} - {eleve.className}
                         </option>
                       ))}
                     </select>
@@ -719,13 +719,13 @@ const NotesManagement: React.FC = () => {
                       Classe *
                     </label>
                     <select
-                      value={nouvelleNote.classe}
-                      onChange={(e) => handleNouvelleNoteChange('classe', e.target.value)}
+                      value={nouvelleNote.className}
+                      onChange={(e) => handleNouvelleNoteChange('className', e.target.value)}
                       className="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                     >
                       <option value="">Sélectionner une classe</option>
-                      {classes.map(classe => (
-                        <option key={classe} value={classe}>{classe}</option>
+                      {classes.map(className => (
+                        <option key={className} value={className}>{className}</option>
                       ))}
                     </select>
                   </div>

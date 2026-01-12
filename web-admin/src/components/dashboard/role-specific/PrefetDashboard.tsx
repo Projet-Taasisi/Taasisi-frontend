@@ -8,10 +8,8 @@ import {
   Eye,
   ClipboardList,
   BarChart3,
-  MessageSquare,
   Clock,
   CheckCircle,
-  Bell,
   Target
 } from 'lucide-react';
 import StatCard from '../widgets/StatCard';

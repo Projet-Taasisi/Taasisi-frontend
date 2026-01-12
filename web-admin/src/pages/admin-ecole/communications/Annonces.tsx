@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Megaphone, Plus, Edit, Trash2, Search, Eye, Calendar, Users, AlertCircle } from 'lucide-react';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
 interface Annonce {
   id: string;
@@ -8,8 +8,8 @@ interface Annonce {
   contenu: string;
   auteur: {
     id: string;
-    nom: string;
-    prenom: string;
+    lastName: string;
+    firstName: string;
     role: string;
   };
   dateCreation: string;
@@ -52,8 +52,8 @@ const Annonces: React.FC<AnnoncesProps> = ({
       contenu: 'Nous avons le plaisir de vous informer que la rentrée scolaire aura lieu le lundi 2 septembre 2024. Les cours débuteront à 8h00 précises. Nous vous rappelons l\'importance de la ponctualité...',
       auteur: {
         id: '1',
-        nom: 'Mukendi',
-        prenom: 'Jean',
+        lastName: 'Mukendi',
+        firstName: 'Jean',
         role: 'Directeur'
       },
       dateCreation: '2024-08-15T10:00:00',
@@ -70,8 +70,8 @@ const Annonces: React.FC<AnnoncesProps> = ({
       contenu: 'Une réunion générale avec tous les parents d\'élèves est programmée pour le samedi 14 septembre à 9h00 dans la salle de conférence. Ordre du jour : présentation des nouveaux programmes, règlement intérieur...',
       auteur: {
         id: '2',
-        nom: 'Tshiala',
-        prenom: 'Marie',
+        lastName: 'Tshiala',
+        firstName: 'Marie',
         role: 'Enseignant'
       },
       dateCreation: '2024-09-05T14:30:00',
@@ -87,8 +87,8 @@ const Annonces: React.FC<AnnoncesProps> = ({
       contenu: 'Le système informatique de l\'école sera en maintenance le dimanche 15 septembre de 6h00 à 12h00. Pendant cette période, l\'accès aux plateformes en ligne sera temporairement indisponible.',
       auteur: {
         id: '3',
-        nom: 'Kabongo',
-        prenom: 'Paul',
+        lastName: 'Kabongo',
+        firstName: 'Paul',
         role: 'Administrateur IT'
       },
       dateCreation: '2024-09-10T16:45:00',
@@ -104,8 +104,8 @@ const Annonces: React.FC<AnnoncesProps> = ({
       contenu: 'URGENT: Suite aux nouvelles consignes de sécurité, un exercice d\'évacuation aura lieu demain à 10h30. Tous les élèves et le personnel doivent participer. Merci de consulter les nouvelles procédures en pièce jointe.',
       auteur: {
         id: '1',
-        nom: 'Mukendi',
-        prenom: 'Jean',
+        lastName: 'Mukendi',
+        firstName: 'Jean',
         role: 'Directeur'
       },
       dateCreation: '2024-09-11T15:20:00',
@@ -126,8 +126,8 @@ const Annonces: React.FC<AnnoncesProps> = ({
       contenu: 'Formation sur les nouvelles méthodes d\'enseignement prévue pour le personnel enseignant le mercredi 18 septembre. Inscription obligatoire avant le 15 septembre.',
       auteur: {
         id: '4',
-        nom: 'Kasongo',
-        prenom: 'Grace',
+        lastName: 'Kasongo',
+        firstName: 'Grace',
         role: 'Coordinateur pédagogique'
       },
       dateCreation: '2024-09-08T11:15:00',
@@ -142,7 +142,7 @@ const Annonces: React.FC<AnnoncesProps> = ({
   const filteredAnnonces = mockAnnonces.filter(annonce => {
     const matchesSearch = annonce.titre.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          annonce.contenu.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         `${annonce.auteur.prenom} ${annonce.auteur.nom}`.toLowerCase().includes(searchTerm.toLowerCase());
+                         `${annonce.auteur.firstName} ${annonce.auteur.lastName}`.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatut = !statutFilter || annonce.statut === statutFilter;
     const matchesPriorite = !prioriteFilter || annonce.priorite === prioriteFilter;
     const matchesCible = !cibleFilter || annonce.cible === cibleFilter;
@@ -155,13 +155,13 @@ const Annonces: React.FC<AnnoncesProps> = ({
       case 'publiee':
         return <AdminEcoleBadge variant="success">Publiée</AdminEcoleBadge>;
       case 'brouillon':
-        return <AdminEcoleBadge variant="neutral">Brouillon</AdminEcoleBadge>;
+        return <AdminEcoleBadge variant="school">Brouillon</AdminEcoleBadge>;
       case 'programmee':
         return <AdminEcoleBadge variant="info">Programmée</AdminEcoleBadge>;
       case 'expiree':
         return <AdminEcoleBadge variant="error">Expirée</AdminEcoleBadge>;
       default:
-        return <AdminEcoleBadge variant="neutral">Inconnu</AdminEcoleBadge>;
+        return <AdminEcoleBadge variant="school">Inconnu</AdminEcoleBadge>;
     }
   };
 
@@ -172,9 +172,9 @@ const Annonces: React.FC<AnnoncesProps> = ({
       case 'importante':
         return <AdminEcoleBadge variant="warning">Importante</AdminEcoleBadge>;
       case 'normale':
-        return <AdminEcoleBadge variant="neutral">Normale</AdminEcoleBadge>;
+        return <AdminEcoleBadge variant="info">Normale</AdminEcoleBadge>;
       default:
-        return <AdminEcoleBadge variant="neutral">Normale</AdminEcoleBadge>;
+        return <AdminEcoleBadge variant="info">Normale</AdminEcoleBadge>;
     }
   };
 
@@ -189,9 +189,9 @@ const Annonces: React.FC<AnnoncesProps> = ({
       case 'eleves':
         return <AdminEcoleBadge variant="warning">Élèves</AdminEcoleBadge>;
       case 'administration':
-        return <AdminEcoleBadge variant="neutral">Administration</AdminEcoleBadge>;
+        return <AdminEcoleBadge variant="info">Administration</AdminEcoleBadge>;
       default:
-        return <AdminEcoleBadge variant="neutral">Inconnu</AdminEcoleBadge>;
+        return <AdminEcoleBadge variant="info">Inconnu</AdminEcoleBadge>;
     }
   };
 
@@ -351,7 +351,7 @@ const Annonces: React.FC<AnnoncesProps> = ({
                   <div className="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
                     <div className="flex items-center space-x-1">
                       <Users className="h-4 w-4" />
-                      <span>{annonce.auteur.prenom} {annonce.auteur.nom}</span>
+                       <span>{annonce.auteur.firstName} {annonce.auteur.lastName}</span>
                     </div>
                     
                     <div className="flex items-center space-x-1">

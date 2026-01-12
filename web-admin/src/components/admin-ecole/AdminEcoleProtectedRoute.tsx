@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAdminEcoleAuth } from '../../hooks/admin-ecole/useAdminEcoleAuth';
-import LoadingSpinner from '../ui/LoadingSpinner';
+import { LoadingSpinner } from '../ui/LoadingSpinner';
 
 // ============================================
 // MODE DEMO - Accès direct sans authentification
@@ -19,6 +19,12 @@ const AdminEcoleProtectedRoute: React.FC<AdminEcoleProtectedRouteProps> = ({
   requiredPermission,
   fallbackPath = '/unauthorized'
 }) => {
+  const { 
+    loading, 
+    hasPermission 
+  } = useAdminEcoleAuth();
+  const location = useLocation();
+
   // ============================================
   // MODE DEMO - Bypass complet de l'authentification
   // ============================================
@@ -26,15 +32,6 @@ const AdminEcoleProtectedRoute: React.FC<AdminEcoleProtectedRouteProps> = ({
     console.log('🎮 MODE DEMO ACTIVÉ - Accès Admin École autorisé');
     return <>{children}</>;
   }
-
-  const { 
-    user, 
-    loading, 
-    isAuthenticated, 
-    isAdminEcole, 
-    hasPermission 
-  } = useAdminEcoleAuth();
-  const location = useLocation();
 
   // Afficher le spinner pendant le chargement
   if (loading) {

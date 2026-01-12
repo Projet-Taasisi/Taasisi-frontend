@@ -1,44 +1,31 @@
 import React, { useState } from 'react';
-import { Plus, Search, Edit, Trash2, User, Mail, Phone, Calendar, MoreVertical, UserPlus, UserMinus } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Badge } from '../ui/badge';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Alert, AlertDescription } from '../ui/alert';
+import { Plus, Search, Edit, User, Mail, Phone, Calendar, MoreVertical, UserPlus, UserMinus } from 'lucide-react';
+import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/Card';
+import { Badge } from '../ui/Badge';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/DropdownMenu';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../ui/Dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/Select';
+import { Alert, AlertDescription } from '../ui/Alert';
 
-interface Student {
-  id: string;
-  nom: string;
-  prenom: string;
-  dateNaissance: string;
-  genre: 'M' | 'F';
-  adresse?: string;
-  telephone?: string;
-  email?: string;
-  tuteur: {
-    nom: string;
-    prenom: string;
-    telephone: string;
-    email?: string;
-    relation: string;
-  };
-  dateInscription: string;
-  statut: 'ACTIF' | 'SUSPENDU' | 'TRANSFERE' | 'ABANDONNE';
-  fraisPaies: boolean;
+import type { Student } from '../../hooks/admin-ecole/useStudents';
+
+interface LocalStudentExtras {
   moyenneGenerale?: number;
   absences: number;
   retards: number;
+  fraisPaies: boolean;
 }
+
+type ExtendedStudent = Student & LocalStudentExtras;
 
 interface StudentsListProps {
   classId: string;
   className: string;
-  students: Student[];
-  onAddStudent: (student: Omit<Student, 'id'>) => Promise<void>;
-  onEditStudent: (studentId: string, student: Partial<Student>) => Promise<void>;
+  students: ExtendedStudent[];
+  onAddStudent: (student: Omit<ExtendedStudent, 'id'>) => Promise<void>;
+  onEditStudent: (studentId: string, student: Partial<ExtendedStudent>) => Promise<void>;
   onRemoveStudent: (studentId: string) => Promise<void>;
   onTransferStudent: (studentId: string, newClassId: string) => Promise<void>;
   availableClasses: Array<{ id: string; nom: string }>;
@@ -51,7 +38,6 @@ const StudentsList: React.FC<StudentsListProps> = ({
   className,
   students,
   onAddStudent,
-  onEditStudent,
   onRemoveStudent,
   onTransferStudent,
   availableClasses,
@@ -61,26 +47,22 @@ const StudentsList: React.FC<StudentsListProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [showAddForm, setShowAddForm] = useState(false);
-  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+  const [selectedStudent, setSelectedStudent] = useState<ExtendedStudent | null>(null);
   const [showTransferDialog, setShowTransferDialog] = useState(false);
   const [transferTargetClass, setTransferTargetClass] = useState('');
 
   // Formulaire d'ajout d'élève
   const [newStudent, setNewStudent] = useState({
-    nom: '',
-    prenom: '',
-    dateNaissance: '',
-    genre: 'M' as const,
-    adresse: '',
-    telephone: '',
+    lastName: '',
+    firstName: '',
+    dateOfBirth: '',
+    gender: 'M' as 'M' | 'F',
+    address: '',
+    phone: '',
     email: '',
-    tuteur: {
-      nom: '',
-      prenom: '',
-      telephone: '',
-      email: '',
-      relation: 'PARENT'
-    }
+    parentName: '',
+    parentPhone: '',
+    parentRelation: 'PARENT'
   });
 
   // Filtrer les étudiants
@@ -88,32 +70,32 @@ const StudentsList: React.FC<StudentsListProps> = ({
     // Filtre par recherche
     if (searchTerm) {
       const searchLower = searchTerm.toLowerCase();
-      const fullName = `${student.prenom} ${student.nom}`.toLowerCase();
+      const fullName = `${student.firstName} ${student.lastName}`.toLowerCase();
       if (!fullName.includes(searchLower)) return false;
     }
     
     // Filtre par statut
-    if (statusFilter !== 'all' && student.statut !== statusFilter) return false;
+    if (statusFilter !== 'all' && student.status !== statusFilter) return false;
     
     return true;
   });
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'ACTIF': return 'bg-green-100 text-green-800';
-      case 'SUSPENDU': return 'bg-yellow-100 text-yellow-800';
-      case 'TRANSFERE': return 'bg-blue-100 text-blue-800';
-      case 'ABANDONNE': return 'bg-red-100 text-red-800';
+      case 'active': return 'bg-green-100 text-green-800';
+      case 'inactive': return 'bg-yellow-100 text-yellow-800';
+      case 'transferred': return 'bg-blue-100 text-blue-800';
+      case 'graduated': return 'bg-purple-100 text-purple-800';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
 
   const getStatusLabel = (status: string) => {
     const labels = {
-      'ACTIF': 'Actif',
-      'SUSPENDU': 'Suspendu',
-      'TRANSFERE': 'Transféré',
-      'ABANDONNE': 'Abandonné'
+      'active': 'Actif',
+      'inactive': 'Inactif',
+      'transferred': 'Transféré',
+      'graduated': 'Diplômé'
     };
     return labels[status as keyof typeof labels] || status;
   };
@@ -123,32 +105,30 @@ const StudentsList: React.FC<StudentsListProps> = ({
 
   const handleAddStudent = async () => {
     try {
-      const studentData = {
+      const studentData: Omit<ExtendedStudent, 'id'> = {
         ...newStudent,
-        dateInscription: new Date().toISOString().split('T')[0],
-        statut: 'ACTIF' as const,
+        enrollmentDate: new Date().toISOString().split('T')[0],
+        status: 'active' as const,
         fraisPaies: false,
         absences: 0,
-        retards: 0
+        retards: 0,
+        className,
+        studentNumber: `STUD-${Date.now()}` // Mock student number
       };
       
       await onAddStudent(studentData);
       setShowAddForm(false);
       setNewStudent({
-        nom: '',
-        prenom: '',
-        dateNaissance: '',
-        genre: 'M',
-        adresse: '',
-        telephone: '',
+        lastName: '',
+        firstName: '',
+        dateOfBirth: '',
+        gender: 'M',
+        address: '',
+        phone: '',
         email: '',
-        tuteur: {
-          nom: '',
-          prenom: '',
-          telephone: '',
-          email: '',
-          relation: 'PARENT'
-        }
+        parentName: '',
+        parentPhone: '',
+        parentRelation: 'PARENT'
       });
     } catch (error) {
       console.error('Erreur lors de l\'ajout:', error);
@@ -168,9 +148,9 @@ const StudentsList: React.FC<StudentsListProps> = ({
     }
   };
 
-  const calculateAge = (dateNaissance: string) => {
+  const calculateAge = (dateOfBirth: string) => {
     const today = new Date();
-    const birthDate = new Date(dateNaissance);
+    const birthDate = new Date(dateOfBirth);
     let age = today.getFullYear() - birthDate.getFullYear();
     const monthDiff = today.getMonth() - birthDate.getMonth();
     
@@ -199,13 +179,13 @@ const StudentsList: React.FC<StudentsListProps> = ({
             
             {canModifyStudents && (
               <Dialog open={showAddForm} onOpenChange={setShowAddForm}>
-                <DialogTrigger asChild>
+                <DialogTrigger>
                   <Button 
-                    className="flex items-center space-x-2"
-                    disabled={students.length >= maxCapacity}
+                    className="flex items-center space-x-2 bg-edu-primary-600 hover:bg-edu-primary-700 text-white"
+                    onClick={() => setShowAddForm(true)}
                   >
                     <Plus className="h-4 w-4" />
-                    <span>Ajouter un élève</span>
+                    <span>Inscrire un élève</span>
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
@@ -222,16 +202,16 @@ const StudentsList: React.FC<StudentsListProps> = ({
                       <div>
                         <label className="text-sm font-medium text-edu-gray-700">Nom *</label>
                         <Input
-                          value={newStudent.nom}
-                          onChange={(e) => setNewStudent(prev => ({ ...prev, nom: e.target.value }))}
+                          value={newStudent.lastName}
+                          onChange={(e) => setNewStudent(prev => ({ ...prev, lastName: e.target.value }))}
                           placeholder="Nom de famille"
                         />
                       </div>
                       <div>
                         <label className="text-sm font-medium text-edu-gray-700">Prénom *</label>
                         <Input
-                          value={newStudent.prenom}
-                          onChange={(e) => setNewStudent(prev => ({ ...prev, prenom: e.target.value }))}
+                          value={newStudent.firstName}
+                          onChange={(e) => setNewStudent(prev => ({ ...prev, firstName: e.target.value }))}
                           placeholder="Prénom"
                         />
                       </div>
@@ -242,15 +222,15 @@ const StudentsList: React.FC<StudentsListProps> = ({
                         <label className="text-sm font-medium text-edu-gray-700">Date de naissance *</label>
                         <Input
                           type="date"
-                          value={newStudent.dateNaissance}
-                          onChange={(e) => setNewStudent(prev => ({ ...prev, dateNaissance: e.target.value }))}
+                          value={newStudent.dateOfBirth}
+                          onChange={(e) => setNewStudent(prev => ({ ...prev, dateOfBirth: e.target.value }))}
                         />
                       </div>
                       <div>
                         <label className="text-sm font-medium text-edu-gray-700">Genre *</label>
                         <Select 
-                          value={newStudent.genre} 
-                          onValueChange={(value: 'M' | 'F') => setNewStudent(prev => ({ ...prev, genre: value }))}
+                          value={newStudent.gender} 
+                          onValueChange={(value) => setNewStudent(prev => ({ ...prev, gender: value as 'M' | 'F' }))}
                         >
                           <SelectTrigger>
                             <SelectValue />
@@ -266,8 +246,8 @@ const StudentsList: React.FC<StudentsListProps> = ({
                     <div>
                       <label className="text-sm font-medium text-edu-gray-700">Adresse</label>
                       <Input
-                        value={newStudent.adresse}
-                        onChange={(e) => setNewStudent(prev => ({ ...prev, adresse: e.target.value }))}
+                        value={newStudent.address}
+                        onChange={(e) => setNewStudent(prev => ({ ...prev, address: e.target.value }))}
                         placeholder="Adresse complète"
                       />
                     </div>
@@ -276,8 +256,8 @@ const StudentsList: React.FC<StudentsListProps> = ({
                       <div>
                         <label className="text-sm font-medium text-edu-gray-700">Téléphone</label>
                         <Input
-                          value={newStudent.telephone}
-                          onChange={(e) => setNewStudent(prev => ({ ...prev, telephone: e.target.value }))}
+                          value={newStudent.phone}
+                          onChange={(e) => setNewStudent(prev => ({ ...prev, phone: e.target.value }))}
                           placeholder="+243 xxx xxx xxx"
                         />
                       </div>
@@ -294,52 +274,32 @@ const StudentsList: React.FC<StudentsListProps> = ({
                     
                     {/* Informations du tuteur */}
                     <div className="border-t pt-4">
-                      <h4 className="font-medium text-edu-gray-900 mb-3">Informations du Tuteur</h4>
-                      <div className="grid grid-cols-2 gap-4">
+                      <h4 className="font-medium text-edu-gray-900 mb-3">Informations du Parent/Tuteur</h4>
+                      <div className="grid grid-cols-1 gap-4">
                         <div>
-                          <label className="text-sm font-medium text-edu-gray-700">Nom du tuteur *</label>
+                          <label className="text-sm font-medium text-edu-gray-700">Nom complet du parent *</label>
                           <Input
-                            value={newStudent.tuteur.nom}
-                            onChange={(e) => setNewStudent(prev => ({ 
-                              ...prev, 
-                              tuteur: { ...prev.tuteur, nom: e.target.value }
-                            }))}
-                            placeholder="Nom du tuteur"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-edu-gray-700">Prénom du tuteur *</label>
-                          <Input
-                            value={newStudent.tuteur.prenom}
-                            onChange={(e) => setNewStudent(prev => ({ 
-                              ...prev, 
-                              tuteur: { ...prev.tuteur, prenom: e.target.value }
-                            }))}
-                            placeholder="Prénom du tuteur"
+                            value={newStudent.parentName}
+                            onChange={(e) => setNewStudent(prev => ({ ...prev, parentName: e.target.value }))}
+                            placeholder="Nom complet du parent"
                           />
                         </div>
                       </div>
                       
                       <div className="grid grid-cols-2 gap-4 mt-4">
                         <div>
-                          <label className="text-sm font-medium text-edu-gray-700">Téléphone tuteur *</label>
+                          <label className="text-sm font-medium text-edu-gray-700">Téléphone parent *</label>
                           <Input
-                            value={newStudent.tuteur.telephone}
-                            onChange={(e) => setNewStudent(prev => ({ 
-                              ...prev, 
-                              tuteur: { ...prev.tuteur, telephone: e.target.value }
-                            }))}
+                            value={newStudent.parentPhone}
+                            onChange={(e) => setNewStudent(prev => ({ ...prev, parentPhone: e.target.value }))}
                             placeholder="+243 xxx xxx xxx"
                           />
                         </div>
                         <div>
                           <label className="text-sm font-medium text-edu-gray-700">Relation</label>
                           <Select 
-                            value={newStudent.tuteur.relation} 
-                            onValueChange={(value) => setNewStudent(prev => ({ 
-                              ...prev, 
-                              tuteur: { ...prev.tuteur, relation: value }
-                            }))}
+                            value={newStudent.parentRelation} 
+                            onValueChange={(value) => setNewStudent(prev => ({ ...prev, parentRelation: value }))}
                           >
                             <SelectTrigger>
                               <SelectValue />
@@ -354,19 +314,16 @@ const StudentsList: React.FC<StudentsListProps> = ({
                           </Select>
                         </div>
                       </div>
-                      
-                      <div className="mt-4">
-                        <label className="text-sm font-medium text-edu-gray-700">Email tuteur</label>
-                        <Input
-                          type="email"
-                          value={newStudent.tuteur.email}
-                          onChange={(e) => setNewStudent(prev => ({ 
-                            ...prev, 
-                            tuteur: { ...prev.tuteur, email: e.target.value }
-                          }))}
-                          placeholder="email@exemple.com"
-                        />
-                      </div>
+                    </div>
+                    
+                    <div className="mt-4">
+                      <label className="text-sm font-medium text-edu-gray-700">Email du parent</label>
+                      <Input
+                        type="email"
+                        value={newStudent.email}
+                        onChange={(e) => setNewStudent(prev => ({ ...prev, email: e.target.value }))}
+                        placeholder="email@exemple.com"
+                      />
                     </div>
                     
                     <div className="flex justify-end space-x-2 pt-4">
@@ -375,7 +332,7 @@ const StudentsList: React.FC<StudentsListProps> = ({
                       </Button>
                       <Button 
                         onClick={handleAddStudent}
-                        disabled={!newStudent.nom || !newStudent.prenom || !newStudent.dateNaissance || !newStudent.tuteur.nom}
+                        disabled={!newStudent.lastName || !newStudent.firstName || !newStudent.dateOfBirth || !newStudent.parentName}
                       >
                         Ajouter l'élève
                       </Button>
@@ -390,15 +347,15 @@ const StudentsList: React.FC<StudentsListProps> = ({
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="text-center">
               <div className="text-2xl font-bold text-green-600">
-                {students.filter(s => s.statut === 'ACTIF').length}
+                {students.filter(s => s.status === 'active').length}
               </div>
               <div className="text-sm text-edu-gray-600">Actifs</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-yellow-600">
-                {students.filter(s => s.statut === 'SUSPENDU').length}
+                {students.filter(s => s.status === 'inactive').length}
               </div>
-              <div className="text-sm text-edu-gray-600">Suspendus</div>
+              <div className="text-sm text-edu-gray-600">Inactifs</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-blue-600">
@@ -438,10 +395,10 @@ const StudentsList: React.FC<StudentsListProps> = ({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tous les statuts</SelectItem>
-                  <SelectItem value="ACTIF">Actifs</SelectItem>
-                  <SelectItem value="SUSPENDU">Suspendus</SelectItem>
-                  <SelectItem value="TRANSFERE">Transférés</SelectItem>
-                  <SelectItem value="ABANDONNE">Abandonnés</SelectItem>
+                  <SelectItem value="active">Actifs</SelectItem>
+                  <SelectItem value="inactive">Inactifs</SelectItem>
+                  <SelectItem value="transferred">Transférés</SelectItem>
+                  <SelectItem value="graduated">Diplômés</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -480,10 +437,10 @@ const StudentsList: React.FC<StudentsListProps> = ({
                       <div className="flex-1">
                         <div className="flex items-center space-x-3">
                           <h4 className="font-medium text-edu-gray-900">
-                            {student.prenom} {student.nom}
+                            {student.firstName} {student.lastName}
                           </h4>
-                          <Badge className={getStatusColor(student.statut)}>
-                            {getStatusLabel(student.statut)}
+                          <Badge className={getStatusColor(student.status)}>
+                            {getStatusLabel(student.status)}
                           </Badge>
                           {!student.fraisPaies && (
                             <Badge variant="outline" className="text-red-600 border-red-600">
@@ -495,12 +452,12 @@ const StudentsList: React.FC<StudentsListProps> = ({
                         <div className="flex items-center space-x-4 mt-1 text-sm text-edu-gray-600">
                           <span className="flex items-center space-x-1">
                             <Calendar className="h-4 w-4" />
-                            <span>{calculateAge(student.dateNaissance)} ans</span>
+                            <span>{calculateAge(student.dateOfBirth)} ans</span>
                           </span>
-                          {student.telephone && (
+                          {student.phone && (
                             <span className="flex items-center space-x-1">
                               <Phone className="h-4 w-4" />
-                              <span>{student.telephone}</span>
+                              <span>{student.phone}</span>
                             </span>
                           )}
                           {student.email && (
@@ -571,10 +528,10 @@ const StudentsList: React.FC<StudentsListProps> = ({
                     <div className="text-sm">
                       <span className="font-medium text-edu-gray-700">Tuteur: </span>
                       <span className="text-edu-gray-900">
-                        {student.tuteur.prenom} {student.tuteur.nom} ({student.tuteur.relation})
+                        {student.parentName}
                       </span>
                       <span className="ml-4 text-edu-gray-600">
-                        {student.tuteur.telephone}
+                        {student.parentPhone}
                       </span>
                     </div>
                   </div>
@@ -591,7 +548,7 @@ const StudentsList: React.FC<StudentsListProps> = ({
           <DialogHeader>
             <DialogTitle>Transférer l'Élève</DialogTitle>
             <DialogDescription>
-              Transférer {selectedStudent?.prenom} {selectedStudent?.nom} vers une autre classe
+              Transférer {selectedStudent?.firstName} {selectedStudent?.lastName} vers une autre classe
             </DialogDescription>
           </DialogHeader>
           

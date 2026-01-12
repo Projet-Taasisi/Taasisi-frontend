@@ -14,7 +14,7 @@ import {
   SuperAdminButton,
   SuperAdminInput,
   SuperAdminBadge
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 // Interfaces TypeScript
 interface Permission {
@@ -36,12 +36,7 @@ interface Role {
   userCount: number;
 }
 
-interface School {
-  id: string;
-  name: string;
-  adminCount: number;
-  isActive: boolean;
-}
+
 
 interface AdminUser {
   id: string;
@@ -89,11 +84,8 @@ const RolesManagement: React.FC = () => {
     }
   ]);
 
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  
   const handleCreateRole = () => {
-    setShowCreateModal(true);
-    // TODO: Implémenter la création de rôle
+    alert('Fonctionnalité de création de rôle à venir');
   };
 
   return (
@@ -175,8 +167,6 @@ const PermissionsManagement: React.FC = () => {
   ]);
 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [expandedPermissions, setExpandedPermissions] = useState<Set<string>>(new Set());
-
   const categories = [
     { key: 'all', label: 'Toutes', color: 'bg-gray-100 text-gray-800' },
     { key: 'users', label: 'Utilisateurs', color: 'bg-blue-100 text-blue-800' },
@@ -189,16 +179,6 @@ const PermissionsManagement: React.FC = () => {
   const filteredPermissions = selectedCategory === 'all' 
     ? permissions 
     : permissions.filter(p => p.category === selectedCategory);
-
-  const togglePermissionExpansion = (permissionId: string) => {
-    const newExpanded = new Set(expandedPermissions);
-    if (newExpanded.has(permissionId)) {
-      newExpanded.delete(permissionId);
-    } else {
-      newExpanded.add(permissionId);
-    }
-    setExpandedPermissions(newExpanded);
-  };
 
   return (
     <div className="space-y-6">
@@ -550,7 +530,7 @@ const AdminsPermissions: React.FC = () => {
               placeholder="Rechercher..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              icon={<Search className="w-5 h-5" />}
+              icon={ Search }
             />
             
             <select

@@ -18,9 +18,9 @@ import {
   Activity
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
-import RoleSwitcher from '../ui/RoleSwitcher';
+import { RoleSwitcher } from '../ui/RoleSwitcher';
 import { clsx } from 'clsx';
-import { ThemeToggleButton } from '../ui/superadmin';
+import { ThemeToggleButton } from '../ui/SuperAdmin';
 
 interface SuperAdminHeaderProps {
   onMenuClick?: () => void;
@@ -300,7 +300,7 @@ const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
             >
               <div className="hidden md:block text-right">
                 <p className="text-sm font-medium text-text">
-                  {user?.first_name} {user?.last_name}
+                  {user?.firstName} {user?.lastName}
                 </p>
                 <p className="text-xs text-text-muted">
                   Super Administrateur
@@ -308,7 +308,7 @@ const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
               </div>
               <div className="flex items-center justify-center w-10 h-10 bg-primary rounded-full">
                 <span className="text-sm font-semibold text-white">
-                  {user?.first_name?.charAt(0)}{user?.last_name?.charAt(0)}
+                        {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
                 </span>
               </div>
               <ChevronDown className="w-4 h-4 text-text-muted" />
@@ -321,12 +321,12 @@ const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
                   <div className="flex items-center space-x-3">
                     <div className="flex items-center justify-center w-12 h-12 bg-primary rounded-full">
                       <span className="text-base font-semibold text-white">
-                        {user?.first_name?.charAt(0)}{user?.last_name?.charAt(0)}
+                              {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
                       </span>
                     </div>
                     <div>
                       <p className="font-medium text-text">
-                        {user?.first_name} {user?.last_name}
+                        {user?.firstName} {user?.lastName}
                       </p>
                       <p className="text-sm text-text-muted">
                         {user?.email}

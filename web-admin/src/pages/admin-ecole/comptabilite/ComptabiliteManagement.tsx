@@ -5,7 +5,7 @@ import FraisScolaires from './FraisScolaires';
 import Paiements from './Paiements';
 import Depenses from './Depenses';
 import Rapports from './Rapports';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
 type ComptabiliteView = 'dashboard' | 'frais' | 'paiements' | 'factures' | 'depenses' | 'rapports';
 

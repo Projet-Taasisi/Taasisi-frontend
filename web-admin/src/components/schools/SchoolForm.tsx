@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Save, X, School, MapPin, Phone, Mail, User, Calendar } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Textarea } from '../ui/textarea';
-import { Alert, AlertDescription } from '../ui/alert';
+import { Save, X, School, MapPin, Phone, User } from 'lucide-react';
+import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/Select';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/Card';
+import { Textarea } from '../ui/Textarea';
+
 
 interface SchoolData {
   id?: string;
@@ -191,8 +191,8 @@ const SchoolForm: React.FC<SchoolFormProps> = ({
               </label>
               <Select 
                 value={formData.typeEcole} 
-                onValueChange={(value: 'PRIMAIRE' | 'SECONDAIRE' | 'MIXTE') => 
-                  setFormData(prev => ({ ...prev, typeEcole: value }))}
+                onValueChange={(value: string) => 
+                  setFormData(prev => ({ ...prev, typeEcole: value as 'PRIMAIRE' | 'SECONDAIRE' | 'MIXTE' }))}
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -211,8 +211,8 @@ const SchoolForm: React.FC<SchoolFormProps> = ({
               </label>
               <Select 
                 value={formData.statut} 
-                onValueChange={(value: 'ACTIVE' | 'SUSPENDUE' | 'FERMEE') => 
-                  setFormData(prev => ({ ...prev, statut: value }))}
+                onValueChange={(value: string) => 
+                  setFormData(prev => ({ ...prev, statut: value as 'ACTIVE' | 'SUSPENDUE' | 'FERMEE' }))}
               >
                 <SelectTrigger>
                   <SelectValue />

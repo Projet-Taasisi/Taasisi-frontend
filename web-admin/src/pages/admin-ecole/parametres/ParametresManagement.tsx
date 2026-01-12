@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { 
-  Settings, School, Users, Bell, Shield, Database, Save, RefreshCw, Plus, Edit, Trash2, Key, Lock, Mail, Download, Upload, Calendar, Clock, AlertTriangle,
-  UserPlus, Search, Eye, Phone, CheckCircle, XCircle, UserCheck, UserX, Building2
+  Settings, School, Users, Bell, Shield, Database, Save, RefreshCw, Edit, Trash2, Key, Lock, Mail, Download, Upload, Calendar, Clock, AlertTriangle,
+  UserPlus, Search, UserCheck, UserX, CheckCircle, XCircle, Phone
 } from 'lucide-react';
 import { useAdminEcoleAuth } from '../../../hooks/admin-ecole/useAdminEcoleAuth';
 
@@ -28,8 +28,8 @@ interface SystemSettings {
 
 interface User {
   id: string;
-  nom: string;
-  prenom: string;
+  lastName: string;
+  firstName: string;
   email: string;
   telephone: string;
   role: 'admin' | 'directeur' | 'enseignant' | 'secretaire' | 'comptable' | 'surveillant';
@@ -40,8 +40,8 @@ interface User {
 }
 
 interface UserFormData {
-  nom: string;
-  prenom: string;
+  lastName: string;
+  firstName: string;
   email: string;
   telephone: string;
   role: User['role'];
@@ -107,8 +107,8 @@ const ParametresManagement: React.FC = () => {
   const [users, setUsers] = useState<User[]>([
     {
       id: '1',
-      nom: 'Mukendi',
-      prenom: 'Jean',
+      lastName: 'Mukendi',
+      firstName: 'Jean',
       email: 'jean.mukendi@ecole.cd',
       telephone: '+243 812 345 678',
       role: 'admin',
@@ -119,8 +119,8 @@ const ParametresManagement: React.FC = () => {
     },
     {
       id: '2',
-      nom: 'Kabila',
-      prenom: 'Marie',
+      lastName: 'Kabila',
+      firstName: 'Marie',
       email: 'marie.kabila@ecole.cd',
       telephone: '+243 823 456 789',
       role: 'enseignant',
@@ -131,8 +131,8 @@ const ParametresManagement: React.FC = () => {
     },
     {
       id: '3',
-      nom: 'Tshisekedi',
-      prenom: 'Paul',
+      lastName: 'Tshisekedi',
+      firstName: 'Paul',
       email: 'paul.tshisekedi@ecole.cd',
       telephone: '+243 834 567 890',
       role: 'secretaire',
@@ -143,8 +143,8 @@ const ParametresManagement: React.FC = () => {
     },
     {
       id: '4',
-      nom: 'Lumumba',
-      prenom: 'Patrick',
+      lastName: 'Lumumba',
+      firstName: 'Patrick',
       email: 'patrick.lumumba@ecole.cd',
       telephone: '+243 845 678 901',
       role: 'comptable',
@@ -155,8 +155,8 @@ const ParametresManagement: React.FC = () => {
     },
     {
       id: '5',
-      nom: 'Kasavubu',
-      prenom: 'Alice',
+      lastName: 'Kasavubu',
+      firstName: 'Alice',
       email: 'alice.kasavubu@ecole.cd',
       telephone: '+243 867 890 123',
       role: 'directeur',
@@ -167,8 +167,8 @@ const ParametresManagement: React.FC = () => {
     },
     {
       id: '6',
-      nom: 'Mobutu',
-      prenom: 'Sarah',
+      lastName: 'Mobutu',
+      firstName: 'Sarah',
       email: 'sarah.mobutu@ecole.cd',
       telephone: '+243 856 789 012',
       role: 'enseignant',
@@ -186,8 +186,8 @@ const ParametresManagement: React.FC = () => {
   const [showUserModal, setShowUserModal] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [userFormData, setUserFormData] = useState<UserFormData>({
-    nom: '',
-    prenom: '',
+    lastName: '',
+    firstName: '',
     email: '',
     telephone: '',
     role: 'enseignant',
@@ -207,8 +207,8 @@ const ParametresManagement: React.FC = () => {
   const filteredUsers = useMemo(() => {
     return users.filter(user => {
       const matchesSearch = 
-        user.nom.toLowerCase().includes(userSearchTerm.toLowerCase()) ||
-        user.prenom.toLowerCase().includes(userSearchTerm.toLowerCase()) ||
+        user.lastName.toLowerCase().includes(userSearchTerm.toLowerCase()) ||
+        user.firstName.toLowerCase().includes(userSearchTerm.toLowerCase()) ||
         user.email.toLowerCase().includes(userSearchTerm.toLowerCase());
       const matchesRole = userFilterRole === 'all' || user.role === userFilterRole;
       const matchesStatus = userFilterStatus === 'all' || user.statut === userFilterStatus;
@@ -272,8 +272,8 @@ const ParametresManagement: React.FC = () => {
   const handleAddUser = () => {
     setEditingUser(null);
     setUserFormData({
-      nom: '',
-      prenom: '',
+      lastName: '',
+      firstName: '',
       email: '',
       telephone: '',
       role: 'enseignant',
@@ -285,8 +285,8 @@ const ParametresManagement: React.FC = () => {
   const handleEditUser = (user: User) => {
     setEditingUser(user);
     setUserFormData({
-      nom: user.nom,
-      prenom: user.prenom,
+      lastName: user.lastName,
+      firstName: user.firstName,
       email: user.email,
       telephone: user.telephone,
       role: user.role,
@@ -622,20 +622,7 @@ const ParametresManagement: React.FC = () => {
     </div>
   );
 
-  const renderPlaceholder = (title: string, description: string, icon: React.ComponentType<any>) => {
-    const IconComponent = icon;
-    return (
-      <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-sm p-8">
-        <div className="text-center">
-          <IconComponent className="h-16 w-16 mx-auto text-emerald-600 mb-4" />
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{title}</h3>
-          <p className="text-gray-600 dark:text-gray-400">
-            {description}
-          </p>
-        </div>
-      </div>
-    );
-  };
+
 
   return (
     <div className="space-y-6">
@@ -839,10 +826,10 @@ const ParametresManagement: React.FC = () => {
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-full flex items-center justify-center text-white text-sm font-bold">
-                            {user.prenom[0]}{user.nom[0]}
+                            {user.firstName[0]}{user.lastName[0]}
                           </div>
                           <div>
-                            <p className="font-medium text-gray-900 dark:text-white">{user.prenom} {user.nom}</p>
+                            <p className="font-medium text-gray-900 dark:text-white">{user.firstName} {user.lastName}</p>
                             <p className="text-sm text-gray-500">{user.departement || 'Non assigné'}</p>
                           </div>
                         </div>
@@ -912,8 +899,8 @@ const ParametresManagement: React.FC = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Nom</label>
                     <input
                       type="text"
-                      value={userFormData.nom}
-                      onChange={(e) => setUserFormData({ ...userFormData, nom: e.target.value })}
+                      value={userFormData.lastName}
+                      onChange={(e) => setUserFormData({ ...userFormData, lastName: e.target.value })}
                       className="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-emerald-500 dark:bg-slate-700 dark:text-white"
                     />
                   </div>
@@ -921,8 +908,8 @@ const ParametresManagement: React.FC = () => {
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Prénom</label>
                     <input
                       type="text"
-                      value={userFormData.prenom}
-                      onChange={(e) => setUserFormData({ ...userFormData, prenom: e.target.value })}
+                      value={userFormData.firstName}
+                      onChange={(e) => setUserFormData({ ...userFormData, firstName: e.target.value })}
                       className="w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-emerald-500 dark:bg-slate-700 dark:text-white"
                     />
                   </div>

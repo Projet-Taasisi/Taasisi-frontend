@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Package, Plus, Edit, Trash2, Search, QrCode, AlertTriangle, CheckCircle } from 'lucide-react';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
 interface Equipement {
   id: string;

@@ -15,8 +15,8 @@ const defaultResponses: Record<string, unknown> = {
     user: {
       id: 1,
       email: 'test@test.com',
-      first_name: 'Test',
-      last_name: 'User',
+      firstName: 'Test',
+      lastName: 'User',
       role: 12,
       is_active: true,
       roles: [],
@@ -26,8 +26,8 @@ const defaultResponses: Record<string, unknown> = {
   '/api/auth/me': {
     id: 1,
     email: 'test@test.com',
-    first_name: 'Test',
-    last_name: 'User',
+    firstName: 'Test',
+    lastName: 'User',
     role: 12,
     is_active: true,
     roles: [],

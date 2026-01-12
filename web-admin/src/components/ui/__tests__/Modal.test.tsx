@@ -12,7 +12,7 @@ vi.mock('../Button', () => ({
   ),
 }));
 
-import Modal from '../Modal';
+import { Modal } from '../Modal';
 
 describe('Modal Component', () => {
   const defaultProps = {

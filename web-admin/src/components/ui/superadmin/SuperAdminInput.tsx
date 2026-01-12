@@ -6,15 +6,15 @@ interface SuperAdminInputProps extends React.InputHTMLAttributes<HTMLInputElemen
   label?: string;
   error?: string;
   helperText?: string;
-  icon?: React.ReactNode;
+  icon?: React.ComponentType<{ className?: string }>;
   className?: string;
 }
 
-const SuperAdminInput: React.FC<SuperAdminInputProps> = ({
+export const SuperAdminInput: React.FC<SuperAdminInputProps> = ({
   label,
   error,
   helperText,
-  icon,
+  icon: Icon,
   className,
   ...props
 }) => {
@@ -26,17 +26,15 @@ const SuperAdminInput: React.FC<SuperAdminInputProps> = ({
         </label>
       )}
       <div className="relative">
-        {icon && (
+        {Icon && (
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <span className="text-slate-400 dark:text-slate-500">
-              {icon}
-            </span>
+            <Icon className="w-5 h-5 text-slate-400 dark:text-slate-500" />
           </div>
         )}
         <input
           className={clsx(
             error ? superAdminClasses.input.error : superAdminClasses.input.base,
-            icon && 'pl-10'
+            Icon && 'pl-10'
           )}
           {...props}
         />
@@ -55,5 +53,5 @@ const SuperAdminInput: React.FC<SuperAdminInputProps> = ({
   );
 };
 
-export { SuperAdminInput };
-export default SuperAdminInput;
+
+

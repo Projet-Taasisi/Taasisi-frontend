@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { Search, Plus, Users, BookOpen, Eye, Edit, Trash2 } from 'lucide-react';
-import AdminEcoleCard from '../../../components/ui/admin-ecole/AdminEcoleCard';
-import AdminEcoleButton from '../../../components/ui/admin-ecole/AdminEcoleButton';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
 interface Classe {
   id: string;

@@ -12,8 +12,8 @@ import type { User } from '../auth';
 const createMockUser = (overrides: Partial<User> = {}): User => ({
   id: 1,
   email: 'test@test.com',
-  first_name: 'Test',
-  last_name: 'User',
+  firstName: 'Test',
+  lastName: 'User',
   role: UserRole.ENSEIGNANT,
   is_active: true,
   tenant_id: 'test-tenant',

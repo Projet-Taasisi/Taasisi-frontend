@@ -8,8 +8,8 @@ export interface LoginRequest {
 
 export interface User {
   id: string;
-  nom: string;
-  prenom: string;
+  lastName: string;
+  firstName: string;
   telephone: string;
   role: 'ADMINISTRATEUR' | 'ENSEIGNANT' | 'PARENT';
   schoolId: string;
@@ -30,8 +30,8 @@ export interface School {
 
 export interface Student {
   id: string;
-  nom: string;
-  prenom: string;
+  lastName: string;
+  firstName: string;
   dateNaissance: string;
   classeId: string;
   schoolId: string;
@@ -184,13 +184,13 @@ class ApiClient {
   }
 
   // Méthodes pour les classes
-  async getClasses(): Promise<Array<{ id: string; nom: string }>> {
+  async getClasses(): Promise<Array<{ id: string; className: string }>> {
     if (this.useMockData) {
       const { mockClasses, delay } = await import('./mockData');
       await delay(200);
       return mockClasses;
     }
-    const response = await this.client.get<Array<{ id: string; nom: string }>>('/classes');
+    const response = await this.client.get<Array<{ id: string; className: string }>>('/classes');
     return response.data;
   }
 

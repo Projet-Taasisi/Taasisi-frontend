@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
-import { clsx } from 'clsx';
 import { X } from 'lucide-react';
-import Button from './Button';
+import { Button } from './Button';
 
 interface ModalProps {
   isOpen: boolean;
@@ -13,7 +12,7 @@ interface ModalProps {
   closeOnOverlayClick?: boolean;
 }
 
-const Modal: React.FC<ModalProps> = ({ 
+export const Modal: React.FC<ModalProps> = ({ 
   isOpen, 
   onClose, 
   title, 
@@ -183,4 +182,4 @@ const Modal: React.FC<ModalProps> = ({
   );
 };
 
-export default Modal;
+

@@ -20,8 +20,8 @@ export interface User {
   id: number;
   email: string;
   role: UserRoleType;
-  first_name: string;
-  last_name: string;
+  firstName: string;
+  lastName: string;
   phone?: string;
   is_active: boolean;
   tenant_id?: string;
@@ -71,7 +71,7 @@ export interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   roleLogin: (role: UserRoleType) => Promise<void>;
   logout: () => void;
-  hasRole: (role: string) => boolean;
+  hasRole: (role: string | UserRoleType | (string | UserRoleType)[]) => boolean;
   hasSchoolAccess: (schoolId: number) => boolean;
 }
 
@@ -91,8 +91,8 @@ export interface LoginResponse {
 export interface RegisterRequest {
   email: string;
   password: string;
-  first_name: string;
-  last_name: string;
+  firstName: string;
+  lastName: string;
   phone?: string;
   role: UserRoleType;
 }
@@ -117,9 +117,20 @@ export const hasPermission = (
 };
 
 // Fonction utilitaire pour vérifier les rôles
-export const hasRole = (user: User | null, roleName: string): boolean => {
+export const hasRole = (
+  user: User | null, 
+  role: string | UserRoleType | (string | UserRoleType)[]
+): boolean => {
   if (!user) return false;
-  return user.roles.some(role => role.nom === roleName);
+
+  const rolesToCheck = Array.isArray(role) ? role : [role];
+
+  return rolesToCheck.some(r => {
+    if (typeof r === 'number') {
+      return user.role === r;
+    }
+    return user.roles.some(userRole => userRole.nom === r);
+  });
 };
 
 // Fonction utilitaire pour obtenir le niveau hiérarchique le plus élevé

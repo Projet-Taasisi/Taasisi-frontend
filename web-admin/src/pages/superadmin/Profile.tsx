@@ -16,8 +16,9 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 import {
   SuperAdminCard,
-  SuperAdminButton
-} from '../../components/ui/superadmin';
+  SuperAdminButton,
+  SuperAdminInput
+} from '../../components/ui/SuperAdmin';
 
 const Profile: React.FC = () => {
   const navigate = useNavigate();
@@ -26,11 +27,10 @@ const Profile: React.FC = () => {
   const [showImageUpload, setShowImageUpload] = useState(false);
   const [profileImage, setProfileImage] = useState<string | null>(null);
   const [formData, setFormData] = useState({
-    first_name: user?.first_name || '',
-    last_name: user?.last_name || '',
+    firstName: user?.firstName || '',
+    lastName: user?.lastName || '',
     email: user?.email || '',
     phone: user?.phone || '',
-    bio: user?.bio || ''
   });
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -107,7 +107,7 @@ const Profile: React.FC = () => {
                     />
                   ) : (
                     <span className="text-2xl font-bold text-white">
-                      {user?.first_name?.charAt(0)}{user?.last_name?.charAt(0)}
+                      {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
                     </span>
                   )}
                 </div>
@@ -123,7 +123,7 @@ const Profile: React.FC = () => {
               <div>
                 <div className="flex items-center space-x-2 mb-2">
                   <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                    {user?.first_name} {user?.last_name}
+                    {user?.firstName} {user?.lastName}
                   </h2>
                   <div className="flex items-center space-x-1 px-2 py-1 bg-purple-100 dark:bg-purple-900/30 rounded-full">
                     <Crown className="w-3 h-3 text-purple-600 dark:text-purple-400" />
@@ -161,12 +161,11 @@ const Profile: React.FC = () => {
               </label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input
-                  type="text"
-                  value={formData.first_name}
-                  onChange={(e) => handleInputChange('first_name', e.target.value)}
+                <SuperAdminInput
+                  label="Prénom"
+                  value={formData.firstName}
+                  onChange={(e) => handleInputChange('firstName', e.target.value)}
                   disabled={!isEditing}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white disabled:bg-gray-50 dark:disabled:bg-gray-800 disabled:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -178,12 +177,11 @@ const Profile: React.FC = () => {
               </label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input
-                  type="text"
-                  value={formData.last_name}
-                  onChange={(e) => handleInputChange('last_name', e.target.value)}
+                <SuperAdminInput
+                  label="Nom"
+                  value={formData.lastName}
+                  onChange={(e) => handleInputChange('lastName', e.target.value)}
                   disabled={!isEditing}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white disabled:bg-gray-50 dark:disabled:bg-gray-800 disabled:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -224,20 +222,7 @@ const Profile: React.FC = () => {
             </div>
           </div>
 
-          {/* Bio */}
-          <div className="mt-6">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Biographie
-            </label>
-            <textarea
-              value={formData.bio}
-              onChange={(e) => handleInputChange('bio', e.target.value)}
-              disabled={!isEditing}
-              rows={3}
-              placeholder="Décrivez-vous en quelques mots..."
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white disabled:bg-gray-50 dark:disabled:bg-gray-800 disabled:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-            />
-          </div>
+
 
           {/* Save Button */}
           {isEditing && (

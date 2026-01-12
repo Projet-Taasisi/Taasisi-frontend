@@ -2,26 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { 
   Settings, 
   Save, 
-  RefreshCw,
   Globe,
   Shield,
   Bell,
-  Mail,
-  Database,
-  Server,
-  Key,
-  Users,
-  Clock,
-  Palette,
-  Languages,
-  AlertCircle
+  Server
 } from 'lucide-react';
 import {
   SuperAdminCard,
   SuperAdminButton,
   SuperAdminInput,
   SuperAdminAlert
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface GlobalConfig {
   general: {
@@ -111,7 +102,7 @@ const GlobalSettings: React.FC = () => {
     setTimeout(() => setShowSuccess(false), 3000);
   };
 
-  const updateConfig = (section: keyof GlobalConfig, field: string, value: any) => {
+  const updateConfig = (section: keyof GlobalConfig, field: string, value: string | number | boolean | string[]) => {
     if (!config) return;
     
     setConfig({

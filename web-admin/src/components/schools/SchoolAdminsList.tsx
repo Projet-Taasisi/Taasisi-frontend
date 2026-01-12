@@ -1,26 +1,25 @@
 import React, { useState } from 'react';
 import { 
-  Plus, 
-  Search, 
-  Edit, 
-  Trash2, 
-  UserCheck, 
-  UserX, 
-  Mail, 
-  Phone, 
+  Plus,
+  Mail,
+  Phone,
   Shield,
-  Eye,
-  MoreVertical
+  UserCheck,
+  UserX,
+  Edit,
+  Trash2,
+  MoreVertical,
+  Search,
 } from 'lucide-react';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Badge } from '../ui/badge';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu';
-import { Alert, AlertDescription } from '../ui/alert';
-import { Textarea } from '../ui/textarea';
+import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/Select';
+import { Card, CardContent, CardHeader } from '../ui/Card';
+import { Badge } from '../ui/Badge';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/Dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/DropdownMenu';
+import { Alert, AlertDescription } from '../ui/Alert';
+// Textarea import removed (unused)
 
 interface AdminData {
   id: string;
@@ -473,8 +472,8 @@ const SchoolAdminsList: React.FC<SchoolAdminsListProps> = ({
                 <label className="text-sm font-medium">Rôle *</label>
                 <Select 
                   value={formData.role} 
-                  onValueChange={(value: AdminData['role']) => 
-                    setFormData(prev => ({ ...prev, role: value }))}
+                  onValueChange={(value) => 
+                    setFormData(prev => ({ ...prev, role: value as AdminData['role'] }))}
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -492,8 +491,8 @@ const SchoolAdminsList: React.FC<SchoolAdminsListProps> = ({
                 <label className="text-sm font-medium">Statut</label>
                 <Select 
                   value={formData.statut} 
-                  onValueChange={(value: AdminData['statut']) => 
-                    setFormData(prev => ({ ...prev, statut: value }))}
+                  onValueChange={(value) => 
+                    setFormData(prev => ({ ...prev, statut: value as AdminData['statut'] }))}
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -611,8 +610,8 @@ const SchoolAdminsList: React.FC<SchoolAdminsListProps> = ({
                 <label className="text-sm font-medium">Rôle *</label>
                 <Select 
                   value={formData.role} 
-                  onValueChange={(value: AdminData['role']) => 
-                    setFormData(prev => ({ ...prev, role: value }))}
+                  onValueChange={(value) => 
+                    setFormData(prev => ({ ...prev, role: value as AdminData['role'] }))}
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -630,8 +629,8 @@ const SchoolAdminsList: React.FC<SchoolAdminsListProps> = ({
                 <label className="text-sm font-medium">Statut</label>
                 <Select 
                   value={formData.statut} 
-                  onValueChange={(value: AdminData['statut']) => 
-                    setFormData(prev => ({ ...prev, statut: value }))}
+                  onValueChange={(value) => 
+                    setFormData(prev => ({ ...prev, statut: value as AdminData['statut'] }))}
                 >
                   <SelectTrigger>
                     <SelectValue />

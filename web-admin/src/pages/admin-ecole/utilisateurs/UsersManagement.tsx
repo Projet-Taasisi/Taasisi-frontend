@@ -3,26 +3,22 @@ import {
   Users, 
   UserPlus, 
   Search, 
-  Filter, 
-  MoreVertical,
-  Edit,
-  Trash2,
-  Eye,
-  Mail,
-  Phone,
-  Shield,
-  CheckCircle,
-  XCircle,
-  Clock,
-  RefreshCw,
-  Download,
-  Upload,
-  Key,
-  Lock,
-  Unlock,
-  UserCheck,
-  UserX,
-  Calendar,
+  Edit, 
+  Trash2, 
+  Eye, 
+  Mail, 
+  Phone, 
+  Shield, 
+  CheckCircle, 
+  XCircle, 
+  Clock, 
+  RefreshCw, 
+  Download, 
+  Key, 
+  Lock, 
+  UserCheck, 
+  UserX, 
+  Calendar, 
   Building2
 } from 'lucide-react';
 import { useAdminEcoleAuth } from '../../../hooks/admin-ecole/useAdminEcoleAuth';
@@ -32,8 +28,8 @@ import { useAdminEcoleAuth } from '../../../hooks/admin-ecole/useAdminEcoleAuth'
 // ============================================
 interface User {
   id: string;
-  nom: string;
-  prenom: string;
+  lastName: string;
+  firstName: string;
   email: string;
   telephone: string;
   role: 'admin' | 'directeur' | 'enseignant' | 'secretaire' | 'comptable' | 'surveillant';
@@ -46,8 +42,8 @@ interface User {
 }
 
 interface UserFormData {
-  nom: string;
-  prenom: string;
+  lastName: string;
+  firstName: string;
   email: string;
   telephone: string;
   role: User['role'];
@@ -62,8 +58,8 @@ type ViewMode = 'list' | 'details' | 'add' | 'edit';
 const MOCK_USERS: User[] = [
   {
     id: '1',
-    nom: 'Mukendi',
-    prenom: 'Jean',
+    lastName: 'Mukendi',
+    firstName: 'Jean',
     email: 'jean.mukendi@ecole.cd',
     telephone: '+243 812 345 678',
     role: 'admin',
@@ -75,8 +71,8 @@ const MOCK_USERS: User[] = [
   },
   {
     id: '2',
-    nom: 'Kabila',
-    prenom: 'Marie',
+    lastName: 'Kabila',
+    firstName: 'Marie',
     email: 'marie.kabila@ecole.cd',
     telephone: '+243 823 456 789',
     role: 'enseignant',
@@ -88,8 +84,8 @@ const MOCK_USERS: User[] = [
   },
   {
     id: '3',
-    nom: 'Tshisekedi',
-    prenom: 'Paul',
+    lastName: 'Tshisekedi',
+    firstName: 'Paul',
     email: 'paul.tshisekedi@ecole.cd',
     telephone: '+243 834 567 890',
     role: 'secretaire',
@@ -101,8 +97,8 @@ const MOCK_USERS: User[] = [
   },
   {
     id: '4',
-    nom: 'Lumumba',
-    prenom: 'Patrick',
+    lastName: 'Lumumba',
+    firstName: 'Patrick',
     email: 'patrick.lumumba@ecole.cd',
     telephone: '+243 845 678 901',
     role: 'comptable',
@@ -114,8 +110,8 @@ const MOCK_USERS: User[] = [
   },
   {
     id: '5',
-    nom: 'Mobutu',
-    prenom: 'Sarah',
+    lastName: 'Mobutu',
+    firstName: 'Sarah',
     email: 'sarah.mobutu@ecole.cd',
     telephone: '+243 856 789 012',
     role: 'enseignant',
@@ -127,8 +123,8 @@ const MOCK_USERS: User[] = [
   },
   {
     id: '6',
-    nom: 'Kasavubu',
-    prenom: 'Alice',
+    lastName: 'Kasavubu',
+    firstName: 'Alice',
     email: 'alice.kasavubu@ecole.cd',
     telephone: '+243 867 890 123',
     role: 'directeur',
@@ -140,8 +136,8 @@ const MOCK_USERS: User[] = [
   },
   {
     id: '7',
-    nom: 'Kasa-Vubu',
-    prenom: 'Michel',
+    lastName: 'Kasa-Vubu',
+    firstName: 'Michel',
     email: 'michel.kasavubu@ecole.cd',
     telephone: '+243 878 901 234',
     role: 'surveillant',
@@ -153,8 +149,8 @@ const MOCK_USERS: User[] = [
   },
   {
     id: '8',
-    nom: 'Ilunga',
-    prenom: 'François',
+    lastName: 'Ilunga',
+    firstName: 'François',
     email: 'francois.ilunga@ecole.cd',
     telephone: '+243 889 012 345',
     role: 'enseignant',
@@ -185,8 +181,8 @@ const UsersManagement: React.FC = () => {
   
   // Form state - moved to component level to comply with React hooks rules
   const [formData, setFormData] = useState<UserFormData>({
-    nom: '',
-    prenom: '',
+    lastName: '',
+    firstName: '',
     email: '',
     telephone: '',
     role: 'enseignant',
@@ -197,8 +193,8 @@ const UsersManagement: React.FC = () => {
   const filteredUsers = useMemo(() => {
     return users.filter(user => {
       const matchesSearch = 
-        user.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.prenom.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        user.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        user.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         user.email.toLowerCase().includes(searchTerm.toLowerCase());
       
       const matchesRole = filterRole === 'all' || user.role === filterRole;
@@ -223,8 +219,8 @@ const UsersManagement: React.FC = () => {
   const handleAddUser = () => {
     setSelectedUser(null);
     setFormData({
-      nom: '',
-      prenom: '',
+      lastName: '',
+      firstName: '',
       email: '',
       telephone: '',
       role: 'enseignant',
@@ -236,8 +232,8 @@ const UsersManagement: React.FC = () => {
   const handleEditUser = (user: User) => {
     setSelectedUser(user);
     setFormData({
-      nom: user.nom,
-      prenom: user.prenom,
+      lastName: user.lastName,
+      firstName: user.firstName,
       email: user.email,
       telephone: user.telephone,
       role: user.role,
@@ -382,7 +378,7 @@ const UsersManagement: React.FC = () => {
                   {viewMode === 'add' ? 'Nouvel Utilisateur' : 'Modifier Utilisateur'}
                 </h1>
                 <p className="text-text-muted mt-1">
-                  {viewMode === 'add' ? 'Créer un nouveau compte utilisateur' : `Modification de ${selectedUser?.prenom} ${selectedUser?.nom}`}
+                  {viewMode === 'add' ? 'Créer un nouveau compte utilisateur' : `Modification de ${selectedUser?.firstName} ${selectedUser?.lastName}`}
                 </p>
               </div>
             </div>
@@ -397,8 +393,8 @@ const UsersManagement: React.FC = () => {
               <label className="block text-sm font-medium text-text mb-2">Nom</label>
               <input
                 type="text"
-                value={formData.nom}
-                onChange={(e) => setFormData({ ...formData, nom: e.target.value })}
+                value={formData.lastName}
+                onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
                 className="w-full px-4 py-2.5 rounded-lg border border-border bg-surface text-text focus:ring-2 focus:ring-primary focus:border-primary"
                 placeholder="Entrez le nom"
               />
@@ -409,8 +405,8 @@ const UsersManagement: React.FC = () => {
               <label className="block text-sm font-medium text-text mb-2">Prénom</label>
               <input
                 type="text"
-                value={formData.prenom}
-                onChange={(e) => setFormData({ ...formData, prenom: e.target.value })}
+                value={formData.firstName}
+                onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                 className="w-full px-4 py-2.5 rounded-lg border border-border bg-surface text-text focus:ring-2 focus:ring-primary focus:border-primary"
                 placeholder="Entrez le prénom"
               />
@@ -520,11 +516,11 @@ const UsersManagement: React.FC = () => {
               </button>
               <div className="flex items-center space-x-4">
                 <div className="w-16 h-16 bg-gradient-to-br from-primary to-primary-600 rounded-full flex items-center justify-center text-white text-xl font-bold">
-                  {selectedUser.prenom[0]}{selectedUser.nom[0]}
+                  {selectedUser.firstName[0]}{selectedUser.lastName[0]}
                 </div>
                 <div>
                   <h1 className="text-2xl font-bold text-text">
-                    {selectedUser.prenom} {selectedUser.nom}
+                    {selectedUser.firstName} {selectedUser.lastName}
                   </h1>
                   <div className="flex items-center gap-3 mt-1">
                     {getRoleBadge(selectedUser.role)}
@@ -832,10 +828,10 @@ const UsersManagement: React.FC = () => {
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-gradient-to-br from-primary to-primary-600 rounded-full flex items-center justify-center text-white text-sm font-bold">
-                        {user.prenom[0]}{user.nom[0]}
+                        {user.firstName[0]}{user.lastName[0]}
                       </div>
                       <div>
-                        <p className="font-medium text-text">{user.prenom} {user.nom}</p>
+                        <p className="font-medium text-text">{user.firstName} {user.lastName}</p>
                         <p className="text-sm text-text-muted">{user.departement || 'Non assigné'}</p>
                       </div>
                     </div>
@@ -902,7 +898,7 @@ const UsersManagement: React.FC = () => {
           <div className="bg-surface rounded-2xl p-6 max-w-md w-full mx-4 shadow-xl">
             <h3 className="text-lg font-semibold text-text mb-2">Confirmer la suppression</h3>
             <p className="text-text-muted mb-6">
-              Êtes-vous sûr de vouloir supprimer l'utilisateur <strong>{userToDelete.prenom} {userToDelete.nom}</strong> ? 
+              Êtes-vous sûr de vouloir supprimer l'utilisateur <strong>{userToDelete.firstName} {userToDelete.lastName}</strong> ? 
               Cette action est irréversible.
             </p>
             <div className="flex justify-end gap-3">

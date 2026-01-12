@@ -19,8 +19,8 @@ import {
 } from 'lucide-react';
 
 interface EnseignantFormData {
-  nom: string;
-  prenom: string;
+  lastName: string;
+  firstName: string;
   email: string;
   telephone: string;
   adresse: string;
@@ -47,8 +47,8 @@ const EnseignantForm: React.FC = () => {
   const [errors, setErrors] = useState<FormErrors>({});
 
   const [formData, setFormData] = useState<EnseignantFormData>({
-    nom: '',
-    prenom: '',
+    lastName: '',
+    firstName: '',
     email: '',
     telephone: '',
     adresse: '',
@@ -68,8 +68,8 @@ const EnseignantForm: React.FC = () => {
     if (isEdit && id) {
       // Simulation du chargement des données
       setFormData({
-        nom: 'Mukendi',
-        prenom: 'Jean-Pierre',
+        lastName: 'Mukendi',
+        firstName: 'Jean-Pierre',
         email: 'jp.mukendi@ecole.cd',
         telephone: '+243 81 234 5678',
         adresse: 'Av. Lumumba, Quartier Gombe, Kinshasa',
@@ -86,12 +86,12 @@ const EnseignantForm: React.FC = () => {
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
 
-    if (!formData.nom.trim()) {
-      newErrors.nom = 'Le nom est requis';
+    if (!formData.lastName.trim()) {
+      newErrors.lastName = 'Le nom est requis';
     }
 
-    if (!formData.prenom.trim()) {
-      newErrors.prenom = 'Le prénom est requis';
+    if (!formData.firstName.trim()) {
+      newErrors.firstName = 'Le prénom est requis';
     }
 
     if (!formData.email.trim()) {
@@ -268,15 +268,15 @@ const EnseignantForm: React.FC = () => {
                   </label>
                   <input
                     type="text"
-                    name="nom"
-                    value={formData.nom}
+                    name="lastName"
+                    value={formData.lastName}
                     onChange={handleInputChange}
                     className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-700 dark:border-slate-600 dark:text-white ${
                       errors.nom ? 'border-red-500' : 'border-gray-300'
                     }`}
                     placeholder="Nom de famille"
                   />
-                  {errors.nom && <p className="mt-1 text-sm text-red-600">{errors.nom}</p>}
+                  {errors.lastName && <p className="mt-1 text-sm text-red-600">{errors.lastName}</p>}
                 </div>
 
                 <div>
@@ -285,15 +285,15 @@ const EnseignantForm: React.FC = () => {
                   </label>
                   <input
                     type="text"
-                    name="prenom"
-                    value={formData.prenom}
+                    name="firstName"
+                    value={formData.firstName}
                     onChange={handleInputChange}
                     className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-700 dark:border-slate-600 dark:text-white ${
                       errors.prenom ? 'border-red-500' : 'border-gray-300'
                     }`}
                     placeholder="Prénom"
                   />
-                  {errors.prenom && <p className="mt-1 text-sm text-red-600">{errors.prenom}</p>}
+                  {errors.firstName && <p className="mt-1 text-sm text-red-600">{errors.firstName}</p>}
                 </div>
 
                 <div>

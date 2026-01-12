@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CreditCard, Search, Eye, Plus, CheckCircle, XCircle, Clock } from 'lucide-react';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
 interface Paiement {
   id: string;

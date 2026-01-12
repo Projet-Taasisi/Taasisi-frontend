@@ -2,9 +2,7 @@ import React, { useState } from 'react';
 import { 
   Cog, 
   Save, 
-  RefreshCw, 
   Plus, 
-  Trash2, 
   Edit3,
   Eye,
   EyeOff,
@@ -12,22 +10,19 @@ import {
   XCircle,
   AlertTriangle,
   ExternalLink,
-  Key,
   Globe,
   Mail,
   MessageSquare,
   CreditCard,
   Cloud,
-  Database,
   Shield,
   Zap
 } from 'lucide-react';
 import {
   SuperAdminCard,
   SuperAdminButton,
-  SuperAdminBadge,
-  SuperAdminInput
-} from '../../components/ui/superadmin';
+  SuperAdminBadge
+} from '../../components/ui/SuperAdmin';
 
 interface ExternalService {
   id: string;
@@ -247,11 +242,11 @@ const ExternalServices: React.FC = () => {
       case 'active':
         return 'success';
       case 'inactive':
-        return 'default';
+        return 'primary';
       case 'error':
         return 'error';
       default:
-        return 'default';
+        return 'primary';
     }
   };
 
@@ -289,7 +284,7 @@ const ExternalServices: React.FC = () => {
     }
   };
 
-  const handleConfigChange = (serviceId: string, configKey: string, value: any) => {
+  const handleConfigChange = (serviceId: string, configKey: string, value: string | number | boolean) => {
     setServices(prev => prev.map(service => {
       if (service.id === serviceId) {
         return {
@@ -322,7 +317,7 @@ const ExternalServices: React.FC = () => {
           ? { ...service, status: 'active', lastSync: new Date().toISOString() }
           : service
       ));
-    } catch (error) {
+    } catch {
       setServices(prev => prev.map(service => 
         service.id === serviceId 
           ? { ...service, status: 'error' }
@@ -480,7 +475,7 @@ const ExternalServices: React.FC = () => {
                           <span className="ml-1 capitalize">{service.status}</span>
                         </div>
                       </SuperAdminBadge>
-                      <SuperAdminBadge variant="default">
+                      <SuperAdminBadge variant="primary">
                         <div className="flex items-center">
                           {getCategoryIcon(service.category)}
                           <span className="ml-1 capitalize">{service.category}</span>

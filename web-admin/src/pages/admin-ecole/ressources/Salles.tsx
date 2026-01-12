@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MapPin, Plus, Edit, Calendar, Users, Clock, CheckCircle, XCircle } from 'lucide-react';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
 interface Salle {
   id: string;

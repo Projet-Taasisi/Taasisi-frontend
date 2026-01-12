@@ -1,12 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { AuthService } from '../AuthService';
 import { UserRole } from '../../types/auth';
+import type { UserRoleType } from '../../types/auth';
 
 // Mock localStorage
 const mockLocalStorage = (() => {
   let store: Record<string, string> = {};
   return {
-    getItem: vi.fn((key: string) => store[key] ?? null),
+    getItem: vi.fn((key: string): any => store[key] ?? null),
     setItem: vi.fn((key: string, value: string) => { store[key] = value; }),
     removeItem: vi.fn((key: string) => { delete store[key]; }),
     clear: vi.fn(() => { store = {}; }),
@@ -14,7 +15,7 @@ const mockLocalStorage = (() => {
   };
 })();
 
-Object.defineProperty(window, 'localStorage', { value: mockLocalStorage });
+Object.defineProperty(window, 'localStorage', { value: mockLocalStorage as unknown as Storage });
 
 describe('AuthService', () => {
   beforeEach(() => {
@@ -33,7 +34,7 @@ describe('AuthService', () => {
 
     it('returns false when only token exists but no user', () => {
       mockLocalStorage.setItem('eduempower_access_token', 'test_token');
-      mockLocalStorage.getItem.mockImplementation((key: string) => {
+      mockLocalStorage.getItem.mockImplementation((key: string): any => {
         if (key === 'eduempower_access_token') return 'test_token';
         return null;
       });
@@ -42,8 +43,19 @@ describe('AuthService', () => {
     });
 
     it('returns true when both token and user exist', () => {
-      const user = { id: 1, email: 'test@test.com' };
-      mockLocalStorage.getItem.mockImplementation((key: string) => {
+      const user = { 
+        id: 1, 
+        email: 'test@test.com',
+        role: 11 as UserRoleType,
+        firstName: 'Test',
+        lastName: 'User',
+        is_active: true,
+        created_at: '2024-01-01',
+        updated_at: '2024-01-01',
+        roles: [],
+        ecoles: []
+      };
+      mockLocalStorage.getItem.mockImplementation((key: string): string | null => {
         if (key === 'eduempower_access_token') return 'test_token';
         if (key === 'eduempower_user') return JSON.stringify(user);
         return null;
@@ -57,15 +69,26 @@ describe('AuthService', () => {
     it('returns null when no user is stored', () => {
       // Ensure localStorage is clean and mock returns null
       mockLocalStorage.reset();
-      mockLocalStorage.getItem.mockReturnValue(null);
+      (mockLocalStorage.getItem as any).mockReturnValue(null);
       
       expect(AuthService.getStoredUser()).toBeNull();
     });
 
     it('returns parsed user when valid JSON is stored', () => {
       mockLocalStorage.reset();
-      const user = { id: 1, email: 'test@test.com', role: 12 };
-      mockLocalStorage.getItem.mockImplementation((key: string) => {
+      const user = { 
+        id: 1, 
+        email: 'test@test.com', 
+        role: 12,
+        firstName: 'Test',
+        lastName: 'User',
+        is_active: true,
+        created_at: '2024-01-01',
+        updated_at: '2024-01-01',
+        roles: [],
+        ecoles: []
+      };
+      mockLocalStorage.getItem.mockImplementation((key: string): any => {
         if (key === 'eduempower_user') return JSON.stringify(user);
         return null;
       });
@@ -76,7 +99,7 @@ describe('AuthService', () => {
 
     it('returns null when invalid JSON is stored', () => {
       mockLocalStorage.reset();
-      mockLocalStorage.getItem.mockImplementation((key: string) => {
+      mockLocalStorage.getItem.mockImplementation((key: string): any => {
         if (key === 'eduempower_user') return 'invalid-json';
         return null;
       });
@@ -91,7 +114,7 @@ describe('AuthService', () => {
     });
 
     it('returns token when it exists', () => {
-      mockLocalStorage.getItem.mockImplementation((key: string) => {
+      mockLocalStorage.getItem.mockImplementation((key: string): any => {
         if (key === 'eduempower_access_token') return 'my_token';
         return null;
       });
@@ -110,8 +133,8 @@ describe('AuthService', () => {
         id: 1,
         email: 'test@test.com',
         role: UserRole.SUPERADMIN,
-        first_name: 'Test',
-        last_name: 'User',
+        firstName: 'Test',
+        lastName: 'User',
         is_active: true,
         created_at: '2024-01-01',
         updated_at: '2024-01-01',
@@ -127,8 +150,8 @@ describe('AuthService', () => {
         id: 1,
         email: 'test@test.com',
         role: UserRole.ENSEIGNANT,
-        first_name: 'Test',
-        last_name: 'User',
+        firstName: 'Test',
+        lastName: 'User',
         is_active: true,
         created_at: '2024-01-01',
         updated_at: '2024-01-01',
@@ -149,9 +172,9 @@ describe('AuthService', () => {
       const user = {
         id: 1,
         email: 'superadmin@test.com',
-        role: 12,
-        first_name: 'Super',
-        last_name: 'Admin',
+        role: 12 as UserRoleType,
+        firstName: 'Super',
+        lastName: 'Admin',
         is_active: true,
         created_at: '2024-01-01',
         updated_at: '2024-01-01',
@@ -166,9 +189,9 @@ describe('AuthService', () => {
       const user = {
         id: 1,
         email: 'admin@test.com',
-        role: 11,
-        first_name: 'Admin',
-        last_name: 'User',
+        role: 11 as UserRoleType,
+        firstName: 'Admin',
+        lastName: 'User',
         is_active: true,
         created_at: '2024-01-01',
         updated_at: '2024-01-01',
@@ -190,8 +213,8 @@ describe('AuthService', () => {
         id: 1,
         email: 'test@test.com',
         role: UserRole.ADMIN,
-        first_name: 'Test',
-        last_name: 'User',
+        firstName: 'Test',
+        lastName: 'User',
         is_active: true,
         created_at: '2024-01-01',
         updated_at: '2024-01-01',
@@ -214,8 +237,8 @@ describe('AuthService', () => {
         id: 1,
         email: 'test@test.com',
         role: UserRole.ADMIN,
-        first_name: 'Test',
-        last_name: 'User',
+        firstName: 'Test',
+        lastName: 'User',
         is_active: true,
         created_at: '2024-01-01',
         updated_at: '2024-01-01',

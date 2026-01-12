@@ -42,4 +42,4 @@ export const AdminEcoleCard: React.FC<AdminEcoleCardProps> = ({
   );
 };
 
-export default AdminEcoleCard;
+

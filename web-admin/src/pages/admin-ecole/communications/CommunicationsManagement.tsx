@@ -5,7 +5,7 @@ import Messagerie from './Messagerie';
 import Annonces from './Annonces';
 import Notifications from './Notifications';
 import Parents from './Parents';
-import AdminEcoleBadge from '../../../components/ui/admin-ecole/AdminEcoleBadge';
+import { AdminEcoleBadge } from '../../../components/ui/AdminEcole/AdminEcoleBadge';
 
 type CommunicationView = 'dashboard' | 'messagerie' | 'annonces' | 'notifications' | 'parents';
 

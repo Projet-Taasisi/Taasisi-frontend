@@ -12,7 +12,7 @@ interface UseAuthReturn {
   quickLogin: (role: UserRoleType) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
-  hasRole: (roleName: string) => boolean;
+  hasRole: (role: string | UserRoleType | (string | UserRoleType)[]) => boolean;
   hasSchoolAccess: (schoolId: number) => boolean;
   isSuperAdmin: boolean;
   error: string | null;
@@ -170,8 +170,8 @@ export const useAuth = (): UseAuthReturn => {
   }, [logout]);
 
   // Vérifier si l'utilisateur a un rôle spécifique
-  const hasRole = useCallback((roleName: string): boolean => {
-    return AuthService.hasRole(user, roleName);
+  const hasRole = useCallback((role: string | UserRoleType | (string | UserRoleType)[]): boolean => {
+    return AuthService.hasRole(user, role);
   }, [user]);
 
   // Vérifier l'accès à une école

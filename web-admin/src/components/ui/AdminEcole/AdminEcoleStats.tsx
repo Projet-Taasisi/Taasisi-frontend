@@ -51,4 +51,4 @@ export const AdminEcoleStats: React.FC<AdminEcoleStatsProps> = ({
   );
 };
 
-export default AdminEcoleStats;
+

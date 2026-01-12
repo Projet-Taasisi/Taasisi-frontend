@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Search, Plus, Grid, List, Download, Users } from 'lucide-react';
-import { Student, useStudents, useStudentStats } from '../../hooks/admin-ecole/useStudents';
-import AdminEcoleButton from '../ui/admin-ecole/AdminEcoleButton';
-import AdminEcoleBadge from '../ui/admin-ecole/AdminEcoleBadge';
-import { AdminEcoleStats } from '../ui/admin-ecole/AdminEcoleStats';
-import AdminEcoleTable, { Column } from '../ui/admin-ecole/AdminEcoleTable';
+import { Users, Filter, Plus, Search, Grid, List } from 'lucide-react';
+import { type Student, useStudents, useStudentStats } from '../../hooks/admin-ecole/useStudents';
+import { AdminEcoleButton } from '../ui/AdminEcole/AdminEcoleButton';
+import { AdminEcoleBadge } from '../ui/AdminEcole/AdminEcoleBadge';
+import { AdminEcoleStats } from '../ui/AdminEcole/AdminEcoleStats';
+import { AdminEcoleTable, type Column } from '../ui/AdminEcole/AdminEcoleTable';
 import EleveCard from './EleveCard';
 
 interface ElevesListProps {
@@ -30,10 +30,11 @@ const ElevesList: React.FC<ElevesListProps> = ({
   });
 
   // Récupération des données
-  const { data: students = [], isLoading, error } = useStudents({
+  const { data: studentsData, isLoading, error } = useStudents({
     search: searchTerm,
     ...filters
   });
+  const students = studentsData?.data || [];
   const { data: stats } = useStudentStats();
 
   // Options pour les filtres
@@ -62,15 +63,15 @@ const ElevesList: React.FC<ElevesListProps> = ({
   const tableColumns: Column<Student>[] = [
     {
       key: 'studentNumber',
-      title: 'N° Élève',
+      label: 'N° Élève',
       width: '120px',
       sortable: true
     },
     {
       key: 'firstName',
-      title: 'Prénom',
+      label: 'Prénom',
       sortable: true,
-      render: (value, student) => (
+      render: (_unused: unknown, student: Student) => (
         <div className="flex items-center space-x-2">
           <div className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">
             <Users className="h-4 w-4 text-emerald-600" />
@@ -81,35 +82,35 @@ const ElevesList: React.FC<ElevesListProps> = ({
     },
     {
       key: 'className',
-      title: 'Classe',
+      label: 'Classe',
       sortable: true
     },
     {
       key: 'gender',
-      title: 'Genre',
-      render: (value) => value === 'M' ? 'Masculin' : 'Féminin'
+      label: 'Genre',
+      render: (value: string) => value === 'M' ? 'Masculin' : 'Féminin'
     },
     {
       key: 'status',
-      title: 'Statut',
-      render: (value) => {
-        const variant = value === 'active' ? 'success' : 
-                      value === 'inactive' ? 'warning' : 
-                      value === 'transferred' ? 'info' : 'default';
-        const label = value === 'active' ? 'Actif' :
+      label: 'Statut',
+      render: (value: string) => {
+        const variant = value === 'active' ? 'success' :
+                      value === 'inactive' ? 'warning' :
+                      value === 'transferred' ? 'error' : 'primary';
+        const labelText = value === 'active' ? 'Actif' :
                      value === 'inactive' ? 'Inactif' :
                      value === 'transferred' ? 'Transféré' : 'Diplômé';
-        return <AdminEcoleBadge variant={variant} size="sm">{label}</AdminEcoleBadge>;
+        return <AdminEcoleBadge variant={variant} size="sm">{labelText}</AdminEcoleBadge>;
       }
     },
     {
       key: 'parentName',
-      title: 'Parent',
+      label: 'Parent',
       sortable: true
     },
     {
       key: 'parentPhone',
-      title: 'Téléphone',
+      label: 'Téléphone',
       width: '140px'
     }
   ];
@@ -128,12 +129,12 @@ const ElevesList: React.FC<ElevesListProps> = ({
     setSearchTerm('');
   };
 
-  const hasActiveFilters = Object.values(filters).some(value => value !== '') || searchTerm !== '';
+  const hasActiveFilters = Object.values(filters).some(v => v !== '') || searchTerm !== '';
 
   if (error) {
     return (
-      <div className="bg-red-50 border border-red-200 rounded-lg p-6">
-        <p className="text-red-600">Erreur lors du chargement des élèves</p>
+      <div className="p-8 text-center text-red-600 bg-red-50 rounded-xl border border-red-200">
+        Une erreur est survenue lors du chargement des élèves.
       </div>
     );
   }
@@ -146,25 +147,25 @@ const ElevesList: React.FC<ElevesListProps> = ({
           <AdminEcoleStats
             title="Total Élèves"
             value={stats.total}
-            icon={<Users className="h-6 w-6" />}
+            icon={Users}
             variant="default"
           />
           <AdminEcoleStats
             title="Élèves Actifs"
-            value={stats.active}
-            icon={<Users className="h-6 w-6" />}
+            value={stats.actifs}
+            icon={Users}
             variant="success"
           />
           <AdminEcoleStats
             title="Garçons"
-            value={stats.byGender.male}
-            icon={<Users className="h-6 w-6" />}
-            variant="info"
+            value={stats.parGenre.masculin}
+            icon={Users}
+            variant="primary"
           />
           <AdminEcoleStats
             title="Filles"
-            value={stats.byGender.female}
-            icon={<Users className="h-6 w-6" />}
+            value={stats.parGenre.feminin}
+            icon={Users}
             variant="warning"
           />
         </div>
@@ -186,15 +187,15 @@ const ElevesList: React.FC<ElevesListProps> = ({
             <AdminEcoleButton
               variant="outline"
               size="sm"
-              icon={<Download className="h-4 w-4" />}
+              icon={Filter}
             >
-              Exporter
+              Filtres
             </AdminEcoleButton>
 
             {onAddStudent && (
               <AdminEcoleButton
                 variant="primary"
-                icon={<Plus className="h-4 w-4" />}
+                icon={Plus}
                 onClick={onAddStudent}
               >
                 Nouvel Élève
@@ -319,7 +320,7 @@ const ElevesList: React.FC<ElevesListProps> = ({
               {onAddStudent && !hasActiveFilters && (
                 <AdminEcoleButton
                   variant="primary"
-                  icon={<Plus className="h-4 w-4" />}
+                  icon={Plus}
                   onClick={onAddStudent}
                 >
                   Ajouter un élève
@@ -347,7 +348,7 @@ const ElevesList: React.FC<ElevesListProps> = ({
           pagination={true}
           pageSize={15}
           emptyMessage="Aucun élève trouvé"
-          actions={(student) => (
+          actions={(student: Student) => (
             <div className="flex items-center space-x-2">
               {onViewStudent && (
                 <AdminEcoleButton

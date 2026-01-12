@@ -12,7 +12,7 @@ import {
   Building,
   TrendingUp,
   TrendingDown,
-  Filter
+
 } from 'lucide-react';
 import { useAdminEcoleAuth } from '../../../hooks/admin-ecole/useAdminEcoleAuth';
 
@@ -117,11 +117,12 @@ const Depenses: React.FC = () => {
           matchesDate = depenseDate.getMonth() === now.getMonth() && 
                        depenseDate.getFullYear() === now.getFullYear();
           break;
-        case 'last_month':
+        case 'last_month': {
           const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1);
           matchesDate = depenseDate.getMonth() === lastMonth.getMonth() && 
                        depenseDate.getFullYear() === lastMonth.getFullYear();
           break;
+        }
         case 'this_year':
           matchesDate = depenseDate.getFullYear() === now.getFullYear();
           break;

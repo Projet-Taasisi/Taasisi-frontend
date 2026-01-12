@@ -10,18 +10,20 @@ interface SuperAdminStatsProps {
     type: 'increase' | 'decrease' | 'neutral';
     period?: string;
   };
-  icon?: React.ReactNode;
+  icon?: React.ComponentType<{ className?: string }>;
   className?: string;
-  variant?: 'default' | 'crown' | 'success' | 'warning' | 'error';
+  variant?: 'default' | 'crown' | 'success' | 'warning' | 'error' | 'info' | 'accent';
+  subtitle?: string;
 }
 
-const SuperAdminStats: React.FC<SuperAdminStatsProps> = ({
+export const SuperAdminStats: React.FC<SuperAdminStatsProps> = ({
   title,
   value,
   change,
-  icon,
+  icon: Icon,
   className,
   variant = 'default',
+  subtitle,
 }) => {
   const variantClasses = {
     default: 'bg-blue-50 dark:bg-blue-900/20',
@@ -29,6 +31,8 @@ const SuperAdminStats: React.FC<SuperAdminStatsProps> = ({
     success: 'bg-green-50 dark:bg-green-900/20',
     warning: 'bg-orange-50 dark:bg-orange-900/20',
     error: 'bg-red-50 dark:bg-red-900/20',
+    info: 'bg-blue-50 dark:bg-blue-900/20',
+    accent: 'bg-purple-50 dark:bg-purple-900/20',
   };
 
   const iconClasses = {
@@ -37,6 +41,8 @@ const SuperAdminStats: React.FC<SuperAdminStatsProps> = ({
     success: 'text-green-600 dark:text-green-400',
     warning: 'text-orange-600 dark:text-orange-400',
     error: 'text-red-600 dark:text-red-400',
+    info: 'text-blue-600 dark:text-blue-400',
+    accent: 'text-purple-600 dark:text-purple-400',
   };
 
   const getTrendIcon = () => {
@@ -94,15 +100,20 @@ const SuperAdminStats: React.FC<SuperAdminStatsProps> = ({
               )}
             </div>
           )}
+          {subtitle && (
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              {subtitle}
+            </p>
+          )}
         </div>
         
-        {icon && (
+        {Icon && (
           <div className={clsx(
             'p-3 rounded-lg',
             variantClasses[variant]
           )}>
             <div className={iconClasses[variant]}>
-              {icon}
+              <Icon className="w-6 h-6" />
             </div>
           </div>
         )}
@@ -111,5 +122,5 @@ const SuperAdminStats: React.FC<SuperAdminStatsProps> = ({
   );
 };
 
-export { SuperAdminStats };
-export default SuperAdminStats;
+
+

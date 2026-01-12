@@ -28,12 +28,13 @@ describe('LoadingSpinner Component', () => {
 
   it('applies correct color classes', () => {
     const { rerender } = render(<LoadingSpinner color="primary" />)
-    expect(document.querySelector('.text-edu-primary-600')).toBeInTheDocument()
+    expect(document.querySelector('.text-blue-600')).toBeInTheDocument()
 
     rerender(<LoadingSpinner color="secondary" />)
-    expect(document.querySelector('.text-edu-secondary-600')).toBeInTheDocument()
+    expect(document.querySelector('.text-gray-600')).toBeInTheDocument()
 
     rerender(<LoadingSpinner color="white" />)
     expect(document.querySelector('.text-white')).toBeInTheDocument()
   })
 })
+

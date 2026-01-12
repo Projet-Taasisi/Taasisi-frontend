@@ -1,69 +1,90 @@
 import React from 'react';
 import { clsx } from 'clsx';
 
-interface CardProps {
+interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
-  className?: string;
-  padding?: 'none' | 'sm' | 'md' | 'lg';
-  hover?: boolean;
 }
 
-const Card: React.FC<CardProps> = ({ 
-  children, 
-  className = '', 
-  padding = 'md',
-  hover = false
-}) => {
-  // Styles basés sur les design tokens
-  const getCardStyles = (): React.CSSProperties => {
-    const styles: React.CSSProperties = {
-      backgroundColor: 'var(--color-surface)',
-      borderRadius: 'var(--border-radius-lg)',
-      border: 'var(--border-width-thin) solid var(--color-border)',
-      boxShadow: 'var(--box-shadow-sm)',
-      transition: 'var(--transition-all)',
-    };
+interface CardHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
+  children: React.ReactNode;
+}
 
-    // Padding basé sur les tokens
-    switch (padding) {
-      case 'sm':
-        styles.padding = 'var(--spacing-md)';
-        break;
-      case 'md':
-        styles.padding = 'var(--spacing-lg)';
-        break;
-      case 'lg':
-        styles.padding = 'var(--spacing-xl)';
-        break;
-      case 'none':
-      default:
-        styles.padding = '0';
-        break;
-    }
+interface CardContentProps extends React.HTMLAttributes<HTMLDivElement> {
+  children: React.ReactNode;
+}
 
-    return styles;
-  };
+interface CardTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {
+  children: React.ReactNode;
+}
 
-  return (
-    <div 
+interface CardDescriptionProps extends React.HTMLAttributes<HTMLParagraphElement> {
+  children: React.ReactNode;
+}
+
+const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, children, ...props }, ref) => (
+    <div
+      ref={ref}
       className={clsx(
-        "transition-all",
-        hover && "hover:-translate-y-1",
+        "rounded-lg border bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 shadow-sm dark:shadow-gray-900/20",
         className
       )}
-      style={getCardStyles()}
-      onMouseEnter={hover ? (e) => {
-        e.currentTarget.style.boxShadow = 'var(--box-shadow-lg)';
-        e.currentTarget.style.borderColor = 'var(--color-primary-light)';
-      } : undefined}
-      onMouseLeave={hover ? (e) => {
-        e.currentTarget.style.boxShadow = 'var(--box-shadow-sm)';
-        e.currentTarget.style.borderColor = 'var(--color-border)';
-      } : undefined}
+      {...props}
     >
       {children}
     </div>
-  );
-};
+  )
+);
 
-export default Card;
+const CardHeader = React.forwardRef<HTMLDivElement, CardHeaderProps>(
+  ({ className, ...props }, ref) => (
+    <div
+      ref={ref}
+      className={clsx("flex flex-col space-y-1.5 p-6 border-b border-gray-200 dark:border-gray-700", className)}
+      {...props}
+    />
+  )
+);
+
+const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
+  ({ className, children, ...props }, ref) => (
+    <h3
+      ref={ref}
+      className={clsx(
+        "text-2xl font-semibold leading-none tracking-tight text-gray-900 dark:text-gray-100",
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </h3>
+  )
+);
+
+const CardDescription = React.forwardRef<HTMLParagraphElement, CardDescriptionProps>(
+  ({ className, children, ...props }, ref) => (
+    <p
+      ref={ref}
+      className={clsx("text-sm text-gray-600 dark:text-gray-400", className)}
+      {...props}
+    >
+      {children}
+    </p>
+  )
+);
+
+const CardContent = React.forwardRef<HTMLDivElement, CardContentProps>(
+  ({ className, children, ...props }, ref) => (
+    <div ref={ref} className={clsx("p-6 pt-0", className)} {...props}>
+      {children}
+    </div>
+  )
+);
+
+Card.displayName = 'Card';
+CardHeader.displayName = 'CardHeader';
+CardTitle.displayName = 'CardTitle';
+CardDescription.displayName = 'CardDescription';
+CardContent.displayName = 'CardContent';
+
+export { Card, CardHeader, CardTitle, CardDescription, CardContent };

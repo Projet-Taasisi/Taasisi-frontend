@@ -1,16 +1,14 @@
 import React from 'react';
 import { clsx } from 'clsx';
 
+const cn = clsx;
+
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
   helperText?: string;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
-  size?: 'sm' | 'md' | 'lg';
-  'aria-label'?: string;
-  'aria-describedby'?: string;
-  'aria-invalid'?: boolean;
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -18,150 +16,58 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     label, 
     error, 
     helperText, 
-    required = false, 
     leftIcon, 
     rightIcon, 
-    size = 'md',
-    className,
+    className, 
     id,
     ...props 
   }, ref) => {
-    const helper = helperText;
     const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
     
-    // Styles basés sur les design tokens
-    const getInputStyles = (): React.CSSProperties => {
-      const styles: React.CSSProperties = {
-        width: '100%',
-        backgroundColor: 'var(--color-surface)',
-        border: 'var(--border-width-thin) solid var(--color-border)',
-        borderRadius: 'var(--border-radius-md)',
-        fontSize: 'var(--font-size-sm)',
-        fontFamily: 'var(--font-family-primary)',
-        color: 'var(--color-text)',
-        transition: 'var(--transition-all)',
-        outline: 'none',
-      };
-
-      // Tailles basées sur les tokens
-      switch (size) {
-        case 'sm':
-          styles.height = 'var(--input-height-sm)';
-          styles.padding = `0 var(--spacing-sm)`;
-          break;
-        case 'lg':
-          styles.height = 'var(--input-height-lg)';
-          styles.padding = `0 var(--spacing-md)`;
-          break;
-        case 'md':
-        default:
-          styles.height = 'var(--input-height-md)';
-          styles.padding = `0 var(--spacing-md)`;
-          break;
-      }
-
-      // Ajustement pour les icônes
-      if (leftIcon) {
-        styles.paddingLeft = 'var(--spacing-xl)';
-      }
-      if (rightIcon) {
-        styles.paddingRight = 'var(--spacing-xl)';
-      }
-
-      return styles;
-    };
-
-    const getLabelStyles = (): React.CSSProperties => ({
-      display: 'block',
-      fontSize: 'var(--font-size-sm)',
-      fontWeight: 'var(--font-weight-medium)',
-      color: 'var(--color-text)',
-      marginBottom: 'var(--spacing-xs)',
-    });
-
-    const getHelperStyles = (isError: boolean = false): React.CSSProperties => ({
-      fontSize: 'var(--font-size-sm)',
-      color: isError ? 'var(--color-error)' : 'var(--color-text-muted)',
-      marginTop: 'var(--spacing-xs)',
-    });
-    
     return (
-      <div style={{ marginBottom: 'var(--spacing-md)' }}>
+      <div className="w-full">
         {label && (
           <label 
             htmlFor={inputId}
-            style={getLabelStyles()}
+            className="block text-sm font-semibold text-gray-700 dark:text-slate-300 mb-2"
           >
-            {label} {required && <span style={{ color: 'var(--color-error)' }}>*</span>}
+            {label}
           </label>
         )}
-        
-        <div style={{ position: 'relative' }}>
+        <div className="relative">
           {leftIcon && (
-            <div style={{
-              position: 'absolute',
-              left: 'var(--spacing-sm)',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: 'var(--color-text-muted)',
-              pointerEvents: 'none',
-              zIndex: 1,
-            }}>
-              {leftIcon}
+            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <span className="text-gray-500 dark:text-slate-400">{leftIcon}</span>
             </div>
           )}
-          
           <input
             ref={ref}
             id={inputId}
-            className={clsx("focus-ring", className)}
-            style={{
-              ...getInputStyles(),
-              ...(error && {
-                borderColor: 'var(--color-error)',
-                boxShadow: '0 0 0 3px rgba(217, 48, 37, 0.1)',
-              }),
-            }}
-            onFocus={(e) => {
-              e.target.style.borderColor = 'var(--color-primary)';
-              e.target.style.boxShadow = '0 0 0 3px rgba(0, 121, 107, 0.1)';
-            }}
-            onBlur={(e) => {
-              if (!error) {
-                e.target.style.borderColor = 'var(--color-border)';
-                e.target.style.boxShadow = 'none';
-              }
-            }}
-            aria-describedby={
-              error ? `${inputId}-error` : helper ? `${inputId}-helper` : undefined
-            }
+            className={cn(
+              "flex h-12 w-full rounded-xl border-2 border-gray-200 dark:border-slate-600 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm px-4 py-3 text-sm font-medium text-gray-900 dark:text-slate-100 placeholder:text-gray-500 dark:placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900 focus-visible:border-blue-500 disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200 shadow-sm hover:shadow-md",
+              leftIcon && "pl-12",
+              rightIcon && "pr-12",
+              error && "border-red-300 dark:border-red-600 focus-visible:ring-red-500 focus-visible:border-red-500",
+              className
+            )}
             aria-invalid={error ? 'true' : 'false'}
+            aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined}
             {...props}
           />
-          
           {rightIcon && (
-            <div style={{
-              position: 'absolute',
-              right: 'var(--spacing-sm)',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: 'var(--color-text-muted)',
-              pointerEvents: 'none',
-            }}>
-              {rightIcon}
+            <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+              <span className="text-gray-500 dark:text-slate-400">{rightIcon}</span>
             </div>
           )}
         </div>
-        
         {error && (
-          <p id={`${inputId}-error`} style={getHelperStyles(true)} role="alert">
+          <p id={`${inputId}-error`} className="mt-2 text-sm font-medium text-red-600 dark:text-red-400">
             {error}
           </p>
         )}
-        
-        {helper && !error && (
-          <p id={`${inputId}-helper`} style={getHelperStyles()}>
-            {helper}
+        {helperText && !error && (
+          <p id={`${inputId}-helper`} className="mt-2 text-sm text-gray-500 dark:text-slate-400">
+            {helperText}
           </p>
         )}
       </div>
@@ -171,4 +77,4 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
 Input.displayName = 'Input';
 
-export default Input;
+export { Input };

@@ -1,86 +1,125 @@
 import React from 'react';
+import { clsx } from 'clsx';
+import { ChevronDown } from 'lucide-react';
 
-interface SelectOption {
-  value: string;
-  label: string;
-}
-
-interface SelectProps {
-  label?: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: SelectOption[];
-  placeholder?: string;
-  disabled?: boolean;
-  error?: string;
-  helper?: string;
-  leftIcon?: React.ReactNode;
-  className?: string;
-}
-
-const Select: React.FC<SelectProps> = ({
-  label,
-  value,
-  onChange,
-  options,
-  placeholder = 'Sélectionner...',
-  disabled = false,
-  error,
-  helper,
-  leftIcon,
-  className = '',
-}) => {
-  return (
-    <div className={`space-y-1 ${className}`}>
-      {label && (
-        <label className="block text-sm font-medium text-edu-gray-700">
-          {label}
-        </label>
-      )}
-      
-      <div className="relative">
-        {leftIcon && (
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <div className="text-edu-gray-400">
-              {leftIcon}
-            </div>
-          </div>
-        )}
-        
-        <select
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          disabled={disabled}
-          className={`
-            block w-full rounded-edu-md border-edu-gray-300 shadow-sm
-            focus:border-edu-primary-500 focus:ring-edu-primary-500
-            disabled:bg-edu-gray-50 disabled:text-edu-gray-500
-            ${leftIcon ? 'pl-10' : 'pl-3'} pr-10 py-2
-            ${error ? 'border-edu-error-300 focus:border-edu-error-500 focus:ring-edu-error-500' : ''}
-          `}
-        >
-          {placeholder && (
-            <option value="" disabled>
-              {placeholder}
-            </option>
-          )}
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </div>
-      
-      {helper && !error && (
-        <p className="text-sm text-edu-gray-500">{helper}</p>
-      )}
-      
-      {error && (
-        <p className="text-sm text-edu-error-600">{error}</p>
-      )}
-    </div>
-  );
+// Utility function for combining class names
+const cn = (...classes: (string | undefined | null | false)[]) => {
+  return clsx(classes.filter(Boolean));
 };
 
-export default Select;
+interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
+  label?: string;
+  error?: string;
+  helperText?: string;
+  options?: { value: string; label: string }[];
+  placeholder?: string;
+  onValueChange?: (value: string) => void;
+}
+
+const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
+  ({ 
+    label, 
+    error, 
+    helperText, 
+    options = [], 
+    placeholder,
+    className, 
+    id,
+    children,
+    onValueChange,
+    ...props 
+  }, ref) => {
+    const selectId = id || `select-${Math.random().toString(36).substr(2, 9)}`;
+    
+    const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+      if (onValueChange) {
+        onValueChange(e.target.value);
+      }
+      if (props.onChange) {
+        props.onChange(e);
+      }
+    };
+    
+    return (
+      <div className="w-full">
+        {label && (
+          <label 
+            htmlFor={selectId}
+            className="block text-sm font-medium text-edu-gray-700 mb-1"
+          >
+            {label}
+          </label>
+        )}
+        <div className="relative">
+          <select
+            ref={ref}
+            id={selectId}
+            className={cn(
+              "block w-full px-3 py-2 border border-edu-gray-300 rounded-md shadow-sm bg-white text-edu-gray-900 placeholder-edu-gray-500 focus:outline-none focus:ring-2 focus:ring-edu-primary-500 focus:border-edu-primary-500 disabled:bg-edu-gray-100 disabled:text-edu-gray-500",
+              error && "border-edu-error-300 focus:ring-edu-error-500 focus:border-edu-error-500",
+              className
+            )}
+            aria-invalid={!!error}
+            aria-describedby={error ? `${selectId}-error` : undefined}
+            onChange={handleChange}
+            {...props}
+          >
+            {placeholder && (
+              <option value="" disabled>
+                {placeholder}
+              </option>
+            )}
+            {options.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+            {children}
+          </select>
+          <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+            <ChevronDown className="h-4 w-4 text-edu-gray-400" />
+          </div>
+        </div>
+        {error && (
+          <p id={`${selectId}-error`} className="mt-1 text-sm text-edu-error-600">
+            {error}
+          </p>
+        )}
+        {helperText && !error && (
+          <p id={`${selectId}-helper`} className="mt-1 text-sm text-edu-gray-500">
+            {helperText}
+          </p>
+        )}
+      </div>
+    );
+  }
+);
+
+Select.displayName = 'Select';
+
+// Composants compatibles avec la nouvelle API
+const SelectTrigger = React.forwardRef<HTMLSelectElement, SelectProps>(
+  (props, ref) => <Select ref={ref} {...props} />
+);
+
+const SelectContent = ({ children }: { children: React.ReactNode }) => (
+  <>{children}</>
+);
+
+const SelectItem = ({ value, children }: { value: string; children: React.ReactNode }) => (
+  <option value={value}>{children}</option>
+);
+
+const SelectValue = ({ placeholder }: { placeholder?: string }) => {
+  // This component is used for compatibility but doesn't render anything
+  // The placeholder parameter is kept for API compatibility
+  void placeholder; // Suppress unused parameter warning
+  return null;
+};
+
+SelectTrigger.displayName = 'SelectTrigger';
+SelectContent.displayName = 'SelectContent';
+SelectItem.displayName = 'SelectItem';
+SelectValue.displayName = 'SelectValue';
+
+export { Select, SelectTrigger, SelectContent, SelectItem, SelectValue };

@@ -1,88 +1,35 @@
-import React from 'react';
-import { clsx } from 'clsx';
+import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "../../lib/utils"
 
-interface BadgeProps {
-  children: React.ReactNode;
-  variant?: 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info';
-  size?: 'sm' | 'md' | 'lg';
-  className?: string;
+const badgeVariants = cva(
+  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  {
+    variants: {
+      variant: {
+        default:
+          "border-transparent bg-edu-primary-100 dark:bg-edu-primary-900/30 text-edu-primary-800 dark:text-edu-primary-300 hover:bg-edu-primary-200 dark:hover:bg-edu-primary-900/50",
+        secondary:
+          "border-transparent bg-edu-secondary-100 dark:bg-edu-secondary-900/30 text-edu-secondary-800 dark:text-edu-secondary-300 hover:bg-edu-secondary-200 dark:hover:bg-edu-secondary-900/50",
+        destructive:
+          "border-transparent bg-edu-error-100 dark:bg-edu-error-900/30 text-edu-error-800 dark:text-edu-error-300 hover:bg-edu-error-200 dark:hover:bg-edu-error-900/50",
+        outline: "text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+)
+
+export interface BadgeProps
+  extends React.HTMLAttributes<HTMLDivElement>,
+    VariantProps<typeof badgeVariants> {}
+
+function Badge({ className, variant, ...props }: BadgeProps) {
+  return (
+    <div className={cn(badgeVariants({ variant }), className)} {...props} />
+  )
 }
 
-const Badge: React.FC<BadgeProps> = ({ 
-  children, 
-  variant = 'primary',
-  size = 'md',
-  className 
-}) => {
-  // Styles basés sur les design tokens
-  const getBadgeStyles = (): React.CSSProperties => {
-    const styles: React.CSSProperties = {
-      display: 'inline-flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      fontFamily: 'var(--font-family-primary)',
-      fontWeight: 'var(--font-weight-medium)',
-      borderRadius: 'var(--border-radius-full)',
-      transition: 'var(--transition-all)',
-      border: 'var(--border-width-thin) solid transparent',
-    };
-
-    // Tailles basées sur les tokens
-    switch (size) {
-      case 'sm':
-        styles.fontSize = 'var(--font-size-xs)';
-        styles.padding = 'var(--spacing-xs) var(--spacing-sm)';
-        break;
-      case 'lg':
-        styles.fontSize = 'var(--font-size-base)';
-        styles.padding = 'var(--spacing-sm) var(--spacing-md)';
-        break;
-      case 'md':
-      default:
-        styles.fontSize = 'var(--font-size-sm)';
-        styles.padding = 'var(--spacing-xs) var(--spacing-md)';
-        break;
-    }
-
-    // Couleurs selon la variante
-    switch (variant) {
-      case 'primary':
-        styles.backgroundColor = 'var(--color-primary-50)';
-        styles.color = 'var(--color-primary-800)';
-        break;
-      case 'secondary':
-        styles.backgroundColor = 'var(--color-secondary-50)';
-        styles.color = 'var(--color-secondary-800)';
-        break;
-      case 'success':
-        styles.backgroundColor = 'var(--color-success-light)';
-        styles.color = 'var(--color-success-dark)';
-        break;
-      case 'warning':
-        styles.backgroundColor = 'var(--color-warning-light)';
-        styles.color = 'var(--color-warning-dark)';
-        break;
-      case 'error':
-        styles.backgroundColor = 'var(--color-error-light)';
-        styles.color = 'var(--color-error-dark)';
-        break;
-      case 'info':
-        styles.backgroundColor = 'var(--color-info-light)';
-        styles.color = 'var(--color-info-dark)';
-        break;
-    }
-
-    return styles;
-  };
-
-  return (
-    <span 
-      className={clsx("inline-flex items-center", className)}
-      style={getBadgeStyles()}
-    >
-      {children}
-    </span>
-  );
-};
-
-export default Badge;
+export { Badge, badgeVariants }

@@ -1,0 +1,124 @@
+name: 🚀 Feature (Nouvelle Fonctionnalité)
+description: Proposer une nouvelle fonctionnalité ou interface
+title: "[TASK-XX]: "
+labels: ["feature"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 📋 Nouvelle Fonctionnalité
+        Remplissez ce formulaire pour créer une tâche de développement.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Décrivez clairement ce qui doit être créé
+      placeholder: "L'objectif est de créer..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: objectives
+    attributes:
+      label: 🎯 Objectifs
+      description: Liste des fonctionnalités à implémenter
+      value: |
+        - [ ] Objectif 1
+        - [ ] Objectif 2
+        - [ ] Objectif 3
+    validations:
+      required: true
+
+  - type: textarea
+    id: files
+    attributes:
+      label: 📁 Fichiers à Créer/Modifier
+      description: Liste des fichiers concernés
+      placeholder: |
+        - `src/pages/xxx.tsx`
+        - `src/components/xxx.tsx`
+    validations:
+      required: true
+
+  - type: textarea
+    id: endpoints
+    attributes:
+      label: 🔗 Endpoints API
+      description: Endpoints backend à utiliser
+      placeholder: |
+        - GET /api/xxx
+        - POST /api/xxx
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: ✅ Critères d'Acceptation
+      description: Conditions pour considérer la tâche terminée
+      value: |
+        - [ ] L'interface affiche correctement les données
+        - [ ] Les erreurs sont gérées
+        - [ ] Tests unitaires écrits (coverage > 70%)
+        - [ ] Code review passé
+    validations:
+      required: true
+
+  - type: dropdown
+    id: effort
+    attributes:
+      label: ⏱️ Effort Estimé
+      options:
+        - 1-2 jours
+        - 3-4 jours
+        - 5-6 jours
+        - 7+ jours
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 🚨 Priorité
+      options:
+        - 🔴 Critique
+        - 🟠 Haute
+        - 🟡 Moyenne
+        - 🟢 Basse
+    validations:
+      required: true
+
+  - type: dropdown
+    id: developer
+    attributes:
+      label: 👤 Développeur Assigné
+      options:
+        - DEV 1 - Direction & Supervision
+        - DEV 2 - Administration & Finances
+        - DEV 3 - Rôles Pédagogiques
+        - DEV 4 - Utilisateurs Finaux
+        - DEV 5 - Backend & DevOps
+    validations:
+      required: true
+
+  - type: dropdown
+    id: sprint
+    attributes:
+      label: 📅 Sprint
+      options:
+        - Sprint 1 (Semaines 1-2)
+        - Sprint 2 (Semaines 3-4)
+        - Sprint 3 (Semaines 5-6)
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: 🔗 Dépendances
+      description: Issues qui doivent être terminées avant celle-ci
+      placeholder: "Dépend de: #XX"
+    validations:
+      required: false

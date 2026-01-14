@@ -1,17 +1,34 @@
 import axios, { type AxiosResponse } from 'axios';
 import type { User, UserRoleType } from '../types/auth';
 
-// Configuration de l'API
+// ============================================================================
+// Configuration
+// ============================================================================
+
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 const AUTH_API_URL = `${API_BASE_URL}/api/auth`;
 
-// Interface pour les réponses d'authentification
+// Mode démo pour le développement sans backend
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
+
+// Clés de stockage unifiées (alignées avec client.ts)
+const STORAGE_KEYS = {
+  ACCESS_TOKEN: 'access_token',
+  REFRESH_TOKEN: 'refresh_token',
+  USER: 'user',
+  TENANT_ID: 'tenant_id',
+} as const;
+
+// ============================================================================
+// Interfaces
+// ============================================================================
+
 interface LoginResponse {
   access_token: string;
   refresh_token: string;
   token_type: string;
   expires_in: number;
-  user: User;
+  user: any; // On utilise any ici car on va mapper vers User ensuite
 }
 
 interface OTPResponse {
@@ -21,14 +38,18 @@ interface OTPResponse {
 
 interface RefreshResponse {
   access_token: string;
+  refresh_token?: string;
   token_type: string;
   expires_in: number;
 }
 
-// Configuration Axios pour l'authentification
+// ============================================================================
+// Client Axios pour l'authentification
+// ============================================================================
+
 const authApiClient = axios.create({
   baseURL: AUTH_API_URL,
-  timeout: 10000,
+  timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -36,10 +57,16 @@ const authApiClient = axios.create({
 
 // Intercepteur pour ajouter le token aux requêtes
 authApiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('eduempower_access_token');
+  const token = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  
+  const tenantId = localStorage.getItem(STORAGE_KEYS.TENANT_ID);
+  if (tenantId) {
+    config.headers['X-Tenant-ID'] = tenantId;
+  }
+  
   return config;
 });
 
@@ -53,16 +80,18 @@ authApiClient.interceptors.response.use(
       originalRequest._retry = true;
       
       try {
-        const refreshToken = localStorage.getItem('eduempower_refresh_token');
+        const refreshToken = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
         if (refreshToken) {
-          const response = await authApiClient.post('/refresh', {
+          const response = await axios.post(`${AUTH_API_URL}/refresh`, {
             refresh_token: refreshToken,
           });
           
-          const { access_token } = response.data;
-          localStorage.setItem('eduempower_access_token', access_token);
+          const { access_token, refresh_token: newRefreshToken } = response.data;
+          localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, access_token);
+          if (newRefreshToken) {
+            localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, newRefreshToken);
+          }
           
-          // Retry la requête originale avec le nouveau token
           originalRequest.headers.Authorization = `Bearer ${access_token}`;
           return authApiClient(originalRequest);
         }
@@ -77,25 +106,47 @@ authApiClient.interceptors.response.use(
   }
 );
 
+// ============================================================================
+// Service d'Authentification
+// ============================================================================
+
 export class AuthService {
   /**
-   * Connexion avec email et mot de passe
+   * Mappe les données utilisateur du backend vers le modèle frontend
    */
-  static async login(email: string, password: string): Promise<LoginResponse> {
+  private static mapBackendUserToFrontend(backendUser: any): User {
+    return {
+      ...backendUser,
+      firstName: backendUser.firstName || backendUser.prenom || '',
+      lastName: backendUser.lastName || backendUser.nom || '',
+      email: backendUser.email || backendUser.nom_utilisateur || '',
+    };
+  }
+
+  /**
+   * Connexion avec email (nom_utilisateur) et mot de passe
+   */
+  static async login(email: string, password: string): Promise<LoginResponse & { user: User }> {
     try {
       const response: AxiosResponse<LoginResponse> = await authApiClient.post('/login', {
-        email: email.trim().toLowerCase(),
+        nom_utilisateur: email.trim().toLowerCase(), // Mapping backend
         password,
       });
       
-      const { access_token, refresh_token, user } = response.data;
+      const { access_token, refresh_token, user: backendUser } = response.data;
+      const user = this.mapBackendUserToFrontend(backendUser);
       
-      // Stocker les tokens
-      localStorage.setItem('eduempower_access_token', access_token);
-      localStorage.setItem('eduempower_refresh_token', refresh_token);
-      localStorage.setItem('eduempower_user', JSON.stringify(user));
+      // Stocker les tokens avec les clés unifiées
+      localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, access_token);
+      localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, refresh_token);
+      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
       
-      return response.data;
+      // Stocker le tenant_id si présent
+      if (user.tenant_id) {
+        localStorage.setItem(STORAGE_KEYS.TENANT_ID, user.tenant_id);
+      }
+      
+      return { ...response.data, user };
     } catch (error) {
       console.error('Erreur de connexion:', error);
       throw new Error(
@@ -129,21 +180,25 @@ export class AuthService {
   /**
    * Vérification du code OTP
    */
-  static async verifyOTP(phoneNumber: string, otpCode: string): Promise<LoginResponse> {
+  static async verifyOTP(phoneNumber: string, otpCode: string): Promise<LoginResponse & { user: User }> {
     try {
       const response: AxiosResponse<LoginResponse> = await authApiClient.post('/otp/verify', {
         phone_number: phoneNumber,
         otp_code: otpCode,
       });
       
-      const { access_token, refresh_token, user } = response.data;
+      const { access_token, refresh_token, user: backendUser } = response.data;
+      const user = this.mapBackendUserToFrontend(backendUser);
       
-      // Stocker les tokens
-      localStorage.setItem('eduempower_access_token', access_token);
-      localStorage.setItem('eduempower_refresh_token', refresh_token);
-      localStorage.setItem('eduempower_user', JSON.stringify(user));
+      localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, access_token);
+      localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, refresh_token);
+      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
       
-      return response.data;
+      if (user.tenant_id) {
+        localStorage.setItem(STORAGE_KEYS.TENANT_ID, user.tenant_id);
+      }
+      
+      return { ...response.data, user };
     } catch (error) {
       console.error('Erreur vérification OTP:', error);
       throw new Error(
@@ -159,12 +214,12 @@ export class AuthService {
    */
   static async getCurrentUser(): Promise<User> {
     try {
-      const response: AxiosResponse<User> = await authApiClient.get('/me');
+      const response: AxiosResponse<any> = await authApiClient.get('/me');
+      const user = this.mapBackendUserToFrontend(response.data);
       
-      // Mettre à jour les données utilisateur en local
-      localStorage.setItem('eduempower_user', JSON.stringify(response.data));
+      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
       
-      return response.data;
+      return user;
     } catch (error) {
       console.error('Erreur récupération profil:', error);
       throw new Error('Impossible de récupérer le profil utilisateur.');
@@ -176,7 +231,7 @@ export class AuthService {
    */
   static async refreshToken(): Promise<string> {
     try {
-      const refreshToken = localStorage.getItem('eduempower_refresh_token');
+      const refreshToken = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
       if (!refreshToken) {
         throw new Error('Aucun refresh token disponible');
       }
@@ -185,8 +240,12 @@ export class AuthService {
         refresh_token: refreshToken,
       });
       
-      const { access_token } = response.data;
-      localStorage.setItem('eduempower_access_token', access_token);
+      const { access_token, refresh_token: newRefreshToken } = response.data;
+      localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, access_token);
+      
+      if (newRefreshToken) {
+        localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, newRefreshToken);
+      }
       
       return access_token;
     } catch (error) {
@@ -201,7 +260,7 @@ export class AuthService {
    */
   static async logout(): Promise<void> {
     try {
-      const refreshToken = localStorage.getItem('eduempower_refresh_token');
+      const refreshToken = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
       if (refreshToken) {
         await authApiClient.post('/logout', {
           refresh_token: refreshToken,
@@ -211,9 +270,10 @@ export class AuthService {
       console.error('Erreur déconnexion:', error);
     } finally {
       // Nettoyer le stockage local
-      localStorage.removeItem('eduempower_access_token');
-      localStorage.removeItem('eduempower_refresh_token');
-      localStorage.removeItem('eduempower_user');
+      localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
+      localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
+      localStorage.removeItem(STORAGE_KEYS.USER);
+      localStorage.removeItem(STORAGE_KEYS.TENANT_ID);
     }
   }
 
@@ -221,8 +281,8 @@ export class AuthService {
    * Vérifier si l'utilisateur est authentifié
    */
   static isAuthenticated(): boolean {
-    const token = localStorage.getItem('eduempower_access_token');
-    const user = localStorage.getItem('eduempower_user');
+    const token = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
+    const user = localStorage.getItem(STORAGE_KEYS.USER);
     return !!(token && user);
   }
 
@@ -231,7 +291,7 @@ export class AuthService {
    */
   static getStoredUser(): User | null {
     try {
-      const userStr = localStorage.getItem('eduempower_user');
+      const userStr = localStorage.getItem(STORAGE_KEYS.USER);
       return userStr ? JSON.parse(userStr) : null;
     } catch (error) {
       console.error('Erreur parsing utilisateur:', error);
@@ -243,7 +303,7 @@ export class AuthService {
    * Récupérer le token d'accès
    */
   static getAccessToken(): string | null {
-    return localStorage.getItem('eduempower_access_token');
+    return localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
   }
 
   /**
@@ -280,53 +340,22 @@ export class AuthService {
   }
 
   /**
-   * Créer un utilisateur ADMIN_ECOLE par défaut pour le développement
+   * Connexion rapide pour les tests et le mode démo
    */
-  static createDefaultSuperAdminUser(): User {
-    const defaultUser: User = {
-      id: 2,
-      email: 'admin@ecole.com',
-      role: 11, // ADMIN_ECOLE au lieu de SUPERADMIN
-      firstName: 'Admin',
-      lastName: 'User',
-      is_active: true,
-      tenant_id: 'ecole-001',
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      roles: [{
-        id: 2,
-        nom: 'ADMIN_ECOLE',
-        niveau_hierarchique: 11,
-        permissions: [
-          { id: 1, nom: 'school_management', resource: 'school', action: 'manage' },
-          { id: 2, nom: 'user_management', resource: 'user', action: 'manage' }
-        ]
-      }],
-      ecoles: [{
-        id: 1,
-        user_id: 2,
-        ecole_id: 1,
-        role_id: 2,
-        is_active: true,
-        created_at: new Date().toISOString()
-      }]
-    };
-    
-    // Stocker l'utilisateur par défaut
-    const mockToken = `default_token_${Date.now()}`;
-    localStorage.setItem('eduempower_access_token', mockToken);
-    localStorage.setItem('eduempower_refresh_token', `refresh_${mockToken}`);
-    localStorage.setItem('eduempower_user', JSON.stringify(defaultUser));
-    
-    return defaultUser;
+  static async quickLogin(role: UserRoleType): Promise<User> {
+    if (DEMO_MODE) {
+      return this.mockLogin(role);
+    }
+
+    // En mode réel, on ne fait pas de mock fallback si non spécifié
+    throw new Error('Le mode démo est désactivé. Veuillez utiliser le formulaire de connexion.');
   }
 
   /**
-   * Connexion rapide pour les tests (à supprimer en production)
+   * Login mock pour le développement
    */
-  static async quickLogin(role: UserRoleType): Promise<User> {
-    // Mock data pour les tests - à remplacer par vraie authentification
-    const mockUsers = {
+  private static mockLogin(role: UserRoleType): User {
+    const mockUsers: Partial<Record<UserRoleType, User>> = {
       12: { // SUPERADMIN
         id: 1,
         email: 'superadmin@eduempower.com',
@@ -343,9 +372,9 @@ export class AuthService {
           niveau_hierarchique: 12,
           permissions: [
             { id: 10, nom: 'all', resource: 'all', action: 'all' }
-          ] // Toutes les permissions
+          ]
         }],
-        ecoles: [] // Accès global
+        ecoles: []
       },
       11: { // ADMIN_ECOLE
         id: 2,
@@ -375,8 +404,7 @@ export class AuthService {
           created_at: new Date().toISOString()
         }]
       },
-      // Ajouter d'autres rôles selon les besoins...
-    } as Partial<Record<UserRoleType, User>>;
+    };
 
     const mockUser = mockUsers[role];
     if (!mockUser) {
@@ -385,12 +413,17 @@ export class AuthService {
 
     // Simuler les tokens
     const mockToken = `mock_token_${role}_${Date.now()}`;
-    localStorage.setItem('eduempower_access_token', mockToken);
-    localStorage.setItem('eduempower_refresh_token', `refresh_${mockToken}`);
-    localStorage.setItem('eduempower_user', JSON.stringify(mockUser));
+    localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, mockToken);
+    localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, `refresh_${mockToken}`);
+    localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(mockUser));
+    
+    if (mockUser.tenant_id) {
+      localStorage.setItem(STORAGE_KEYS.TENANT_ID, mockUser.tenant_id);
+    }
 
     return mockUser;
   }
 }
 
 export default AuthService;
+export { STORAGE_KEYS };

@@ -91,7 +91,7 @@ authApiClient.interceptors.response.use(
         if (refreshToken) {
           // Utiliser axios direct pour éviter l'intercepteur de boucle
           const response = await axios.post(`${AUTH_API_URL}/rafraichir`, {
-            refresh_token: refreshToken,
+            jeton_actualisation: refreshToken,
           });
 
           const { jeton_acces, jeton_actualisation } = response.data;

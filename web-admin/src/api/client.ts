@@ -91,20 +91,20 @@ apiClient.interceptors.response.use(
       try {
         const refreshToken = localStorage.getItem('refresh_token');
         if (refreshToken) {
-          const response = await axios.post(`${API_BASE_URL}/api/auth/refresh`, {
-            refresh_token: refreshToken,
+          const response = await axios.post(`${API_BASE_URL}/api/auth/rafraichir`, {
+            jeton_actualisation: refreshToken,
           });
 
-          const { access_token, refresh_token: newRefreshToken } = response.data;
+          const { jeton_acces, jeton_actualisation } = response.data;
           
-          localStorage.setItem('access_token', access_token);
-          if (newRefreshToken) {
-            localStorage.setItem('refresh_token', newRefreshToken);
+          localStorage.setItem('access_token', jeton_acces);
+          if (jeton_actualisation) {
+            localStorage.setItem('refresh_token', jeton_actualisation);
           }
 
           // Retry original request with new token
           if (originalRequest.headers) {
-            originalRequest.headers.Authorization = `Bearer ${access_token}`;
+            originalRequest.headers.Authorization = `Bearer ${jeton_acces}`;
           }
           return apiClient(originalRequest);
         }

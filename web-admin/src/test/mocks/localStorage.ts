@@ -55,7 +55,7 @@ export function resetLocalStorage(): void {
  * Preset localStorage with auth data for testing authenticated flows
  */
 export function setAuthenticatedUser(user: Record<string, unknown>, token = 'mock_token'): void {
-  mockLocalStorage.setItem('eduempower_access_token', token);
-  mockLocalStorage.setItem('eduempower_refresh_token', `refresh_${token}`);
-  mockLocalStorage.setItem('eduempower_user', JSON.stringify(user));
+  mockLocalStorage.setItem('access_token', token);
+  mockLocalStorage.setItem('refresh_token', `refresh_${token}`);
+  mockLocalStorage.setItem('user', JSON.stringify(user));
 }

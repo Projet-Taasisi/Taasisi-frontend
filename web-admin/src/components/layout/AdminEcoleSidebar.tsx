@@ -45,7 +45,7 @@ const AdminEcoleSidebar: React.FC<AdminEcoleSidebarProps> = ({
   isCollapsed = false, 
   onToggleCollapse 
 }) => {
-  const { user } = useAdminEcoleAuth();
+  const { user, logout } = useAdminEcoleAuth();
   const navigate = useNavigate();
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(['academique', 'gestion', 'administration']));
 
@@ -346,13 +346,18 @@ const AdminEcoleSidebar: React.FC<AdminEcoleSidebarProps> = ({
                 </div>
               )}
               <button
-                onClick={() => {
-                  // Simple logout - redirect to login
-                  navigate('/login');
+                onClick={async () => {
+                  try {
+                    await logout();
+                    navigate('/login');
+                  } catch (error) {
+                    console.error('Logout error:', error);
+                    navigate('/login');
+                  }
                 }}
                 className={clsx(
                   'flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors',
-                  isCollapsed ? 'h-8 w-8' : 'h-8 w-8'
+                  'h-8 w-8'
                 )}
                 title="Se déconnecter"
               >
@@ -362,7 +367,6 @@ const AdminEcoleSidebar: React.FC<AdminEcoleSidebarProps> = ({
           </div>
         </div>
       </div>
-
     </>
   );
 };

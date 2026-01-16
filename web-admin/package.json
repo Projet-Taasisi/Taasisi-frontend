@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:ui": "vitest --ui",
-    "test:coverage": "vitest --coverage"
+    "test:coverage": "vitest --coverage",
+    "generate:api": "openapi-typescript-codegen --input ./openapi_spec.json --output ./src/api/generated --client axios"
   },
   "dependencies": {
     "@openapitools/openapi-generator-cli": "^2.23.1",
@@ -46,6 +47,7 @@
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^16.3.0",
     "jsdom": "^26.1.0",
+    "openapi-typescript-codegen": "^0.30.0",
     "postcss": "^8.5.6",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.39.1",

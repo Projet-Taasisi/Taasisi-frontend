@@ -1,4 +1,4 @@
-import { useAuth } from '../useAuth';
+import { useAuth } from '../../contexts/AuthContext';
 
 export interface AdminEcoleUser {
   id: string;
@@ -19,7 +19,7 @@ export interface SchoolTenant {
 }
 
 export const useAdminEcoleAuth = () => {
-  const { user, loading, error } = useAuth();
+  const { user, loading, error, logout } = useAuth();
 
   // Vérifier si l'utilisateur est un ADMIN_ECOLE ou SUPERADMIN (qui a accès à tout)
   const isAdminEcole = user?.role === 11 || user?.role === 12 || user?.roles?.some(role => role.nom === 'ADMIN_ECOLE' || role.nom === 'SUPERADMIN');
@@ -108,6 +108,7 @@ export const useAdminEcoleAuth = () => {
     error,
     isAuthenticated: !!adminEcoleUser,
     isAdminEcole,
+    logout,
 
     // Permissions - toujours retourner un tableau
     permissions: adminEcoleUser?.permissions || [],

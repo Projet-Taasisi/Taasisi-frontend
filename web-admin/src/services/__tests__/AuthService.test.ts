@@ -33,9 +33,9 @@ describe('AuthService', () => {
     });
 
     it('returns false when only token exists but no user', () => {
-      mockLocalStorage.setItem('eduempower_access_token', 'test_token');
+      mockLocalStorage.setItem('access_token', 'test_token');
       mockLocalStorage.getItem.mockImplementation((key: string): any => {
-        if (key === 'eduempower_access_token') return 'test_token';
+        if (key === 'access_token') return 'test_token';
         return null;
       });
       
@@ -56,8 +56,8 @@ describe('AuthService', () => {
         ecoles: []
       };
       mockLocalStorage.getItem.mockImplementation((key: string): string | null => {
-        if (key === 'eduempower_access_token') return 'test_token';
-        if (key === 'eduempower_user') return JSON.stringify(user);
+        if (key === 'access_token') return 'test_token';
+        if (key === 'user') return JSON.stringify(user);
         return null;
       });
       
@@ -89,7 +89,7 @@ describe('AuthService', () => {
         ecoles: []
       };
       mockLocalStorage.getItem.mockImplementation((key: string): any => {
-        if (key === 'eduempower_user') return JSON.stringify(user);
+        if (key === 'user') return JSON.stringify(user);
         return null;
       });
       
@@ -100,7 +100,7 @@ describe('AuthService', () => {
     it('returns null when invalid JSON is stored', () => {
       mockLocalStorage.reset();
       mockLocalStorage.getItem.mockImplementation((key: string): any => {
-        if (key === 'eduempower_user') return 'invalid-json';
+        if (key === 'user') return 'invalid-json';
         return null;
       });
       
@@ -115,7 +115,7 @@ describe('AuthService', () => {
 
     it('returns token when it exists', () => {
       mockLocalStorage.getItem.mockImplementation((key: string): any => {
-        if (key === 'eduempower_access_token') return 'my_token';
+        if (key === 'access_token') return 'my_token';
         return null;
       });
       
@@ -260,15 +260,16 @@ describe('AuthService', () => {
   describe('logout', () => {
     it('clears all auth data from localStorage', async () => {
       // Setup: simulate logged in user
-      mockLocalStorage.setItem('eduempower_access_token', 'token');
-      mockLocalStorage.setItem('eduempower_refresh_token', 'refresh');
-      mockLocalStorage.setItem('eduempower_user', '{}');
+      mockLocalStorage.setItem('access_token', 'token');
+      mockLocalStorage.setItem('refresh_token', 'refresh');
+      mockLocalStorage.setItem('user', '{}');
 
       await AuthService.logout();
 
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('eduempower_access_token');
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('eduempower_refresh_token');
-      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('eduempower_user');
+      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('access_token');
+      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('refresh_token');
+      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('user');
+      expect(mockLocalStorage.removeItem).toHaveBeenCalledWith('tenant_id');
     });
   });
 });

@@ -21,7 +21,7 @@ import {
   X,
   Menu
 } from 'lucide-react';
-import { useAuth } from '../../hooks/useAuth';
+import { useAuth } from '../../contexts/AuthContext';
 import { clsx } from 'clsx';
 
 interface SuperAdminSidebarProps {

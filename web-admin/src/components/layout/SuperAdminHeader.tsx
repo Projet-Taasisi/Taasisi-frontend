@@ -17,7 +17,7 @@ import {
   Globe,
   Activity
 } from 'lucide-react';
-import { useAuth } from '../../hooks/useAuth';
+import { useAuth } from '../../contexts/AuthContext';
 import { RoleSwitcher } from '../ui/RoleSwitcher';
 import { clsx } from 'clsx';
 import { ThemeToggleButton } from '../ui/SuperAdmin';

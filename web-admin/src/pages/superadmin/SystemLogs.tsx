@@ -23,27 +23,9 @@ import {
   SuperAdminStats,
   SuperAdminInput
 } from '../../components/ui/SuperAdmin';
+import MonitoringService from '../../services/MonitoringService';
+import type { LogEntry, LogStats, LogFilters } from '../../types/monitoring';
 
-interface LogEntry {
-  id: string;
-  timestamp: string;
-  level: 'error' | 'warning' | 'info' | 'debug';
-  service: string;
-  message: string;
-  details?: string;
-  userId?: string;
-  ip?: string;
-  userAgent?: string;
-}
-
-interface LogStats {
-  totalLogs: number;
-  errorCount: number;
-  warningCount: number;
-  infoCount: number;
-  debugCount: number;
-  last24Hours: number;
-}
 
 const SystemLogs: React.FC = () => {
   const [logs, setLogs] = useState<LogEntry[]>([]);
@@ -63,100 +45,39 @@ const SystemLogs: React.FC = () => {
   const fetchLogs = async () => {
     setLoading(true);
     
-    // Mock data - simulation d'appels API de logs
-    const mockStats: LogStats = {
-      totalLogs: 15847,
-      errorCount: 23,
-      warningCount: 156,
-      infoCount: 12456,
-      debugCount: 3212,
-      last24Hours: 2847
-    };
+    try {
+      // Construire les filtres pour l'API
+      const filters: LogFilters = {
+        level: levelFilter,
+        service: serviceFilter,
+        search: searchTerm || undefined,
+      };
 
-    const mockLogs: LogEntry[] = [
-      {
-        id: '1',
-        timestamp: new Date().toISOString(),
-        level: 'error',
-        service: 'API Gateway',
-        message: 'Échec de connexion à la base de données',
-        details: 'Connection timeout after 30 seconds. Database server may be overloaded.',
-        ip: '192.168.1.100',
-        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-      },
-      {
-        id: '2',
-        timestamp: new Date(Date.now() - 300000).toISOString(),
-        level: 'warning',
-        service: 'Auth Service',
-        message: 'Tentative de connexion avec mot de passe incorrect',
-        userId: 'user123@example.com',
-        ip: '203.0.113.45',
-        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_7_1 like Mac OS X)'
-      },
-      {
-        id: '3',
-        timestamp: new Date(Date.now() - 600000).toISOString(),
-        level: 'info',
-        service: 'Student Management',
-        message: 'Nouvel élève inscrit avec succès',
-        details: 'Student ID: STU-2024-001, School: École Primaire Saint-Joseph',
-        userId: 'admin@saintjoseph.cd',
-        ip: '192.168.1.50'
-      },
-      {
-        id: '4',
-        timestamp: new Date(Date.now() - 900000).toISOString(),
-        level: 'error',
-        service: 'File Storage',
-        message: 'Échec du téléchargement de fichier',
-        details: 'File size exceeds maximum limit of 10MB. File: document.pdf (15.2MB)',
-        userId: 'teacher@lasagesse.cd',
-        ip: '10.0.0.25'
-      },
-      {
-        id: '5',
-        timestamp: new Date(Date.now() - 1200000).toISOString(),
-        level: 'warning',
-        service: 'Email Service',
-        message: 'Limite de taux d\'envoi d\'emails atteinte',
-        details: 'Rate limit: 100 emails/hour exceeded. Throttling enabled.',
-        ip: '192.168.1.10'
-      },
-      {
-        id: '6',
-        timestamp: new Date(Date.now() - 1500000).toISOString(),
-        level: 'info',
-        service: 'Backup Service',
-        message: 'Sauvegarde automatique terminée avec succès',
-        details: 'Backup size: 2.3GB, Duration: 45 minutes, Location: /backups/2024-01-08/'
-      },
-      {
-        id: '7',
-        timestamp: new Date(Date.now() - 1800000).toISOString(),
-        level: 'debug',
-        service: 'API Gateway',
-        message: 'Cache invalidation triggered',
-        details: 'Cache keys cleared: user_sessions, school_data, permissions'
-      },
-      {
-        id: '8',
-        timestamp: new Date(Date.now() - 2100000).toISOString(),
-        level: 'info',
-        service: 'Payment Service',
-        message: 'Paiement traité avec succès',
-        details: 'Transaction ID: TXN-2024-001234, Amount: 50000 CDF, School: Complexe Scolaire La Sagesse',
-        userId: 'comptable@lasagesse.cd',
-        ip: '192.168.1.75'
+      // Calculer les dates selon le filtre
+      if (dateFilter === 'today') {
+        filters.dateFrom = new Date().toISOString().split('T')[0];
+      } else if (dateFilter === 'week') {
+        const weekAgo = new Date();
+        weekAgo.setDate(weekAgo.getDate() - 7);
+        filters.dateFrom = weekAgo.toISOString().split('T')[0];
+      } else if (dateFilter === 'month') {
+        const monthAgo = new Date();
+        monthAgo.setMonth(monthAgo.getMonth() - 1);
+        filters.dateFrom = monthAgo.toISOString().split('T')[0];
       }
-    ];
 
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    setStats(mockStats);
-    setLogs(mockLogs);
-    setLoading(false);
-    setRefreshing(false);
+      // Appel API réel via MonitoringService
+      const { logs: logsData, stats: statsData } = await MonitoringService.getLogs(filters);
+      
+      setStats(statsData);
+      setLogs(logsData);
+    } catch (error) {
+      console.error("Erreur lors de la récupération des logs:", error);
+      // En cas d'erreur, on garde les données précédentes
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   };
 
   const handleRefresh = async () => {

@@ -19,57 +19,10 @@ import {
   SuperAdminBadge,
   SuperAdminStats,
   SuperAdminRefreshButton
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
+import MonitoringService from '../../services/MonitoringService';
+import type { PerformanceMetrics, PerformanceAlert } from '../../types/monitoring';
 
-interface PerformanceMetrics {
-  timestamp: string;
-  cpu: {
-    usage: number;
-    cores: number;
-    temperature: number;
-    processes: number;
-  };
-  memory: {
-    used: number;
-    total: number;
-    percentage: number;
-    available: number;
-  };
-  disk: {
-    used: number;
-    total: number;
-    percentage: number;
-    readSpeed: number;
-    writeSpeed: number;
-  };
-  network: {
-    inbound: number;
-    outbound: number;
-    latency: number;
-    connections: number;
-  };
-  database: {
-    connections: number;
-    queryTime: number;
-    slowQueries: number;
-    cacheHitRate: number;
-  };
-  application: {
-    activeUsers: number;
-    responseTime: number;
-    errorRate: number;
-    throughput: number;
-  };
-}
-
-interface Alert {
-  id: string;
-  type: 'warning' | 'error' | 'info';
-  title: string;
-  message: string;
-  timestamp: string;
-  resolved: boolean;
-}
 
 const SystemPerformance: React.FC = () => {
   const [loading, setLoading] = useState(false);
@@ -118,32 +71,7 @@ const SystemPerformance: React.FC = () => {
     }
   });
 
-  const [alerts] = useState<Alert[]>([
-    {
-      id: '1',
-      type: 'warning',
-      title: 'Utilisation CPU élevée',
-      message: 'L\'utilisation CPU dépasse 80% depuis 10 minutes',
-      timestamp: '2024-01-08T14:25:00Z',
-      resolved: false
-    },
-    {
-      id: '2',
-      type: 'error',
-      title: 'Requêtes lentes détectées',
-      message: '15 requêtes SQL dépassent 5 secondes d\'exécution',
-      timestamp: '2024-01-08T14:20:00Z',
-      resolved: false
-    },
-    {
-      id: '3',
-      type: 'info',
-      title: 'Sauvegarde terminée',
-      message: 'Sauvegarde automatique des données terminée avec succès',
-      timestamp: '2024-01-08T14:00:00Z',
-      resolved: true
-    }
-  ]);
+  const [alerts, setAlerts] = useState<PerformanceAlert[]>([]);
 
   // Historical data for charts potentially used elsewhere
   // Removing unused state to fix lint error if not referenced in TSX
@@ -161,30 +89,13 @@ const SystemPerformance: React.FC = () => {
   const refreshMetrics = async () => {
     setLoading(true);
     try {
-      // Simulation de récupération des métriques
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Mise à jour avec des données simulées
-      setCurrentMetrics(prev => ({
-        ...prev,
-        timestamp: new Date().toISOString(),
-        cpu: {
-          ...prev.cpu,
-          usage: Math.max(20, Math.min(90, prev.cpu.usage + (Math.random() - 0.5) * 10)),
-          temperature: Math.max(45, Math.min(85, prev.cpu.temperature + (Math.random() - 0.5) * 5))
-        },
-        memory: {
-          ...prev.memory,
-          percentage: Math.max(20, Math.min(85, prev.memory.percentage + (Math.random() - 0.5) * 5))
-        },
-        application: {
-          ...prev.application,
-          activeUsers: Math.max(1000, Math.min(5000, prev.application.activeUsers + Math.floor((Math.random() - 0.5) * 200))),
-          responseTime: Math.max(100, Math.min(1000, prev.application.responseTime + (Math.random() - 0.5) * 50))
-        }
-      }));
+      // Appel API réel via MonitoringService
+      const { metrics, alerts: newAlerts } = await MonitoringService.getPerformance();
+      setCurrentMetrics(metrics);
+      setAlerts(newAlerts);
     } catch (error) {
       console.error('Erreur lors du rafraîchissement:', error);
+      // En cas d'erreur, on garde les données précédentes
     } finally {
       setLoading(false);
     }
@@ -208,7 +119,7 @@ const SystemPerformance: React.FC = () => {
     return 'error';
   };
 
-  const getAlertIcon = (type: Alert['type']) => {
+  const getAlertIcon = (type: PerformanceAlert['type']) => {
     switch (type) {
       case 'error':
         return <AlertTriangle className="w-5 h-5" />;
@@ -221,7 +132,7 @@ const SystemPerformance: React.FC = () => {
     }
   };
 
-  const getAlertColor = (type: Alert['type']) => {
+  const getAlertColor = (type: PerformanceAlert['type']) => {
     switch (type) {
       case 'error':
         return 'error';

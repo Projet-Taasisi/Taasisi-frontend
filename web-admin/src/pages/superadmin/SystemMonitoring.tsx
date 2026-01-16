@@ -26,53 +26,9 @@ import {
   SuperAdminStats,
   SuperAdminRefreshButton,
   SuperAdminAlert
-} from '../../components/ui/superadmin';
-
-interface SystemMetrics {
-  cpu: {
-    usage: number;
-    cores: number;
-    temperature: number;
-    status: 'healthy' | 'warning' | 'critical';
-  };
-  memory: {
-    used: number;
-    total: number;
-    percentage: number;
-    status: 'healthy' | 'warning' | 'critical';
-  };
-  storage: {
-    used: number;
-    total: number;
-    percentage: number;
-    status: 'healthy' | 'warning' | 'critical';
-  };
-  network: {
-    inbound: number;
-    outbound: number;
-    latency: number;
-    status: 'healthy' | 'warning' | 'critical';
-  };
-}
-
-interface ServiceStatus {
-  id: string;
-  name: string;
-  status: 'online' | 'offline' | 'degraded';
-  uptime: number;
-  responseTime: number;
-  lastCheck: string;
-  url?: string;
-}
-
-interface SystemAlert {
-  id: string;
-  type: 'error' | 'warning' | 'info';
-  title: string;
-  message: string;
-  timestamp: string;
-  resolved: boolean;
-}
+} from '../../components/ui/SuperAdmin';
+import MonitoringService from '../../services/MonitoringService';
+import type { SystemMetrics, ServiceStatus, SystemAlert } from '../../types/monitoring';
 
 const SystemMonitoring: React.FC = () => {
   const [metrics, setMetrics] = useState<SystemMetrics | null>(null);
@@ -99,120 +55,24 @@ const SystemMonitoring: React.FC = () => {
   const fetchSystemData = async () => {
     if (!loading) setRefreshing(true);
     
-    // Mock data - simulation d'appels API de monitoring
-    const mockMetrics: SystemMetrics = {
-      cpu: {
-        usage: Math.floor(Math.random() * 40) + 20, // 20-60%
-        cores: 8,
-        temperature: Math.floor(Math.random() * 20) + 45, // 45-65°C
-        status: 'healthy'
-      },
-      memory: {
-        used: 12.4,
-        total: 32,
-        percentage: 38.75,
-        status: 'healthy'
-      },
-      storage: {
-        used: 450,
-        total: 1000,
-        percentage: 45,
-        status: 'healthy'
-      },
-      network: {
-        inbound: Math.floor(Math.random() * 100) + 50,
-        outbound: Math.floor(Math.random() * 80) + 30,
-        latency: Math.floor(Math.random() * 10) + 5,
-        status: 'healthy'
-      }
-    };
-
-    const mockServices: ServiceStatus[] = [
-      {
-        id: 'api-gateway',
-        name: 'API Gateway',
-        status: 'online',
-        uptime: 99.98,
-        responseTime: 45,
-        lastCheck: new Date().toISOString(),
-        url: 'https://api.eduempower.cd'
-      },
-      {
-        id: 'database',
-        name: 'Base de Données',
-        status: 'online',
-        uptime: 99.95,
-        responseTime: 12,
-        lastCheck: new Date().toISOString()
-      },
-      {
-        id: 'auth-service',
-        name: 'Service d\'Authentification',
-        status: 'online',
-        uptime: 99.99,
-        responseTime: 23,
-        lastCheck: new Date().toISOString()
-      },
-      {
-        id: 'file-storage',
-        name: 'Stockage de Fichiers',
-        status: 'degraded',
-        uptime: 98.5,
-        responseTime: 156,
-        lastCheck: new Date().toISOString()
-      },
-      {
-        id: 'email-service',
-        name: 'Service Email',
-        status: 'online',
-        uptime: 99.7,
-        responseTime: 89,
-        lastCheck: new Date().toISOString()
-      },
-      {
-        id: 'backup-service',
-        name: 'Service de Sauvegarde',
-        status: 'offline',
-        uptime: 0,
-        responseTime: 0,
-        lastCheck: new Date(Date.now() - 300000).toISOString() // 5 minutes ago
-      }
-    ];
-
-    const mockAlerts: SystemAlert[] = [
-      {
-        id: '1',
-        type: 'warning',
-        title: 'Service de Stockage Dégradé',
-        message: 'Le temps de réponse du service de stockage est élevé (156ms)',
-        timestamp: new Date(Date.now() - 600000).toISOString(), // 10 minutes ago
-        resolved: false
-      },
-      {
-        id: '2',
-        type: 'error',
-        title: 'Service de Sauvegarde Hors Ligne',
-        message: 'Le service de sauvegarde automatique ne répond plus depuis 5 minutes',
-        timestamp: new Date(Date.now() - 300000).toISOString(), // 5 minutes ago
-        resolved: false
-      },
-      {
-        id: '3',
-        type: 'info',
-        title: 'Maintenance Programmée',
-        message: 'Maintenance de la base de données prévue demain à 02:00 UTC',
-        timestamp: new Date(Date.now() - 3600000).toISOString(), // 1 hour ago
-        resolved: false
-      }
-    ];
-
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    setMetrics(mockMetrics);
-    setServices(mockServices);
-    setAlerts(mockAlerts);
-    setLoading(false);
-    setRefreshing(false);
+    try {
+      // Appels API réels via MonitoringService
+      const [metricsData, servicesData, alertsData] = await Promise.all([
+        MonitoringService.getMetrics(),
+        MonitoringService.getServices(),
+        MonitoringService.getAlerts(),
+      ]);
+      
+      setMetrics(metricsData);
+      setServices(servicesData);
+      setAlerts(alertsData);
+    } catch (error) {
+      console.error("Erreur lors de la récupération des données de monitoring:", error);
+      // En cas d'erreur, on garde les données précédentes ou on affiche un message
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   };
 
 

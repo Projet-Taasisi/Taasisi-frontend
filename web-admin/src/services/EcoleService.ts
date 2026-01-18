@@ -1,0 +1,523 @@
+/**
+ * 🇨🇩 ECOLE SERVICE - APIs Backend SuperAdmin RDC
+ * 
+ * Service dédié aux opérations sur les écoles (tenants) du SaaS Taasisi.
+ * Ce service correspond aux endpoints implémentés dans le backend Python :
+ * - GET /api/superadmin/ecoles
+ * - POST /api/superadmin/ecoles
+ * - GET /api/superadmin/ecoles/{id}
+ * - POST /api/superadmin/ecoles/{id}/suspendre
+ * - POST /api/superadmin/ecoles/{id}/reactiver
+ * - POST /api/superadmin/impersonate
+ * - GET /api/superadmin/dashboard
+ * 
+ * @author Taasisi Team
+ * @version 1.0.0
+ */
+
+import axios, { type AxiosResponse, type AxiosInstance } from 'axios';
+import type {
+  Ecole,
+  EcoleCreateInput,
+  EcoleCreateResponse,
+  EcoleListResponse,
+  EcoleDetailResponse,
+  EcoleFilters,
+  ImpersonateRequest,
+  ImpersonateResponse,
+  ImpersonationState,
+  DashboardSuperAdmin,
+  Abonnement,
+  Paiement,
+  AuditLogEntry,
+  AuditLogListResponse,
+  AuditLogFilters,
+  Broadcast,
+  BroadcastCreate,
+} from '../types/superadmin';
+
+// =============================================================================
+// CONFIGURATION
+// =============================================================================
+
+/**
+ * URL de base de l'API Gateway.
+ * En développement, utilise le proxy Vite.
+ * En production, utilise la variable d'environnement.
+ */
+const API_BASE_URL = import.meta.env.VITE_GATEWAY_URL || import.meta.env.VITE_API_URL || '';
+
+/**
+ * URL de l'API SuperAdmin sur le service auth.
+ * Le chemin correspond au routeur FastAPI : /api/superadmin
+ */
+const SUPERADMIN_API_URL = `${API_BASE_URL}/api/auth/api/v1/superadmin`;
+
+// =============================================================================
+// CLIENT AXIOS CONFIGURÉ
+// =============================================================================
+
+/**
+ * Client Axios dédié aux appels SuperAdmin.
+ * Inclut le token d'authentification automatiquement.
+ */
+const createApiClient = (): AxiosInstance => {
+  const client = axios.create({
+    baseURL: SUPERADMIN_API_URL,
+    timeout: 30000,
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+
+  // Intercepteur pour ajouter le token JWT
+  client.interceptors.request.use((config) => {
+    // Vérifie si on est en mode impersonnalisation
+    const impersonationToken = sessionStorage.getItem('impersonation_token');
+    const regularToken = localStorage.getItem('access_token');
+    
+    // Utilise le token d'impersonnalisation si disponible, sinon le token régulier
+    const token = impersonationToken || regularToken;
+    
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  });
+
+  // Intercepteur pour gérer les erreurs d'authentification
+  client.interceptors.response.use(
+    (response) => response,
+    async (error) => {
+      if (error.response?.status === 401) {
+        // Token expiré - nettoyer et rediriger
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+        sessionStorage.removeItem('impersonation_token');
+        window.location.href = '/login';
+      }
+      return Promise.reject(error);
+    }
+  );
+
+  return client;
+};
+
+const apiClient = createApiClient();
+
+// =============================================================================
+// ECOLE SERVICE - Gestion des Écoles (Tenants)
+// =============================================================================
+
+export const EcoleService = {
+  /**
+   * 📋 Récupère la liste paginée des écoles avec filtres.
+   * 
+   * Endpoint: GET /api/superadmin/ecoles
+   * 
+   * @param filters - Paramètres de filtrage et pagination
+   * @returns Liste paginée des écoles
+   */
+  async getAll(filters?: EcoleFilters): Promise<EcoleListResponse> {
+    const params = {
+      page: filters?.page || 1,
+      limit: filters?.limit || 20,
+      province: filters?.province,
+      statut: filters?.statut,
+      pack: filters?.pack,
+      recherche: filters?.recherche,
+      tri: filters?.tri,
+      ordre: filters?.ordre,
+    };
+
+    // Nettoyer les paramètres undefined
+    const cleanParams = Object.fromEntries(
+      Object.entries(params).filter(([, v]) => v !== undefined)
+    );
+
+    const response: AxiosResponse<EcoleListResponse> = await apiClient.get('/ecoles', {
+      params: cleanParams,
+    });
+    return response.data;
+  },
+
+  /**
+   * 🔍 Récupère les détails complets d'une école.
+   * 
+   * Endpoint: GET /api/superadmin/ecoles/{id}
+   * 
+   * @param id - ID de l'école (UUID ou numérique)
+   * @returns Détails complets avec abonnement et paiements
+   */
+  async getById(id: string | number): Promise<EcoleDetailResponse> {
+    const response: AxiosResponse<EcoleDetailResponse> = await apiClient.get(`/ecoles/${id}`);
+    return response.data;
+  },
+
+  /**
+   * ➕ Crée une nouvelle école (provisioning complet).
+   * 
+   * Endpoint: POST /api/superadmin/ecoles
+   * 
+   * Cette opération crée :
+   * - L'école (tenant)
+   * - L'utilisateur admin de l'école
+   * - L'abonnement initial
+   * - Envoie les notifications (SMS, Email, WhatsApp)
+   * 
+   * @param data - Données de création
+   * @returns École créée avec admin et notifications
+   */
+  async create(data: EcoleCreateInput): Promise<EcoleCreateResponse> {
+    const response: AxiosResponse<EcoleCreateResponse> = await apiClient.post('/ecoles', data);
+    return response.data;
+  },
+
+  /**
+   * ✏️ Met à jour les informations d'une école.
+   * 
+   * Endpoint: PUT /api/superadmin/ecoles/{id}
+   * 
+   * @param id - ID de l'école
+   * @param data - Données à mettre à jour
+   * @returns École mise à jour
+   */
+  async update(id: string | number, data: Partial<EcoleCreateInput>): Promise<Ecole> {
+    const response: AxiosResponse<Ecole> = await apiClient.put(`/ecoles/${id}`, data);
+    return response.data;
+  },
+
+  /**
+   * ⛔ Suspend une école (accès coupé immédiatement).
+   * 
+   * Endpoint: POST /api/superadmin/ecoles/{id}/suspendre
+   * 
+   * Actions effectuées :
+   * - Statut passé à "suspendu"
+   * - Tous les utilisateurs de l'école ne peuvent plus se connecter
+   * - Notification envoyée à l'admin de l'école
+   * - Audit log créé
+   * 
+   * @param id - ID de l'école à suspendre
+   * @param raison - Raison de la suspension (ex: "Impayé depuis 2 mois")
+   * @returns École suspendue
+   */
+  async suspendre(id: string | number, raison: string): Promise<Ecole> {
+    const response: AxiosResponse<Ecole> = await apiClient.post(`/ecoles/${id}/suspendre`, {
+      raison,
+    });
+    return response.data;
+  },
+
+  /**
+   * ✅ Réactive une école suspendue.
+   * 
+   * Endpoint: POST /api/superadmin/ecoles/{id}/reactiver
+   * 
+   * Actions effectuées :
+   * - Statut passé à "actif"
+   * - Accès restauré pour tous les utilisateurs
+   * - Notification envoyée à l'admin
+   * - Audit log créé
+   * 
+   * @param id - ID de l'école à réactiver
+   * @param raison - Raison de la réactivation (ex: "Paiement reçu")
+   * @returns École réactivée
+   */
+  async reactiver(id: string | number, raison: string): Promise<Ecole> {
+    const response: AxiosResponse<Ecole> = await apiClient.post(`/ecoles/${id}/reactiver`, {
+      raison,
+    });
+    return response.data;
+  },
+
+  /**
+   * 🗑️ Supprime définitivement une école.
+   * 
+   * Endpoint: DELETE /api/superadmin/ecoles/{id}
+   * 
+   * ⚠️ Action irréversible ! Requiert le niveau MASTER.
+   * 
+   * @param id - ID de l'école
+   * @param motDePasseMaster - Mot de passe du compte Master pour confirmation
+   */
+  async supprimer(id: string | number, motDePasseMaster: string): Promise<void> {
+    await apiClient.delete(`/ecoles/${id}`, {
+      data: { mot_de_passe_master: motDePasseMaster },
+    });
+  },
+};
+
+// =============================================================================
+// IMPERSONATION SERVICE - Log-in As
+// =============================================================================
+
+/**
+ * Clés de stockage pour l'impersonnalisation.
+ */
+const IMPERSONATION_KEYS = {
+  TOKEN: 'impersonation_token',
+  ORIGINAL_TOKEN: 'original_token',
+  STATE: 'impersonation_state',
+} as const;
+
+export const ImpersonationService = {
+  /**
+   * 🔄 Démarre une session d'impersonnalisation.
+   * 
+   * Endpoint: POST /api/superadmin/impersonate
+   * 
+   * Permet à un SuperAdmin de se connecter en tant qu'admin d'école
+   * pour le support technique.
+   * 
+   * @param request - Données de la requête
+   * @returns Token et infos de l'impersonnalisation
+   */
+  async start(request: ImpersonateRequest): Promise<ImpersonateResponse> {
+    const response: AxiosResponse<ImpersonateResponse> = await apiClient.post('/impersonate', {
+      ecole_id: request.ecole_id,
+      raison: request.raison,
+      duree_minutes: request.duree_minutes || 30,
+    });
+
+    const data = response.data;
+
+    // Sauvegarder le token original
+    const currentToken = localStorage.getItem('access_token');
+    if (currentToken) {
+      sessionStorage.setItem(IMPERSONATION_KEYS.ORIGINAL_TOKEN, currentToken);
+    }
+
+    // Stocker le token d'impersonnalisation
+    sessionStorage.setItem(IMPERSONATION_KEYS.TOKEN, data.token_impersonnalisation);
+
+    // Stocker l'état complet
+    const state: ImpersonationState = {
+      isImpersonating: true,
+      originalToken: currentToken || undefined,
+      impersonationToken: data.token_impersonnalisation,
+      ecoleNom: data.ecole_info.nom,
+      expiresAt: data.expires_at,
+      raison: request.raison,
+    };
+    sessionStorage.setItem(IMPERSONATION_KEYS.STATE, JSON.stringify(state));
+
+    return data;
+  },
+
+  /**
+   * ⏹️ Termine la session d'impersonnalisation.
+   * 
+   * Restaure le token original du SuperAdmin.
+   */
+  end(): void {
+    // Restaurer le token original
+    const originalToken = sessionStorage.getItem(IMPERSONATION_KEYS.ORIGINAL_TOKEN);
+    if (originalToken) {
+      localStorage.setItem('access_token', originalToken);
+    }
+
+    // Nettoyer les données d'impersonnalisation
+    sessionStorage.removeItem(IMPERSONATION_KEYS.TOKEN);
+    sessionStorage.removeItem(IMPERSONATION_KEYS.ORIGINAL_TOKEN);
+    sessionStorage.removeItem(IMPERSONATION_KEYS.STATE);
+  },
+
+  /**
+   * 📊 Récupère l'état actuel de l'impersonnalisation.
+   */
+  getState(): ImpersonationState {
+    const stateStr = sessionStorage.getItem(IMPERSONATION_KEYS.STATE);
+    if (stateStr) {
+      try {
+        return JSON.parse(stateStr);
+      } catch {
+        // JSON invalide, retourner état par défaut
+      }
+    }
+    return { isImpersonating: false };
+  },
+
+  /**
+   * ✅ Vérifie si une session d'impersonnalisation est active.
+   */
+  isActive(): boolean {
+    const state = this.getState();
+    if (!state.isImpersonating || !state.expiresAt) {
+      return false;
+    }
+    // Vérifier si le token n'est pas expiré
+    return new Date(state.expiresAt) > new Date();
+  },
+
+  /**
+   * ⏱️ Retourne le temps restant en secondes.
+   */
+  getRemainingTime(): number {
+    const state = this.getState();
+    if (!state.expiresAt) return 0;
+    
+    const remaining = new Date(state.expiresAt).getTime() - Date.now();
+    return Math.max(0, Math.floor(remaining / 1000));
+  },
+};
+
+// =============================================================================
+// DASHBOARD SERVICE - KPIs Globaux
+// =============================================================================
+
+export const DashboardService = {
+  /**
+   * 📊 Récupère les KPIs globaux du dashboard SuperAdmin.
+   * 
+   * Endpoint: GET /api/superadmin/dashboard
+   * 
+   * @returns Statistiques globales du SaaS
+   */
+  async getStats(): Promise<DashboardSuperAdmin> {
+    const response: AxiosResponse<DashboardSuperAdmin> = await apiClient.get('/dashboard');
+    return response.data;
+  },
+};
+
+// =============================================================================
+// ABONNEMENT SERVICE - Gestion des Abonnements
+// =============================================================================
+
+export const AbonnementService = {
+  /**
+   * 📋 Récupère tous les abonnements.
+   */
+  async getAll(params?: {
+    page?: number;
+    limit?: number;
+    statut?: string;
+    pack?: string;
+  }): Promise<{ abonnements: Abonnement[]; total: number }> {
+    const response: AxiosResponse = await apiClient.get('/abonnements', { params });
+    return response.data;
+  },
+
+  /**
+   * ✏️ Modifie un abonnement.
+   */
+  async update(ecoleId: string | number, data: Partial<Abonnement>): Promise<Abonnement> {
+    const response: AxiosResponse<Abonnement> = await apiClient.put(`/abonnements/${ecoleId}`, data);
+    return response.data;
+  },
+};
+
+// =============================================================================
+// PAIEMENT SERVICE - Historique des Paiements
+// =============================================================================
+
+export const PaiementService = {
+  /**
+   * 📋 Récupère l'historique des paiements.
+   */
+  async getAll(params?: {
+    page?: number;
+    limit?: number;
+    ecole_id?: number;
+    statut?: string;
+  }): Promise<{ paiements: Paiement[]; total: number }> {
+    const response: AxiosResponse = await apiClient.get('/paiements', { params });
+    return response.data;
+  },
+
+  /**
+   * ➕ Enregistre un nouveau paiement.
+   */
+  async create(data: {
+    ecole_id: number;
+    montant: number;
+    devise: 'USD' | 'CDF';
+    mode_paiement: string;
+    reference_transaction: string;
+    notes?: string;
+  }): Promise<Paiement> {
+    const response: AxiosResponse<Paiement> = await apiClient.post('/paiements', data);
+    return response.data;
+  },
+
+  /**
+   * ✅ Confirme un paiement en attente.
+   */
+  async confirmer(id: number): Promise<Paiement> {
+    const response: AxiosResponse<Paiement> = await apiClient.post(`/paiements/${id}/confirmer`);
+    return response.data;
+  },
+};
+
+// =============================================================================
+// AUDIT LOG SERVICE - Logs d'Audit
+// =============================================================================
+
+export const AuditLogService = {
+  /**
+   * 📋 Récupère les logs d'audit.
+   * 
+   * Endpoint: GET /api/superadmin/audit-logs
+   */
+  async getAll(filters?: AuditLogFilters): Promise<AuditLogListResponse> {
+    const response: AxiosResponse<AuditLogListResponse> = await apiClient.get('/audit-logs', {
+      params: filters,
+    });
+    return response.data;
+  },
+};
+
+// =============================================================================
+// BROADCAST SERVICE - Communication de Masse
+// =============================================================================
+
+export const BroadcastService = {
+  /**
+   * 📤 Envoie un broadcast à toutes les écoles.
+   * 
+   * Endpoint: POST /api/superadmin/broadcast
+   */
+  async send(data: BroadcastCreate): Promise<Broadcast> {
+    const response: AxiosResponse<Broadcast> = await apiClient.post('/broadcast', data);
+    return response.data;
+  },
+
+  /**
+   * 📋 Récupère l'historique des broadcasts.
+   */
+  async getHistory(): Promise<Broadcast[]> {
+    const response: AxiosResponse<Broadcast[]> = await apiClient.get('/broadcasts');
+    return response.data;
+  },
+};
+
+// =============================================================================
+// EXPORT PAR DÉFAUT
+// =============================================================================
+
+/**
+ * Service SuperAdmin RDC complet.
+ * 
+ * Usage :
+ * ```typescript
+ * import SuperAdminRDC from '@/services/EcoleService';
+ * 
+ * // Lister les écoles
+ * const ecoles = await SuperAdminRDC.Ecole.getAll({ province: 'Kinshasa' });
+ * 
+ * // Suspendre une école
+ * await SuperAdminRDC.Ecole.suspendre(1, 'Impayé');
+ * 
+ * // Démarrer une impersonnalisation
+ * await SuperAdminRDC.Impersonation.start({ ecole_id: '1', raison: 'Support' });
+ * ```
+ */
+export default {
+  Ecole: EcoleService,
+  Impersonation: ImpersonationService,
+  Dashboard: DashboardService,
+  Abonnement: AbonnementService,
+  Paiement: PaiementService,
+  AuditLog: AuditLogService,
+  Broadcast: BroadcastService,
+};

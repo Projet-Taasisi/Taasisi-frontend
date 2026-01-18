@@ -2,6 +2,7 @@
 export { SuperAdminButton } from './SuperAdminButton';
 export { SuperAdminCard } from './SuperAdminCard';
 export { SuperAdminBadge } from './SuperAdminBadge';
+export { SuperAdminStatusBadge } from './SuperAdminStatusBadge';
 export { SuperAdminInput } from './SuperAdminInput';
 export { SuperAdminStats } from './SuperAdminStats';
 export { SuperAdminAlert } from './SuperAdminAlert';

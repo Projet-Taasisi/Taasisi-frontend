@@ -27,47 +27,46 @@ import type { PerformanceMetrics, PerformanceAlert } from '../../types/monitorin
 const SystemPerformance: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(true);
-  const [refreshInterval] = useState(30); // seconds
   const [timeRange, setTimeRange] = useState<'1h' | '6h' | '24h' | '7d'>('1h');
 
   const [currentMetrics, setCurrentMetrics] = useState<PerformanceMetrics>({
     timestamp: new Date().toISOString(),
     cpu: {
-      usage: 45.2,
-      cores: 8,
-      temperature: 62,
-      processes: 156
+      usage: 0,
+      cores: 0,
+      temperature: 0,
+      processes: 0
     },
     memory: {
-      used: 12.8,
-      total: 32,
-      percentage: 40,
-      available: 19.2
+      used: 0,
+      total: 0,
+      percentage: 0,
+      available: 0
     },
     disk: {
-      used: 450,
-      total: 1000,
-      percentage: 45,
-      readSpeed: 125.5,
-      writeSpeed: 89.3
+      used: 0,
+      total: 0,
+      percentage: 0,
+      readSpeed: 0,
+      writeSpeed: 0
     },
     network: {
-      inbound: 45.2,
-      outbound: 23.8,
-      latency: 12,
-      connections: 1247
+      inbound: 0,
+      outbound: 0,
+      latency: 0,
+      connections: 0
     },
     database: {
-      connections: 89,
-      queryTime: 2.3,
-      slowQueries: 3,
-      cacheHitRate: 94.5
+      connections: 0,
+      queryTime: 0,
+      slowQueries: 0,
+      cacheHitRate: 0
     },
     application: {
-      activeUsers: 2847,
-      responseTime: 245,
-      errorRate: 0.12,
-      throughput: 1250
+      activeUsers: 0,
+      responseTime: 0,
+      errorRate: 0,
+      throughput: 0
     }
   });
 
@@ -77,22 +76,74 @@ const SystemPerformance: React.FC = () => {
   // Removing unused state to fix lint error if not referenced in TSX
 
   useEffect(() => {
-    if (autoRefresh) {
-      const interval = setInterval(() => {
-        refreshMetrics();
-      }, refreshInterval * 1000);
+    let socket: WebSocket | null = null;
+    let pollInterval: NodeJS.Timeout | null = null;
 
-      return () => clearInterval(interval);
+    const startPolling = () => {
+      if (!pollInterval) {
+        console.log("WebSocket non disponible, activation du polling de secours...");
+        pollInterval = setInterval(() => {
+          refreshMetrics();
+        }, 5000); // Polling toutes les 5 secondes en secours
+      }
+    };
+
+    const stopPolling = () => {
+      if (pollInterval) {
+        clearInterval(pollInterval);
+        pollInterval = null;
+      }
+    };
+
+    if (autoRefresh) {
+      // Connexion WebSocket pour le "temps réel pur"
+      try {
+        socket = MonitoringService.connectLive((data) => {
+          // Si on reçoit des données par WS, on peut arrêter le polling de secours si actif
+          stopPolling();
+          
+          if (data && typeof data === 'object') {
+            const mappedMetrics = MonitoringService.mapUnifiedToPerformance(data);
+            setCurrentMetrics(mappedMetrics);
+            
+            // Si le message contient aussi des alertes (cas de l'agrégat complet)
+            if (Array.isArray((data as any).alerts)) {
+              setAlerts((data as any).alerts);
+            }
+          }
+        });
+
+        socket.onclose = () => {
+          console.log("WebSocket déconnecté, basculement en polling...");
+          startPolling();
+        };
+
+        socket.onerror = () => {
+          console.error("Erreur WebSocket, basculement en polling...");
+          startPolling();
+        };
+      } catch (err) {
+        console.error("Impossible d'initialiser le WebSocket:", err);
+        startPolling();
+      }
+      
+      // On lance un premier refresh immédiat
+      refreshMetrics();
     }
-  }, [autoRefresh, refreshInterval]);
+
+    return () => {
+      if (socket) socket.close();
+      stopPolling();
+    };
+  }, [autoRefresh]);
 
   const refreshMetrics = async () => {
     setLoading(true);
     try {
       // Appel API réel via MonitoringService
-      const { metrics, alerts: newAlerts } = await MonitoringService.getPerformance();
-      setCurrentMetrics(metrics);
-      setAlerts(newAlerts);
+      const data = await MonitoringService.getPerformance();
+      if (data?.metrics) setCurrentMetrics(data.metrics);
+      setAlerts(data?.alerts || []);
     } catch (error) {
       console.error('Erreur lors du rafraîchissement:', error);
       // En cas d'erreur, on garde les données précédentes
@@ -301,14 +352,14 @@ const SystemPerformance: React.FC = () => {
                     <Download className="w-5 h-5 mr-1 text-green-500" />
                     <span className="text-sm text-gray-600 dark:text-gray-300">Entrant</span>
                   </div>
-                  <p className="text-lg font-semibold">{currentMetrics.network.inbound} MB/s</p>
+                  <p className="text-lg font-semibold">{currentMetrics.network.inbound.toFixed(2)} MB/s</p>
                 </div>
                 <div>
                   <div className="flex items-center mb-2">
                     <Upload className="w-5 h-5 mr-1 text-blue-500" />
                     <span className="text-sm text-gray-600 dark:text-gray-300">Sortant</span>
                   </div>
-                  <p className="text-lg font-semibold">{currentMetrics.network.outbound} MB/s</p>
+                  <p className="text-lg font-semibold">{currentMetrics.network.outbound.toFixed(2)} MB/s</p>
                 </div>
               </div>
               
@@ -399,7 +450,7 @@ const SystemPerformance: React.FC = () => {
           </h3>
           
           <div className="space-y-3">
-            {alerts.filter(alert => !alert.resolved).map((alert) => (
+            {(alerts || []).filter(alert => !alert.resolved).map((alert) => (
               <div key={alert.id} className="flex items-start p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
                 <div className="flex-shrink-0 mr-3">
                   <SuperAdminBadge variant={getAlertColor(alert.type)}>
@@ -423,7 +474,7 @@ const SystemPerformance: React.FC = () => {
               </div>
             ))}
             
-            {alerts.filter(alert => !alert.resolved).length === 0 && (
+            {(alerts || []).filter(alert => !alert.resolved).length === 0 && (
               <div className="text-center py-8">
                 <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
                 <p className="text-gray-600 dark:text-gray-300">

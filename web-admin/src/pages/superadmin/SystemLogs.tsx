@@ -40,10 +40,36 @@ const SystemLogs: React.FC = () => {
 
   useEffect(() => {
     fetchLogs();
+
+    // Connexion WebSocket pour les logs en temps réel
+    console.log("Activation du streaming de logs en temps réel...");
+    const socket = MonitoringService.connectLogsLive((newLog) => {
+      setLogs(prevLogs => [newLog, ...prevLogs].slice(0, 500)); // Garder 500 max
+      
+      // Mise à jour simplifiée des stats
+      setStats(prev => {
+        if (!prev) return null;
+        return {
+          ...prev,
+          totalLogs: prev.totalLogs + 1,
+          last24Hours: prev.last24Hours + 1,
+          errorCount: newLog.level === 'error' ? prev.errorCount + 1 : prev.errorCount,
+          warningCount: newLog.level === 'warning' ? prev.warningCount + 1 : prev.warningCount,
+          infoCount: newLog.level === 'info' ? prev.infoCount + 1 : prev.infoCount,
+          debugCount: newLog.level === 'debug' ? prev.debugCount + 1 : prev.debugCount,
+        };
+      });
+    });
+
+    return () => {
+      if (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING) {
+        socket.close();
+      }
+    };
   }, [levelFilter, serviceFilter, dateFilter]);
 
-  const fetchLogs = async () => {
-    setLoading(true);
+  const fetchLogs = async (isSilent = false) => {
+    if (!isSilent) setLoading(true);
     
     try {
       // Construire les filtres pour l'API
@@ -67,13 +93,14 @@ const SystemLogs: React.FC = () => {
       }
 
       // Appel API réel via MonitoringService
-      const { logs: logsData, stats: statsData } = await MonitoringService.getLogs(filters);
+      const data = await MonitoringService.getLogs(filters);
       
-      setStats(statsData);
-      setLogs(logsData);
+      setStats(data?.stats || null);
+      setLogs(data?.logs || []);
     } catch (error) {
       console.error("Erreur lors de la récupération des logs:", error);
-      // En cas d'erreur, on garde les données précédentes
+      // En cas d'erreur, on garde les données précédentes ou on vide
+      setLogs([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -82,13 +109,14 @@ const SystemLogs: React.FC = () => {
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    await fetchLogs();
+    await fetchLogs(true); // Rafraîchissement silencieux
   };
 
-  const filteredLogs = logs.filter(log => {
+  const filteredLogs = (logs || []).filter(log => {
+    if (!log) return false;
     const matchesSearch = 
-      log.message.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      log.service.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (log.message || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (log.service || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (log.details && log.details.toLowerCase().includes(searchTerm.toLowerCase()));
     
     const matchesLevel = levelFilter === 'all' || log.level === levelFilter;
@@ -126,9 +154,15 @@ const SystemLogs: React.FC = () => {
   };
 
   const getServiceIcon = (service: string) => {
-    if (service.includes('API')) return <Server className="w-5 h-5" />;
-    if (service.includes('Database') || service.includes('Base')) return <Database className="w-5 h-5" />;
-    if (service.includes('Auth')) return <Shield className="w-5 h-5" />;
+    if (!service) return <Activity className="w-5 h-5" />;
+    const s = service.toLowerCase();
+    if (s.includes('gateway') || s.includes('api')) return <Server className="w-5 h-5" />;
+    if (s.includes('auth')) return <Shield className="w-5 h-5" />;
+    if (s.includes('school') || s.includes('student')) return <User className="w-5 h-5" />;
+    if (s.includes('reporting')) return <FileText className="w-5 h-5" />;
+    if (s.includes('grading')) return <CheckCircle className="w-5 h-5" />;
+    if (s.includes('attendance')) return <Clock className="w-5 h-5" />;
+    if (s.includes('schedule')) return <Database className="w-5 h-5" />;
     return <Activity className="w-5 h-5" />;
   };
 
@@ -171,17 +205,17 @@ const SystemLogs: React.FC = () => {
     }));
     
     const csv = [
-      ['Timestamp', 'Level', 'Service', 'Message', 'Details', 'User ID', 'IP'],
+      ['Date', 'Niveau', 'Service', 'Message', 'Détails', 'Utilisateur', 'IP'],
       ...data.map(row => [
         row.timestamp,
-        row.level,
+        row.level.toUpperCase(),
         row.service,
-        row.message,
-        row.details,
-        row.userId,
-        row.ip
+        row.message.replace(/,/g, ';'), // Éviter les problèmes de délimiteur
+        (row.details || '').replace(/,/g, ';'),
+        row.userId || 'Système',
+        row.ip || '-'
       ])
-    ].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+    ].map(row => row.join(',')).join('\n');
     
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
@@ -300,16 +334,16 @@ const SystemLogs: React.FC = () => {
               <select
                 value={serviceFilter}
                 onChange={(e) => setServiceFilter(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-700 dark:text-white"
               >
                 <option value="all">Tous les services</option>
-                <option value="API Gateway">API Gateway</option>
-                <option value="Auth Service">Auth Service</option>
-                <option value="Student Management">Student Management</option>
-                <option value="File Storage">File Storage</option>
-                <option value="Email Service">Email Service</option>
-                <option value="Backup Service">Backup Service</option>
-                <option value="Payment Service">Payment Service</option>
+                <option value="gateway">API Gateway</option>
+                <option value="auth-service">Service d'Authentification</option>
+                <option value="school-service">Service Scolaire</option>
+                <option value="reporting-service">Service de Rapports</option>
+                <option value="grading-service">Service de Notes</option>
+                <option value="attendance-service">Service de Présences</option>
+                <option value="schedule-service">Service d'Emploi du Temps</option>
               </select>
               
               <select

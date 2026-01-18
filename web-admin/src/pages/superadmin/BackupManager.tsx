@@ -4,7 +4,7 @@ import {
   SuperAdminButton, 
   SuperAdminBadge,
   SuperAdminAlert 
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 import { Download, Upload, Database, Clock, AlertTriangle, CheckCircle } from 'lucide-react';
 
 interface BackupItem {

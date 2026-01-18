@@ -274,6 +274,37 @@ export class AuthService {
   }
 
   /**
+   * Met à jour le profil utilisateur
+   */
+  static async updateProfile(userId: number, data: any): Promise<User> {
+    try {
+      // Préparer les données pour le backend (mappage frontend -> backend)
+      const backendData = {
+        prenom: data.firstName,
+        nom: data.lastName,
+        email: data.email,
+        numero_telephone: data.phone,
+        mot_de_passe: data.password
+      };
+
+      const response = await authApiClient.put(`/users/${userId}`, backendData);
+      const updatedBackendUser = response.data;
+      
+      const user = this.mapBackendUserToFrontend(updatedBackendUser);
+      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
+
+      return user;
+    } catch (error) {
+      console.error("Erreur mise à jour profil:", error);
+      throw new Error(
+        axios.isAxiosError(error) && error.response?.data?.detail
+          ? error.response.data.detail
+          : "Erreur lors de la mise à jour du profil."
+      );
+    }
+  }
+
+  /**
    * Refresh du token d'accès
    */
   static async refreshToken(): Promise<string> {

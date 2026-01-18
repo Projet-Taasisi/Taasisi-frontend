@@ -37,7 +37,7 @@ export interface SystemMetrics {
 export interface ServiceStatus {
   id: string;
   name: string;
-  status: "online" | "offline" | "degraded";
+  status: "online" | "offline" | "degraded" | "down";
   uptime: number;
   responseTime: number;
   lastCheck: string;

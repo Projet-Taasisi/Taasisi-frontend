@@ -15,7 +15,7 @@ import {
   SuperAdminButton,
   SuperAdminStats,
   SuperAdminBadge
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface SchoolStatistic {
   id: number;

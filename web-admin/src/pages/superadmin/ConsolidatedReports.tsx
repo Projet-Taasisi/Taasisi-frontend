@@ -20,7 +20,7 @@ import {
   SuperAdminBadge,
   SuperAdminStats,
   SuperAdminRefreshButton
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface ReportData {
   id: string;

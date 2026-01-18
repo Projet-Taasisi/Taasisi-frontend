@@ -27,7 +27,7 @@ import {
   SchoolEditModal,
   SuperAdminPagination,
   SuperAdminDropdown
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { useNotifications } from '../../hooks/useNotifications';
 import { apiClient } from '../../api';

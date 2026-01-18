@@ -24,7 +24,7 @@ import {
   SuperAdminButton,
   SuperAdminBadge,
   SuperAdminStats
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 import { useSchoolDetails } from '../../hooks/superadmin/useSchoolDetails';
 import type { SchoolDetails } from '../../hooks/superadmin/useSchoolDetails';

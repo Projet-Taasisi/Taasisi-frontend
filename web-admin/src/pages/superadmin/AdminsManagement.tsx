@@ -24,7 +24,7 @@ import {
   SuperAdminStats,
   SuperAdminRefreshButton,
   SuperAdminInput
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface SchoolAdmin {
   id: number;

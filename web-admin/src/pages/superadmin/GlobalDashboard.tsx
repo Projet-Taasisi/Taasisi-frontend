@@ -4,7 +4,6 @@ import {
   Users, 
   School, 
   AlertTriangle, 
-  CheckCircle, 
   DollarSign,
   Activity,
   Database,
@@ -18,50 +17,118 @@ import {
 import {
   SuperAdminCard,
   SuperAdminStats,
-  SuperAdminBadge,
-  SuperAdminRefreshButton
-} from '../../components/ui/superadmin';
+  SuperAdminRefreshButton,
+  SuperAdminStatusBadge
+} from '../../components/ui/SuperAdmin';
+import MonitoringService from '../../services/MonitoringService';
+import SuperAdminService from '../../services/SuperAdminService';
+import type { ServiceStatus } from '../../types/monitoring';
 
 const GlobalDashboard: React.FC = () => {
   const navigate = useNavigate();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [lastUpdate, setLastUpdate] = useState(new Date());
-  const [systemStatus] = useState<'online' | 'maintenance' | 'issues'>('online');
+  const [systemStatus, setSystemStatus] = useState<'online' | 'maintenance' | 'issues'>('online');
+  const [services, setServices] = useState<ServiceStatus[]>([]);
 
-  // Mock data pour le dashboard avec état dynamique
+  // State pour les statistiques globales
   const [globalStats, setGlobalStats] = useState({
-    totalSchools: 47,
-    activeSchools: 45,
-    totalUsers: 12847,
-    totalStudents: 8934,
+    totalSchools: 0,
+    activeSchools: 0,
+    totalUsers: 0,
+    totalStudents: 0,
     systemHealth: 'healthy' as const,
-    monthlyRevenue: 2847500,
-    storageUsage: 67,
-    apiResponseTime: 142,
-    activeConnections: 1247,
-    dailyTransactions: 3421
+    monthlyRevenue: 0,
+    storageUsage: 0,
+    apiResponseTime: 0,
+    activeConnections: 0,
+    dailyTransactions: 0
   });
 
-  // Simulation de mise à jour en temps réel
+  // Fonction pour charger les données depuis l'API
+  const fetchDashboardData = async () => {
+    try {
+      // Charger les services depuis l'API
+      const data = await MonitoringService.getServices();
+      setServices(data || []);
+      
+      // Charger les stats de monitoring (technique)
+      const stats = await MonitoringService.getGlobalStats();
+      if (stats) {
+        setGlobalStats(prev => ({
+          ...prev,
+          activeConnections: stats.connectedUsers,
+          apiResponseTime: stats.avgResponseTime,
+        }));
+      }
+
+      // Charger les stats métier (Ecoles, Utilisateurs, Revenus)
+      try {
+        const businessStats = await SuperAdminService.System.getGlobalStats();
+        if (businessStats) {
+          setGlobalStats(prev => ({
+            ...prev,
+            totalSchools: businessStats.totalSchools || 0,
+            activeSchools: businessStats.activeSchools || 0,
+            totalUsers: businessStats.totalUsers || 0,
+            totalStudents: businessStats.totalStudents || 0,
+            monthlyRevenue: businessStats.monthlyRevenue || 0,
+          }));
+        }
+      } catch (err) {
+        console.warn("Erreur chargement stats métier (peut-être non implémenté):", err);
+      }
+
+      // Déterminer le statut du système basé sur les services
+      const servicesList = data || [];
+      const hasOffline = servicesList.some(s => s.status === 'offline' || s.status === 'down');
+      const hasDegraded = servicesList.some(s => s.status === 'degraded');
+      setSystemStatus(hasOffline ? 'issues' : hasDegraded ? 'maintenance' : 'online');
+      
+      setLastUpdate(new Date());
+    } catch (error) {
+      console.error("Erreur lors du chargement du dashboard:", error);
+    }
+  };
+
+  // Chargement initial et WebSocket
   useEffect(() => {
-    const interval = setInterval(() => {
+    fetchDashboardData();
+    
+    // Connexion WebSocket pour le temps réel
+    console.log("Activation du temps réel sur le Dashboard Global...");
+    const socket = MonitoringService.connectLive((data) => {
+      // Mise à jour des services
+      if (data.services) {
+        setServices(data.services as ServiceStatus[]);
+        const hasOffline = (data.services as any[]).some(s => s.status === 'offline' || s.status === 'down');
+        const hasDegraded = (data.services as any[]).some(s => s.status === 'degraded');
+        setSystemStatus(hasOffline ? 'issues' : hasDegraded ? 'maintenance' : 'online');
+      }
+
+      // Mise à jour des stats techniques
+      const system = (data.system || {}) as any;
+      const business = (data.business || {}) as any;
+      
       setGlobalStats(prev => ({
         ...prev,
-        activeConnections: prev.activeConnections + Math.floor(Math.random() * 20 - 10),
-        apiResponseTime: Math.max(50, prev.apiResponseTime + Math.floor(Math.random() * 40 - 20)),
-        dailyTransactions: prev.dailyTransactions + Math.floor(Math.random() * 10)
+        activeConnections: business.active_users || system.active_connections || prev.activeConnections,
+        apiResponseTime: system.latency_avg_ms || prev.apiResponseTime,
       }));
+      
       setLastUpdate(new Date());
-    }, 30000); // Mise à jour toutes les 30 secondes
+    });
 
-    return () => clearInterval(interval);
+    return () => {
+      if (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING) {
+        socket.close();
+      }
+    };
   }, []);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
-    // Simulation d'un appel API
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    setLastUpdate(new Date());
+    await fetchDashboardData();
     setIsRefreshing(false);
   };
 
@@ -85,27 +152,21 @@ const GlobalDashboard: React.FC = () => {
                 Bienvenue, Super Admin - Contrôle Multi-Écoles
               </p>
             </div>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-success-50 rounded-lg">
-                <div className="flex items-center space-x-3">
-                  <Database className="w-4 h-4 text-green-500" />
-                  <span className="font-medium text-success-700">Base de données</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <CheckCircle className="w-4 h-4 text-green-500" />
-                  <span className="text-sm text-success-600">Connectée</span>
-                </div>
-              </div>
+            <div className="flex items-center gap-4 mt-2">
+              <SuperAdminStatusBadge 
+                status="online" 
+                label="Base de données" 
+                icon={Database}
+              />
+              <SuperAdminStatusBadge 
+                status={systemStatus === 'online' ? 'online' : 'warning'} 
+                label={systemStatus === 'online' ? 'Système Opérationnel' : 'Maintenance'} 
+                icon={Zap}
+              />
             </div>
           </div>
         </div>
         
-        <div className="flex items-center space-x-2 px-4 py-2 bg-success-50 rounded-full">
-          <div className="w-5 h-5 bg-success rounded-full animate-pulse"></div>
-          <span className="text-sm font-medium text-success-700">
-            Système Opérationnel
-          </span>
-        </div>
         <div className="flex items-center space-x-3">
           <SuperAdminRefreshButton
             variant="outline"
@@ -114,10 +175,12 @@ const GlobalDashboard: React.FC = () => {
           >
             {isRefreshing ? 'Actualisation...' : 'Actualiser'}
           </SuperAdminRefreshButton>
-          <SuperAdminBadge variant={systemStatus === 'online' ? 'success' : 'warning'}>
-            <Activity className="w-4 h-4 mr-1" />
-            {systemStatus === 'online' ? 'Système en ligne' : 'Maintenance'}
-          </SuperAdminBadge>
+          
+          <SuperAdminStatusBadge 
+            status={systemStatus === 'online' ? 'online' : 'warning'} 
+            label={systemStatus === 'online' ? 'Système en ligne' : 'Mode Maintenance'} 
+            icon={Activity}
+          />
         </div>
       </div>
 
@@ -149,7 +212,7 @@ const GlobalDashboard: React.FC = () => {
         
         <SuperAdminStats
           title="Revenus Mensuels"
-          value={`${(globalStats.monthlyRevenue / 1000000).toFixed(1)}M CDF`}
+          value={`${((globalStats.monthlyRevenue || 0) / 1000000).toFixed(1)}M CDF`}
           change={{ value: 15.3, type: 'increase', period: 'ce mois' }}
           icon={ DollarSign }
           variant="warning"
@@ -228,47 +291,44 @@ const GlobalDashboard: React.FC = () => {
             État des Services
           </h3>
           <div className="space-y-4">
-            {[
-              { name: 'Auth Service', port: '8001', status: 'healthy', uptime: '99.9%' },
-              { name: 'School Service', port: '8002', status: 'healthy', uptime: '99.8%' },
-              { name: 'Evaluation Service', port: '8004', status: 'healthy', uptime: '99.7%' },
-              { name: 'Communication Service', port: '8006', status: 'warning', uptime: '98.5%' },
-              { name: 'Comptabilité Service', port: '8007', status: 'healthy', uptime: '99.9%' },
-              { name: 'Reporting Service', port: '8009', status: 'healthy', uptime: '99.6%' }
-            ].map((service) => (
-              <div key={service.name} className="flex items-center justify-between p-3 bg-surface-variant rounded-lg">
-                <div className="flex items-center space-x-3">
-                  <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-surface shadow-sm relative">
-                    {service.status === 'healthy' ? (
-                      <div className="relative">
-                        <div className="w-3 h-3 bg-success rounded-full animate-pulse"></div>
-                        <div className="absolute top-0 left-0 w-3 h-3 bg-success-400 rounded-full animate-ping"></div>
-                      </div>
-                    ) : service.status === 'warning' ? (
-                      <AlertTriangle className="w-4 h-4 text-warning" />
-                    ) : (
-                      <AlertTriangle className="w-4 h-4 text-error" />
-                    )}
+            {!services || services.length === 0 ? (
+              <p className="text-text-muted text-center py-4">Chargement des services...</p>
+            ) : (
+              services.map((service) => (
+                <div key={service.id} className="flex items-center justify-between p-3 bg-surface-variant rounded-lg">
+                  <div className="flex items-center space-x-3">
+                    <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-surface shadow-sm relative">
+                      {service.status === 'online' ? (
+                        <div className="relative">
+                          <div className="w-3 h-3 bg-success rounded-full animate-pulse"></div>
+                          <div className="absolute top-0 left-0 w-3 h-3 bg-success-400 rounded-full animate-ping"></div>
+                        </div>
+                      ) : service.status === 'degraded' ? (
+                        <AlertTriangle className="w-4 h-4 text-warning" />
+                      ) : (
+                        <AlertTriangle className="w-4 h-4 text-error" />
+                      )}
+                    </div>
+                    <div>
+                      <p className="font-medium text-text">
+                        {service.name}
+                      </p>
+                      <p className="text-sm text-text-muted">
+                        Réponse: {service.responseTime || 0}ms
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-medium text-text">
-                      {service.name}
+                  <div className="text-right">
+                    <p className="text-sm font-medium text-text">
+                      {(service.uptime || 0).toFixed(1)}%
                     </p>
-                    <p className="text-sm text-text-muted">
-                      Port {service.port}
+                    <p className="text-xs text-text-muted">
+                      Uptime
                     </p>
                   </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-sm font-medium text-text">
-                    {service.uptime}
-                  </p>
-                  <p className="text-xs text-text-muted">
-                    Uptime
-                  </p>
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </SuperAdminCard>
       </div>

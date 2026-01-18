@@ -4,7 +4,7 @@ import {
   SuperAdminButton, 
   SuperAdminBadge,
   SuperAdminAlert 
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 import { Bell, Send, Edit, Trash2, Eye, Calendar, Users, AlertCircle } from 'lucide-react';
 
 interface MaintenanceNotification {

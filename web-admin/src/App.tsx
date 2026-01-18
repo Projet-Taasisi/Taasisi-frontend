@@ -12,6 +12,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 // Layout components
 import { LoadingSpinner } from './components/ui/LoadingSpinner';
 import { NotificationContainer } from './components/ui/NotificationContainer';
+import { OfflineBanner } from './components/ui/OfflineBanner';
 import RoleBasedNavigator from './components/auth/RoleBasedNavigator';
 
 // Pages
@@ -42,8 +43,9 @@ function App() {
             <ThemeProvider>
               <AuthProvider>
                 <Router>
+                  <OfflineBanner />
                   <RoleBasedNavigator>
-                    <div className="App min-h-screen bg-gray-50 dark:bg-gray-900">
+                    <div className="App min-h-screen bg-gray-50 dark:bg-gray-900 pt-0">
                       <Routes>
                         {/* Login Page */}
                         <Route path="/login" element={<LoginPage />} />

@@ -15,7 +15,7 @@ import {
   SuperAdminCard,
   SuperAdminButton,
   SuperAdminBadge
-} from '../../components/ui/superadmin';
+} from '../../components/ui/SuperAdmin';
 
 interface ConfigSection {
   id: string;

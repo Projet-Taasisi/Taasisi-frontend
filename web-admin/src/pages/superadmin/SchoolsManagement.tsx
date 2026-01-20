@@ -46,6 +46,12 @@ const SchoolsManagement: React.FC = () => {
 
   const [page, setPage] = useState(1);
   const [pageSize] = useState(10); // Or use a state for changing page size
+
+  // Reset to page 1 when filters change
+  React.useEffect(() => {
+    setPage(1);
+  }, [searchTerm, statusFilter]);
+
   const { schools, totalSchools, loading, error, fetchSchools } = useSchools({
     page,
     size: pageSize,

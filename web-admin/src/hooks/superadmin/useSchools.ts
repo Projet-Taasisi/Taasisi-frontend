@@ -32,6 +32,13 @@ interface UseSchoolsOptions {
   statusFilter?: 'all' | 'active' | 'inactive' | 'pending';
 }
 
+interface BackendPaginatedResponse {
+  items: BackendEcole[];
+  total: number;
+  page: number;
+  size: number;
+}
+
 export const useSchools = (options?: UseSchoolsOptions) => {
   const { page = 1, size = 10, searchTerm = '', statusFilter = 'all' } = options || {};
 
@@ -45,7 +52,7 @@ export const useSchools = (options?: UseSchoolsOptions) => {
     setError(null);
     try {
       // Call backend /api/ecoles/ endpoint with French parameter names
-      const response = await apiClient.get<BackendEcole[]>('/api/school/api/ecoles/', {
+      const response = await apiClient.get<BackendPaginatedResponse>('/api/school/api/ecoles/', {
         params: {
           skip: (page - 1) * size,
           limit: size,
@@ -56,11 +63,9 @@ export const useSchools = (options?: UseSchoolsOptions) => {
       });
 
       // Map backend French fields to frontend English interface
-      const mappedSchools = response.data.map(mapBackendToFrontend);
+      const mappedSchools = response.data.items.map(mapBackendToFrontend);
       setSchools(mappedSchools);
-      // Backend returns array directly, estimate total from response length
-      // For proper pagination, backend should return total count
-      setTotalSchools(mappedSchools.length >= size ? mappedSchools.length * 2 : mappedSchools.length);
+      setTotalSchools(response.data.total);
     } catch (err) {
       console.error('Failed to fetch schools:', err);
       setError('Échec du chargement des écoles. Veuillez réessayer.');

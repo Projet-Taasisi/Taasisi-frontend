@@ -1,10 +1,10 @@
 import React from 'react';
-import { 
-  School, 
-  Users, 
-  MapPin, 
-  Phone, 
-  Mail, 
+import {
+  School as SchoolIcon, // Renamed to avoid conflict with interface School
+  Users,
+  MapPin,
+  Phone,
+  Mail,
   Calendar,
   Clock,
   User,
@@ -18,29 +18,7 @@ import {
 import { SuperAdminModal } from './SuperAdminModal';
 import { SuperAdminBadge } from './SuperAdminBadge';
 
-interface School {
-  id: number;
-  name: string;
-  code: string;
-  type: 'primaire' | 'secondaire' | 'technique' | 'universitaire';
-  status: 'active' | 'inactive' | 'pending';
-  address: string;
-  city: string;
-  province: string;
-  phone: string;
-  email: string;
-  website?: string;
-  totalStudents: number;
-  totalTeachers: number;
-  totalStaff: number;
-  createdAt: string;
-  lastActivity: string;
-  director: {
-    name: string;
-    email: string;
-    phone: string;
-  };
-}
+import type { School } from '../../../hooks/superadmin/useSchools';
 
 interface SchoolDetailsModalProps {
   isOpen: boolean;
@@ -90,7 +68,7 @@ export const SchoolDetailsModal: React.FC<SchoolDetailsModalProps> = ({
         <div className="flex items-start space-x-4 mb-6">
           <div className="flex-shrink-0">
             <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
-              <School className="h-8 w-8 text-white" />
+              <SchoolIcon className="h-8 w-8 text-white" />
             </div>
           </div>
           <div className="flex-1">
@@ -141,9 +119,9 @@ export const SchoolDetailsModal: React.FC<SchoolDetailsModalProps> = ({
               {school.website && (
                 <div className="flex items-center">
                   <Globe className="h-4 w-4 text-gray-400 mr-3" />
-                  <a 
-                    href={school.website} 
-                    target="_blank" 
+                  <a
+                    href={school.website}
+                    target="_blank"
                     rel="noopener noreferrer"
                     className="text-sm text-blue-600 hover:text-blue-800"
                   >

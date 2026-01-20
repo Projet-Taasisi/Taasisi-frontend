@@ -26,135 +26,14 @@ import {
   SuperAdminStats
 } from '../../components/ui/SuperAdmin';
 
-interface SchoolDetails {
-  id: number;
-  name: string;
-  code: string;
-  type: string;
-  address: string;
-  city: string;
-  province: string;
-  phone: string;
-  email: string;
-  website?: string;
-  status: 'active' | 'inactive' | 'pending';
-  description?: string;
-  createdAt: string;
-  lastActivity: string;
-  director: {
-    name: string;
-    email: string;
-    phone: string;
-    joinedAt: string;
-  };
-  stats: {
-    totalStudents: number;
-    totalTeachers: number;
-    totalStaff: number;
-    classrooms: number;
-    capacity: number;
-    occupancyRate: number;
-  };
-  recentActivity: Array<{
-    id: number;
-    type: 'enrollment' | 'payment' | 'event' | 'system';
-    description: string;
-    timestamp: string;
-    user?: string;
-  }>;
-  performance: {
-    monthlyGrowth: number;
-    satisfactionRate: number;
-    attendanceRate: number;
-    graduationRate: number;
-  };
-}
+import { useSchoolDetails } from '../../hooks/superadmin/useSchoolDetails';
+import { SchoolDetails } from '../../hooks/superadmin/useSchoolDetails';
+import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 
 const SchoolDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [school, setSchool] = useState<SchoolDetails | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    // Simulation de chargement des données
-    const fetchSchoolDetails = async () => {
-      setLoading(true);
-      
-      // Mock data - en réalité, ceci viendrait d'une API
-      const mockSchool: SchoolDetails = {
-        id: parseInt(id || '1'),
-        name: 'École Primaire Saint-Joseph',
-        code: 'EPSJ001',
-        type: 'Primaire',
-        address: '123 Avenue de la Paix',
-        city: 'Kinshasa',
-        province: 'Kinshasa',
-        phone: '+243 81 234 5678',
-        email: 'contact@saintjoseph.cd',
-        website: 'https://www.saintjoseph.cd',
-        status: 'active',
-        description: 'École primaire catholique fondée en 1985, offrant un enseignement de qualité dans un environnement bienveillant.',
-        createdAt: '2023-01-15',
-        lastActivity: '2024-01-08',
-        director: {
-          name: 'Marie Kabila',
-          email: 'marie.kabila@saintjoseph.cd',
-          phone: '+243 81 234 5679',
-          joinedAt: '2022-09-01'
-        },
-        stats: {
-          totalStudents: 450,
-          totalTeachers: 25,
-          totalStaff: 8,
-          classrooms: 18,
-          capacity: 500,
-          occupancyRate: 90
-        },
-        recentActivity: [
-          {
-            id: 1,
-            type: 'enrollment',
-            description: 'Nouvelle inscription: Jean Mukendi (CP1)',
-            timestamp: '2024-01-08T10:30:00Z',
-            user: 'Secrétaire'
-          },
-          {
-            id: 2,
-            type: 'payment',
-            description: 'Paiement frais scolaires - 15 élèves',
-            timestamp: '2024-01-08T09:15:00Z',
-            user: 'Comptable'
-          },
-          {
-            id: 3,
-            type: 'event',
-            description: 'Réunion parents-enseignants programmée',
-            timestamp: '2024-01-07T16:45:00Z',
-            user: 'Directrice'
-          },
-          {
-            id: 4,
-            type: 'system',
-            description: 'Sauvegarde automatique des données',
-            timestamp: '2024-01-07T02:00:00Z'
-          }
-        ],
-        performance: {
-          monthlyGrowth: 8.5,
-          satisfactionRate: 92,
-          attendanceRate: 95,
-          graduationRate: 98
-        }
-      };
-
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      setSchool(mockSchool);
-      setLoading(false);
-    };
-
-    fetchSchoolDetails();
-  }, [id]);
+  const { school, loading, error, fetchSchool } = useSchoolDetails(id || '');
 
   const getStatusBadge = (status: SchoolDetails['status']) => {
     switch (status) {
@@ -219,9 +98,25 @@ const SchoolDetailsPage: React.FC = () => {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <LoadingSpinner className="h-12 w-12 text-blue-600 mx-auto" />
           <p className="mt-4 text-gray-600">Chargement des détails de l'école...</p>
         </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-12">
+        <h3 className="mt-2 text-sm font-medium text-red-600">Erreur de chargement</h3>
+        <p className="mt-1 text-sm text-gray-500">{error}</p>
+        <SuperAdminButton
+          variant="primary"
+          className="mt-4"
+          onClick={fetchSchool}
+        >
+          Réessayer
+        </SuperAdminButton>
       </div>
     );
   }

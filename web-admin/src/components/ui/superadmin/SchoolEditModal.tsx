@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  School, 
+import {
+  School as SchoolIcon, // Renamed to avoid conflict with interface School
   Save,
   MapPin,
   Phone,
@@ -10,29 +10,7 @@ import { SuperAdminModal } from './SuperAdminModal';
 import { SuperAdminButton } from './SuperAdminButton';
 import { SuperAdminInput } from './SuperAdminInput';
 
-interface School {
-  id: number;
-  name: string;
-  code: string;
-  type: 'primaire' | 'secondaire' | 'technique' | 'universitaire';
-  status: 'active' | 'inactive' | 'pending';
-  address: string;
-  city: string;
-  province: string;
-  phone: string;
-  email: string;
-  website?: string;
-  totalStudents: number;
-  totalTeachers: number;
-  totalStaff: number;
-  createdAt: string;
-  lastActivity: string;
-  director: {
-    name: string;
-    email: string;
-    phone: string;
-  };
-}
+import type { School } from '../../../hooks/superadmin/useSchools';
 
 interface SchoolEditModalProps {
   isOpen: boolean;
@@ -123,8 +101,6 @@ export const SchoolEditModal: React.FC<SchoolEditModalProps> = ({
 
     if (!formData.director?.email?.trim()) {
       newErrors['director.email'] = 'L\'email du directeur est requis';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.director.email)) {
-      newErrors['director.email'] = 'Format d\'email invalide';
     }
 
     if (!formData.director?.phone?.trim()) {
@@ -165,7 +141,7 @@ export const SchoolEditModal: React.FC<SchoolEditModalProps> = ({
         {/* En-tête */}
         <div className="flex items-center space-x-4 mb-6">
           <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
-            <School className="h-6 w-6 text-white" />
+            <SchoolIcon className="h-6 w-6 text-white" />
           </div>
           <div>
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
@@ -182,7 +158,7 @@ export const SchoolEditModal: React.FC<SchoolEditModalProps> = ({
           {/* Informations générales */}
           <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
             <h4 className="text-md font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
-              <School className="h-4 w-4 mr-2 text-blue-600" />
+              <SchoolIcon className="h-4 w-4 mr-2 text-blue-600" />
               Informations Générales
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

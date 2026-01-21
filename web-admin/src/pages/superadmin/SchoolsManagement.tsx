@@ -65,6 +65,7 @@ import type { DashboardSuperAdmin } from '../../types/superadmin';
 
 const SchoolsManagement: React.FC = () => {
   const navigate = useNavigate();
+  const { showSuccess } = useNotifications();
   
   // États des données
   const [ecoles, setEcoles] = useState<Ecole[]>([]);
@@ -97,13 +98,11 @@ const SchoolsManagement: React.FC = () => {
     ecole: null,
   });
 
-  const { showSuccess } = useNotifications();
-
   // =============================================================================
   // CHARGEMENT DES DONNÉES
   // =============================================================================
 
-  const fetchEcoles = React.useCallback(async () => {
+  const fetchEcoles = async () => {
     setLoading(true);
     setError(null);
 
@@ -122,11 +121,11 @@ const SchoolsManagement: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  };
 
   useEffect(() => {
     fetchEcoles();
-  }, [fetchEcoles]);
+  }, [filters]);
 
   // =============================================================================
   // STATISTIQUES
@@ -220,8 +219,8 @@ const SchoolsManagement: React.FC = () => {
             {totalCount} écoles dans le système Taasisi
           </p>
         </div>
-        <SuperAdminButton
-          variant="primary"
+        <SuperAdminButton 
+          variant="primary" 
           icon={Plus}
           onClick={() => navigate('/superadmin/ecoles/create')}
         >
@@ -449,120 +448,158 @@ const SchoolsManagement: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
-                {ecoles.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="px-6 py-10 text-center text-gray-500">
-                      Aucune école trouvée
+                {ecoles.map((ecole) => (
+                  <tr key={ecole.id} className="hover:bg-gray-50 dark:hover:bg-gray-800">
+                    <td className="px-6 py-4">
+                      <input
+                        type="checkbox"
+                        checked={selectedEcoles.includes(ecole.id)}
+                        onChange={() => handleSelectEcole(ecole.id)}
+                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      />
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center">
+                        <div className="flex-shrink-0 h-10 w-10">
+                          <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                            <span className="text-white font-bold">
+                              {ecole.nom.charAt(0)}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="ml-4">
+                          <div className="text-sm font-medium text-gray-900 dark:text-white">
+                            {ecole.nom}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {ecole.admin_email}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center text-sm text-gray-900 dark:text-white">
+                        <MapPin className="h-4 w-4 mr-1 text-gray-400" />
+                        <div>
+                          <div>{ecole.ville}</div>
+                          <div className="text-xs text-gray-500">{ecole.province}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium ${
+                        ecole.pack === 'enterprise' 
+                          ? 'bg-gradient-to-r from-amber-100 to-orange-100 text-orange-800' 
+                          : ecole.pack === 'pro' 
+                          ? 'bg-purple-100 text-purple-800'
+                          : 'bg-blue-100 text-blue-800'
+                      }`}>
+                        <CreditCard className="w-3 h-3 mr-1" />
+                        {getPackLabel(ecole.pack)}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="text-sm text-gray-900 dark:text-white">
+                        <div className="flex items-center mb-1">
+                          <Users className="h-3 w-3 mr-1 text-blue-500" />
+                          {ecole.nombre_eleves} élèves
+                        </div>
+                        <div className="flex items-center text-xs text-gray-500">
+                          {ecole.nombre_enseignants} enseignants
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatutColor(ecole.statut)}`}>
+                        {ecole.statut === 'actif' && <CheckCircle className="w-3 h-3 mr-1" />}
+                        {ecole.statut === 'suspendu' && <Ban className="w-3 h-3 mr-1" />}
+                        {ecole.statut === 'en_attente' && <AlertTriangle className="w-3 h-3 mr-1" />}
+                        {getStatutLabel(ecole.statut)}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        <SuperAdminButton 
+                          variant="outline" 
+                          size="sm" 
+                          icon={Eye}
+                          onClick={() => navigate(`/superadmin/ecoles/${ecole.id}`)}
+                        >
+                          Voir
+                        </SuperAdminButton>
+                        
+                        {ecole.statut === 'actif' && (
+                          <button
+                            onClick={() => setSuspendModal({ show: true, ecole })}
+                            className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
+                            title="Suspendre"
+                          >
+                            <Ban className="h-4 w-4" />
+                          </button>
+                        )}
+                        
+                        {ecole.statut === 'suspendu' && (
+                          <button
+                            onClick={() => setReactivateModal({ show: true, ecole })}
+                            className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors"
+                            title="Réactiver"
+                          >
+                            <RotateCcw className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
-                ) : (
-                  ecoles.map((ecole) => (
-                    <tr key={ecole.id} className="hover:bg-gray-50 dark:hover:bg-gray-800">
-                      <td className="px-6 py-4">
-                        <input
-                          type="checkbox"
-                          checked={selectedEcoles.includes(ecole.id)}
-                          onChange={() => handleSelectEcole(ecole.id)}
-                          className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                        />
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center">
-                          <div className="flex-shrink-0 h-10 w-10">
-                            <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
-                              <span className="text-white font-bold">
-                                {ecole.nom.charAt(0)}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="ml-4">
-                            <div className="text-sm font-medium text-gray-900 dark:text-white">
-                              {ecole.nom}
-                            </div>
-                            <div className="text-sm text-gray-500">
-                              {ecole.admin_email}
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center text-sm text-gray-900 dark:text-white">
-                          <MapPin className="h-4 w-4 mr-1 text-gray-400" />
-                          <div>
-                            <div>{ecole.ville}</div>
-                            <div className="text-xs text-gray-500">{ecole.province}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium ${
-                          ecole.pack === 'enterprise' 
-                            ? 'bg-gradient-to-r from-amber-100 to-orange-100 text-orange-800' 
-                            : ecole.pack === 'pro' 
-                            ? 'bg-blue-100 text-blue-800' 
-                            : 'bg-gray-100 text-gray-800'
-                        }`}>
-                          <CreditCard className="h-3 w-3 mr-1" />
-                          {getPackLabel(ecole.pack)}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm text-gray-900 dark:text-white">
-                          <div className="flex items-center mb-1">
-                            <Users className="h-3 w-3 mr-1 text-blue-500" />
-                            {ecole.nombre_eleves} élèves
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatutColor(ecole.statut)}`}>
-                          {getStatutLabel(ecole.statut)}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-right text-sm font-medium">
-                        <div className="flex items-center gap-2">
-                          <SuperAdminButton
-                            variant="outline"
-                            size="sm"
-                            icon={Eye}
-                            onClick={() => navigate(`/superadmin/ecoles/${ecole.id}`)}
-                          >
-                            Détails
-                          </SuperAdminButton>
-                          
-                          {ecole.statut === 'actif' ? (
-                            <SuperAdminButton
-                              variant="outline"
-                              size="sm"
-                              icon={Ban}
-                              className="text-red-600 border-red-200 hover:bg-red-50"
-                              onClick={() => setSuspendModal({ show: true, ecole })}
-                            >
-                              Suspendre
-                            </SuperAdminButton>
-                          ) : ecole.statut === 'suspendu' ? (
-                            <SuperAdminButton
-                              variant="outline"
-                              size="sm"
-                              icon={RotateCcw}
-                              className="text-green-600 border-green-200 hover:bg-green-50"
-                              onClick={() => setReactivateModal({ show: true, ecole })}
-                            >
-                              Réactiver
-                            </SuperAdminButton>
-                          ) : null}
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
+                ))}
               </tbody>
             </table>
           </div>
         )}
+        
+        {/* Message si aucun résultat */}
+        {!loading && !error && ecoles.length === 0 && (
+          <div className="text-center py-12">
+            <School className="mx-auto h-12 w-12 text-gray-400" />
+            <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">
+              Aucune école trouvée
+            </h3>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              {activeFiltersCount > 0 
+                ? 'Essayez de modifier vos critères de recherche.'
+                : 'Commencez par créer une nouvelle école.'}
+            </p>
+          </div>
+        )}
+
+        {/* Pagination */}
+        {!loading && ecoles.length > 0 && (
+          <div className="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
+            <div className="text-sm text-gray-500">
+              Affichage de {(filters.page! - 1) * filters.limit! + 1} à {Math.min(filters.page! * filters.limit!, totalCount)} sur {totalCount} écoles
+            </div>
+            <div className="flex gap-2">
+              <SuperAdminButton
+                variant="outline"
+                size="sm"
+                disabled={filters.page === 1}
+                onClick={() => setFilters(prev => ({ ...prev, page: prev.page! - 1 }))}
+              >
+                Précédent
+              </SuperAdminButton>
+              <SuperAdminButton
+                variant="outline"
+                size="sm"
+                disabled={filters.page! * filters.limit! >= totalCount}
+                onClick={() => setFilters(prev => ({ ...prev, page: prev.page! + 1 }))}
+              >
+                Suivant
+              </SuperAdminButton>
+            </div>
+          </div>
+        )}
       </SuperAdminCard>
 
-      {/* Modals de Suspension / Réactivation */}
+      {/* Modals */}
       {suspendModal.show && suspendModal.ecole && (
         <SuspendReactivateModal
           ecole={suspendModal.ecole}
@@ -571,7 +608,7 @@ const SchoolsManagement: React.FC = () => {
           onSuccess={handleSchoolUpdated}
         />
       )}
-
+      
       {reactivateModal.show && reactivateModal.ecole && (
         <SuspendReactivateModal
           ecole={reactivateModal.ecole}

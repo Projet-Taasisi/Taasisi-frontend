@@ -21,6 +21,7 @@ import {
   User,
   CreditCard,
   CheckCircle,
+  Loader2,
   Mail,
   AlertTriangle
 } from 'lucide-react';
@@ -540,7 +541,7 @@ const SchoolCreate: React.FC = () => {
           </SuperAdminButton>
           <SuperAdminButton
             variant="primary"
-            icon={Save}
+            icon={isSubmitting ? Loader2 : Save}
             onClick={handleSubmit}
             loading={isSubmitting}
           >

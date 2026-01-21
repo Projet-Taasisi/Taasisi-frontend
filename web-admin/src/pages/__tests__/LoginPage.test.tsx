@@ -43,10 +43,10 @@ describe('LoginPage', () => {
       </BrowserRouter>
     );
 
-    expect(screen.getByText(/Connexion/i)).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/votre.email@exemple.com/i)).toBeInTheDocument();
+    expect(screen.getByText(/Se connecter/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/Email ou utilisateur/i)).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/••••••••/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Se connecter/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Connexion/i })).toBeInTheDocument();
   });
 
   it('updates input fields on change', () => {
@@ -56,7 +56,7 @@ describe('LoginPage', () => {
       </BrowserRouter>
     );
 
-    const emailInput = screen.getByPlaceholderText(/votre.email@exemple.com/i) as HTMLInputElement;
+    const emailInput = screen.getByPlaceholderText(/Email ou utilisateur/i) as HTMLInputElement;
     const passwordInput = screen.getByPlaceholderText(/••••••••/i) as HTMLInputElement;
 
     fireEvent.change(emailInput, { target: { value: 'test@example.com' } });
@@ -73,12 +73,14 @@ describe('LoginPage', () => {
       </BrowserRouter>
     );
 
-    const emailInput = screen.getByPlaceholderText(/votre.email@exemple.com/i);
+    const emailInput = screen.getByPlaceholderText(/Email ou utilisateur/i);
     const passwordInput = screen.getByPlaceholderText(/••••••••/i);
-    const loginButton = screen.getByRole('button', { name: /Se connecter/i });
-
+    
     fireEvent.change(emailInput, { target: { value: 'admin@taasisi.com' } });
     fireEvent.change(passwordInput, { target: { value: 'test123' } });
+    
+    // Find button by text "Connexion"
+    const loginButton = screen.getByRole('button', { name: /Connexion/i });
     fireEvent.click(loginButton);
 
     await waitFor(() => {
@@ -121,8 +123,9 @@ describe('LoginPage', () => {
       </BrowserRouter>
     );
 
-    expect(screen.getByText(/Connexion en cours.../i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Connexion en cours.../i })).toBeDisabled();
+    // In the new UI, the loading state doesn't change the text but shows a spinner
+    // However, the button should be disabled
+    expect(screen.getByRole('button', { name: /Connexion/i })).toBeDisabled();
   });
 
   it('toggles password visibility correctly', () => {

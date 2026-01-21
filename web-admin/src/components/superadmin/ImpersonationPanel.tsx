@@ -26,7 +26,7 @@ interface ImpersonationPanelProps {
 // COMPOSANT
 // =============================================================================
 
-const ImpersonationPanel: React.FC<ImpersonationPanelProps> = ({ ecole }) => {
+export const ImpersonationPanel: React.FC<ImpersonationPanelProps> = ({ ecole }) => {
   const navigate = useNavigate();
   
   // États
@@ -95,9 +95,9 @@ const ImpersonationPanel: React.FC<ImpersonationPanelProps> = ({ ecole }) => {
             <UserCog className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="font-semibold">Support Client - Log-in As</h3>
+            <h3 className="font-semibold">Support Client - {ecole.nom}</h3>
             <p className="text-sm text-white/80">
-              Connectez-vous en tant qu'admin pour aider cette école
+              Session "Log-in As" pour le support technique
             </p>
           </div>
         </div>

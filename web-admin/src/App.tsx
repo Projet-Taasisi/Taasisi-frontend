@@ -1,4 +1,3 @@
-import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
@@ -53,15 +52,7 @@ function App() {
                         {/* Root redirect - sera géré par RoleBasedNavigator */}
                         <Route path="/" element={<Navigate to="/login" replace />} />
                       
-                      {/* Test Simple Route */}
-                      <Route 
-                        path="/test-simple" 
-                        element={
-                          <Suspense fallback={<LoadingSpinner size="lg" text="Chargement test..." />}>
-                            {React.createElement(React.lazy(() => import('./pages/admin-ecole/dashboard/TestSimple')))}
-                          </Suspense>
-                        } 
-                      />
+
                       
                       {/* SuperAdmin Routes */}
                       <Route 

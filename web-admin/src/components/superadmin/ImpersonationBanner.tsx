@@ -19,11 +19,14 @@ import { UserCog, Clock, ArrowLeft, AlertTriangle } from 'lucide-react';
 import { ImpersonationService } from '../../services/EcoleService';
 import type { ImpersonationState } from '../../types/superadmin';
 
+// Define ImpersonationBannerProps to satisfy the type requirement, even if empty for now
+interface ImpersonationBannerProps {}
+
 // =============================================================================
 // COMPOSANT PRINCIPAL
 // =============================================================================
 
-const ImpersonationBanner: React.FC = () => {
+export const ImpersonationBanner: React.FC<ImpersonationBannerProps> = () => {
   const navigate = useNavigate();
   const [state, setState] = useState<ImpersonationState>({ isImpersonating: false });
   const [remainingTime, setRemainingTime] = useState<number>(0);
@@ -32,9 +35,9 @@ const ImpersonationBanner: React.FC = () => {
   useEffect(() => {
     const checkState = () => {
       const currentState = ImpersonationService.getState();
-      setState(currentState);
+      setState(currentState || { isImpersonating: false });
       
-      if (currentState.isImpersonating) {
+      if (currentState?.isImpersonating) {
         setRemainingTime(ImpersonationService.getRemainingTime());
       }
     };
@@ -49,7 +52,7 @@ const ImpersonationBanner: React.FC = () => {
 
   // Mise à jour du timer
   useEffect(() => {
-    if (!state.isImpersonating) return;
+    if (!state?.isImpersonating) return;
 
     const timer = setInterval(() => {
       const remaining = ImpersonationService.getRemainingTime();
@@ -83,7 +86,7 @@ const ImpersonationBanner: React.FC = () => {
   };
 
   // Ne rien afficher si pas en impersonnalisation
-  if (!state.isImpersonating) {
+  if (!state || !state.isImpersonating) {
     return null;
   }
 
@@ -123,11 +126,11 @@ const ImpersonationBanner: React.FC = () => {
             {/* Nom de l'école */}
             <div className="text-white">
               <span className="text-sm opacity-80">Connecté en tant que:</span>
-              <span className="ml-2 font-semibold text-sm">{state.ecoleNom}</span>
+              <span className="ml-2 font-semibold text-sm">{state?.ecoleNom}</span>
             </div>
 
             {/* Raison */}
-            {state.raison && (
+            {state?.raison && (
               <>
                 <div className="h-6 w-px bg-white/30 hidden md:block"></div>
                 <div className="hidden md:flex items-center gap-1 text-white/80 text-sm">

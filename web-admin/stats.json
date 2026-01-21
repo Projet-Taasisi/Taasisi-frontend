@@ -1,1 +1,0 @@
-{"timestamp":"2026-01-17T07:00:25.764634","system":{"cpu_usage_percent":12.2,"memory_usage_mb":103.95,"threads":5,"uptime_seconds":27761.884822130203},"business":{"total_generated":0,"currently_processing":0,"total_exports":0},"cache":{"total_operations":0,"current_size_bytes":0.0},"service":{"name":"reporting-service","version":"1.0.0","status":"healthy"}}

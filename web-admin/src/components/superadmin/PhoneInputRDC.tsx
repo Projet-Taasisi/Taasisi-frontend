@@ -70,7 +70,7 @@ const detectOperator = (phone: string): { name: string; color: string } | null =
 // COMPOSANT
 // =============================================================================
 
-const PhoneInputRDC: React.FC<PhoneInputRDCProps> = ({
+export const PhoneInputRDC: React.FC<PhoneInputRDCProps> = ({
   value,
   onChange,
   label = 'Téléphone',

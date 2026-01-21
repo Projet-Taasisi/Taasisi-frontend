@@ -38,7 +38,7 @@ interface ProvinceSelectProps {
 // COMPOSANT
 // =============================================================================
 
-const ProvinceSelect: React.FC<ProvinceSelectProps> = ({
+export const ProvinceSelect: React.FC<ProvinceSelectProps> = ({
   value,
   onChange,
   label = 'Province',

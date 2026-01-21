@@ -1,1 +1,0 @@
-{"throughput":{"total_requests":1340.0,"requests_per_second":1340.0},"errors":{"count":0,"rate_percentage":0.0},"latency":{"description":"Temps de réponse moyens (Prometheus Histogram)","unit":"seconds"},"timestamp":"2026-01-17T06:59:29.121152"}

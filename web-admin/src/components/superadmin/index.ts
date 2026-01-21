@@ -10,22 +10,22 @@
 // MODALS
 // =============================================================================
 
-export { default as SuspendReactivateModal } from './SuspendReactivateModal';
+export { SuspendReactivateModal } from './SuspendReactivateModal';
 
 // =============================================================================
 // IMPERSONATION (Log-in As)
 // =============================================================================
 
-export { default as ImpersonationBanner } from './ImpersonationBanner';
-export { default as ImpersonationPanel } from './ImpersonationPanel';
+export { ImpersonationBanner } from './ImpersonationBanner';
+export { ImpersonationPanel } from './ImpersonationPanel';
 
 // =============================================================================
 // FORM COMPONENTS
 // =============================================================================
 
-export { default as ProvinceSelect } from './ProvinceSelect';
-export { default as PackSelect } from './PackSelect';
-export { default as PhoneInputRDC } from './PhoneInputRDC';
+export { ProvinceSelect } from './ProvinceSelect';
+export { PackSelect } from './PackSelect';
+export { PhoneInputRDC } from './PhoneInputRDC';
 
 // =============================================================================
 // RE-EXPORTS TYPES

@@ -29,7 +29,6 @@ import type {
   DashboardSuperAdmin,
   Abonnement,
   Paiement,
-  AuditLogEntry,
   AuditLogListResponse,
   AuditLogFilters,
   Broadcast,
@@ -326,7 +325,7 @@ export const ImpersonationService = {
   /**
    * 📊 Récupère l'état actuel de l'impersonnalisation.
    */
-  getState(): ImpersonationState {
+  getState(): ImpersonationState | null {
     const stateStr = sessionStorage.getItem(IMPERSONATION_KEYS.STATE);
     if (stateStr) {
       try {
@@ -335,7 +334,7 @@ export const ImpersonationService = {
         // JSON invalide, retourner état par défaut
       }
     }
-    return { isImpersonating: false };
+    return null;
   },
 
   /**
@@ -343,7 +342,7 @@ export const ImpersonationService = {
    */
   isActive(): boolean {
     const state = this.getState();
-    if (!state.isImpersonating || !state.expiresAt) {
+    if (!state || !state.isImpersonating || !state.expiresAt) {
       return false;
     }
     // Vérifier si le token n'est pas expiré
@@ -355,7 +354,7 @@ export const ImpersonationService = {
    */
   getRemainingTime(): number {
     const state = this.getState();
-    if (!state.expiresAt) return 0;
+    if (!state || !state.expiresAt) return 0;
     
     const remaining = new Date(state.expiresAt).getTime() - Date.now();
     return Math.max(0, Math.floor(remaining / 1000));
@@ -492,6 +491,128 @@ export const BroadcastService = {
 };
 
 // =============================================================================
+// TEAM SERVICE - Gestion de l'Équipe SuperAdmin
+// =============================================================================
+
+/**
+ * Types pour la gestion d'équipe
+ */
+export interface TeamMember {
+  id: number;
+  email: string;
+  prenom: string;
+  nom: string;
+  nom_complet: string;
+  niveau: 'LEVEL_MASTER' | 'LEVEL_CTO' | 'LEVEL_BACKEND' | 'LEVEL_DEVOPS' | 'LEVEL_FRONTEND';
+  est_actif: boolean;
+  cree_le: string;
+  derniere_action?: string;
+  note_interne?: string;
+}
+
+export interface TeamMemberCreate {
+  email: string;
+  prenom: string;
+  nom: string;
+  niveau: 'LEVEL_MASTER' | 'LEVEL_CTO' | 'LEVEL_BACKEND' | 'LEVEL_DEVOPS' | 'LEVEL_FRONTEND';
+  telephone?: string;
+  note_interne?: string;
+}
+
+export interface TeamMemberUpdate {
+  niveau?: 'LEVEL_MASTER' | 'LEVEL_CTO' | 'LEVEL_BACKEND' | 'LEVEL_DEVOPS' | 'LEVEL_FRONTEND';
+  est_actif?: boolean;
+  note_interne?: string;
+}
+
+export interface TeamListResponse {
+  success: boolean;
+  membres: TeamMember[];
+  total: number;
+  par_niveau: Record<string, number>;
+}
+
+export interface TeamCreateResponse {
+  success: boolean;
+  message: string;
+  membre: TeamMember;
+  mot_de_passe_temporaire: string;
+}
+
+export const TeamService = {
+  /**
+   * 📋 Récupère tous les membres de l'équipe SuperAdmin.
+   * 
+   * Endpoint: GET /api/superadmin/team
+   */
+  async getAll(): Promise<TeamListResponse> {
+    const response: AxiosResponse<TeamListResponse> = await apiClient.get('/team');
+    return response.data;
+  },
+
+  /**
+   * ➕ Crée un nouveau membre SuperAdmin.
+   * 
+   * Endpoint: POST /api/superadmin/team
+   * Requiert: Niveau MASTER
+   */
+  async create(data: TeamMemberCreate): Promise<TeamCreateResponse> {
+    const response: AxiosResponse<TeamCreateResponse> = await apiClient.post('/team', data);
+    return response.data;
+  },
+
+  /**
+   * ✏️ Met à jour un membre SuperAdmin.
+   * 
+   * Endpoint: PUT /api/superadmin/team/{id}
+   */
+  async update(id: number, data: TeamMemberUpdate): Promise<TeamMember> {
+    const response: AxiosResponse<{ success: boolean; membre: TeamMember }> = await apiClient.put(`/team/${id}`, data);
+    return response.data.membre;
+  },
+
+  /**
+   * ❌ Désactive un membre SuperAdmin.
+   * 
+   * Endpoint: DELETE /api/superadmin/team/{id}
+   * Requiert: Niveau MASTER
+   */
+  async delete(id: number): Promise<void> {
+    await apiClient.delete(`/team/${id}`);
+  },
+};
+
+// =============================================================================
+// PROFILE SERVICE - Profil SuperAdmin Connecté
+// =============================================================================
+
+export interface SuperAdminProfile {
+  id: number;
+  utilisateur_id: number;
+  email: string;
+  prenom: string;
+  nom: string;
+  nom_complet: string;
+  niveau: 'LEVEL_MASTER' | 'LEVEL_CTO' | 'LEVEL_BACKEND' | 'LEVEL_DEVOPS' | 'LEVEL_FRONTEND';
+  est_actif: boolean;
+  permissions: Record<string, boolean>;
+}
+
+export const ProfileService = {
+  /**
+   * 👤 Récupère le profil du SuperAdmin actuellement connecté.
+   * 
+   * Endpoint: GET /api/superadmin/me
+   * 
+   * @returns Profil avec niveau et permissions
+   */
+  async getMe(): Promise<SuperAdminProfile> {
+    const response: AxiosResponse<SuperAdminProfile> = await apiClient.get('/me');
+    return response.data;
+  },
+};
+
+// =============================================================================
 // EXPORT PAR DÉFAUT
 // =============================================================================
 
@@ -510,6 +631,9 @@ export const BroadcastService = {
  * 
  * // Démarrer une impersonnalisation
  * await SuperAdminRDC.Impersonation.start({ ecole_id: '1', raison: 'Support' });
+ * 
+ * // Récupérer le profil SuperAdmin
+ * const profile = await SuperAdminRDC.Profile.getMe();
  * ```
  */
 export default {
@@ -520,4 +644,6 @@ export default {
   Paiement: PaiementService,
   AuditLog: AuditLogService,
   Broadcast: BroadcastService,
+  Team: TeamService,
+  Profile: ProfileService,
 };

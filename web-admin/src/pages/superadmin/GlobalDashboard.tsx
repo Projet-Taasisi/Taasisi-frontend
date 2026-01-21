@@ -9,10 +9,7 @@ import {
   Database,
   Server,
   Crown,
-  Building2,
-  Wrench,
-  Zap,
-  UserPlus
+  Zap
 } from 'lucide-react';
 import {
   SuperAdminCard,
@@ -22,10 +19,14 @@ import {
 } from '../../components/ui/SuperAdmin';
 import MonitoringService from '../../services/MonitoringService';
 import SuperAdminService from '../../services/SuperAdminService';
+import { AuditLogService } from '../../services/EcoleService';
 import type { ServiceStatus } from '../../types/monitoring';
+import { useSuperAdminPermissions } from '../../hooks/useSuperAdminPermissions';
 
 const GlobalDashboard: React.FC = () => {
   const navigate = useNavigate();
+  const { hasPermission } = useSuperAdminPermissions();
+  
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [lastUpdate, setLastUpdate] = useState(new Date());
   const [systemStatus, setSystemStatus] = useState<'online' | 'maintenance' | 'issues'>('online');
@@ -44,6 +45,15 @@ const GlobalDashboard: React.FC = () => {
     activeConnections: 0,
     dailyTransactions: 0
   });
+
+  // State pour les activités récentes (depuis l'API AuditLog)
+  const [recentActivities, setRecentActivities] = useState<{
+    action: string;
+    details: string;
+    time: string;
+    type: 'success' | 'warning' | 'error' | 'info';
+  }[]>([]);
+  const [loadingActivities, setLoadingActivities] = useState(true);
 
   // Fonction pour charger les données depuis l'API
   const fetchDashboardData = async () => {
@@ -74,7 +84,7 @@ const GlobalDashboard: React.FC = () => {
             totalStudents: businessStats.totalStudents || 0,
             monthlyRevenue: businessStats.monthlyRevenue || 0,
           }));
-        }
+      }
       } catch (err) {
         console.warn("Erreur chargement stats métier (peut-être non implémenté):", err);
       }
@@ -91,9 +101,62 @@ const GlobalDashboard: React.FC = () => {
     }
   };
 
+  // Fonction pour charger les activités récentes depuis l'API AuditLog
+  const fetchRecentActivities = async () => {
+    setLoadingActivities(true);
+    try {
+      const response = await AuditLogService.getAll({ page: 1, limit: 5 });
+      const logs = response.logs || [];
+      
+      // Transformer les logs en format d'affichage
+      const activities = logs.map(log => ({
+        action: log.action?.replace(/_/g, ' ') || 'Action inconnue',
+        details: String(log.cible_nom || (typeof log.details === 'object' ? (log.details as Record<string, string>)?.message : log.details) || `${log.cible_type || ''} #${log.cible_id || ''}`),
+        time: formatTimeAgo(new Date(log.timestamp)),
+        type: getActivityType(log.criticite),
+      }));
+      
+      setRecentActivities(activities);
+    } catch (error) {
+      console.error("Erreur lors du chargement des activités:", error);
+      setRecentActivities([]);
+    } finally {
+      setLoadingActivities(false);
+    }
+  };
+
+  // Fonction utilitaire pour formater le temps relatif
+  const formatTimeAgo = (date: Date): string => {
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMins / 60);
+    const diffDays = Math.floor(diffHours / 24);
+    
+    if (diffMins < 1) return 'À l\'instant';
+    if (diffMins < 60) return `Il y a ${diffMins} min`;
+    if (diffHours < 24) return `Il y a ${diffHours}h`;
+    if (diffDays === 1) return 'Hier';
+    return `Il y a ${diffDays} jours`;
+  };
+
+  // Fonction pour déterminer le type d'activité basé sur la criticité
+  const getActivityType = (criticite: string | undefined): 'success' | 'warning' | 'error' | 'info' => {
+    switch (criticite) {
+      case 'CRITICAL':
+        return 'error';
+      case 'WARNING':
+        return 'warning';
+      case 'INFO':
+      default:
+        return 'success';
+    }
+  };
+
   // Chargement initial et WebSocket
   useEffect(() => {
     fetchDashboardData();
+    fetchRecentActivities();
     
     // Connexion WebSocket pour le temps réel
     console.log("Activation du temps réel sur le Dashboard Global...");
@@ -101,14 +164,14 @@ const GlobalDashboard: React.FC = () => {
       // Mise à jour des services
       if (data.services) {
         setServices(data.services as ServiceStatus[]);
-        const hasOffline = (data.services as any[]).some(s => s.status === 'offline' || s.status === 'down');
-        const hasDegraded = (data.services as any[]).some(s => s.status === 'degraded');
+        const hasOffline = (data.services as ServiceStatus[]).some(s => s.status === 'offline' || s.status === 'down');
+        const hasDegraded = (data.services as ServiceStatus[]).some(s => s.status === 'degraded');
         setSystemStatus(hasOffline ? 'issues' : hasDegraded ? 'maintenance' : 'online');
       }
 
       // Mise à jour des stats techniques
-      const system = (data.system || {}) as any;
-      const business = (data.business || {}) as any;
+      const system = (data.system || {}) as Record<string, number>;
+      const business = (data.business || {}) as Record<string, number>;
       
       setGlobalStats(prev => ({
         ...prev,
@@ -227,61 +290,69 @@ const GlobalDashboard: React.FC = () => {
             Actions Rapides
           </h3>
           <div className="grid grid-cols-2 gap-4">
-            <SuperAdminCard 
-              variant="interactive" 
-              className="p-4 text-left cursor-pointer"
-              onClick={() => navigate('/superadmin/ecoles/create')}
-            >
-              <School className="w-8 h-8 text-primary mb-2" />
-              <p className="font-medium text-text">
-                Nouvelle École
-              </p>
-              <p className="text-sm text-text-muted">
-                Ajouter un établissement
-              </p>
-            </SuperAdminCard>
+            {hasPermission('ecoles_create') && (
+              <SuperAdminCard 
+                variant="interactive" 
+                className="p-4 text-left cursor-pointer"
+                onClick={() => navigate('/superadmin/ecoles/create')}
+              >
+                <School className="w-8 h-8 text-primary mb-2" />
+                <p className="font-medium text-text">
+                  Nouvelle École
+                </p>
+                <p className="text-sm text-text-muted">
+                  Ajouter un établissement
+                </p>
+              </SuperAdminCard>
+            )}
 
-            <SuperAdminCard 
-              variant="interactive" 
-              className="p-4 text-left cursor-pointer"
-              onClick={() => navigate('/superadmin/admins-ecoles/create')}
-            >
-              <Users className="w-8 h-8 text-accent mb-2" />
-              <p className="font-medium text-text">
-                Nouvel Admin
-              </p>
-              <p className="text-sm text-text-muted">
-                Créer un administrateur
-              </p>
-            </SuperAdminCard>
+            {hasPermission('admins_create') && (
+              <SuperAdminCard 
+                variant="interactive" 
+                className="p-4 text-left cursor-pointer"
+                onClick={() => navigate('/superadmin/admins-ecoles/create')}
+              >
+                <Users className="w-8 h-8 text-accent mb-2" />
+                <p className="font-medium text-text">
+                  Nouvel Admin
+                </p>
+                <p className="text-sm text-text-muted">
+                  Créer un administrateur
+                </p>
+              </SuperAdminCard>
+            )}
 
-            <SuperAdminCard 
-              variant="interactive" 
-              className="p-4 text-left cursor-pointer"
-              onClick={() => navigate('/superadmin/monitoring')}
-            >
-              <Server className="w-8 h-8 text-success mb-2" />
-              <p className="font-medium text-text">
-                Monitoring
-              </p>
-              <p className="text-sm text-text-muted">
-                Surveillance système
-              </p>
-            </SuperAdminCard>
+            {hasPermission('monitoring') && (
+              <SuperAdminCard 
+                variant="interactive" 
+                className="p-4 text-left cursor-pointer"
+                onClick={() => navigate('/superadmin/monitoring')}
+              >
+                <Server className="w-8 h-8 text-success mb-2" />
+                <p className="font-medium text-text">
+                  Monitoring
+                </p>
+                <p className="text-sm text-text-muted">
+                  Surveillance système
+                </p>
+              </SuperAdminCard>
+            )}
 
-            <SuperAdminCard 
-              variant="interactive" 
-              className="p-4 text-left cursor-pointer"
-              onClick={() => navigate('/superadmin/configuration/global')}
-            >
-              <Database className="w-8 h-8 text-warning mb-2" />
-              <p className="font-medium text-text">
-                Configuration
-              </p>
-              <p className="text-sm text-text-muted">
-                Paramètres globaux
-              </p>
-            </SuperAdminCard>
+            {hasPermission('configuration') && (
+              <SuperAdminCard 
+                variant="interactive" 
+                className="p-4 text-left cursor-pointer"
+                onClick={() => navigate('/superadmin/configuration/global')}
+              >
+                <Database className="w-8 h-8 text-warning mb-2" />
+                <p className="font-medium text-text">
+                  Configuration
+                </p>
+                <p className="text-sm text-text-muted">
+                  Paramètres globaux
+                </p>
+              </SuperAdminCard>
+            )}
           </div>
         </SuperAdminCard>
 
@@ -333,51 +404,29 @@ const GlobalDashboard: React.FC = () => {
         </SuperAdminCard>
       </div>
 
-      {/* Recent Activity */}
+      {/* Recent Activity - Données réelles depuis l'API */}
       <SuperAdminCard variant="elevated">
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
           Activité Récente du Système
         </h3>
         <div className="space-y-4">
-          {[
-            {
-              action: 'Nouvelle école ajoutée',
-              details: 'Institut Technique de Lubumbashi',
-              time: 'Il y a 2 heures',
-              type: 'success',
-              icon: Building2
-            },
-            {
-              action: 'Maintenance programmée',
-              details: 'Service de comptabilité - Mise à jour planifiée',
-              time: 'Il y a 4 heures',
-              type: 'info',
-              icon: Wrench
-            },
-            {
-              action: 'Alerte performance',
-              details: 'Base de données - Utilisation élevée (85%)',
-              time: 'Il y a 6 heures',
-              type: 'warning',
-              icon: Zap
-            },
-            {
-              action: 'Nouvel administrateur',
-              details: 'Admin créé pour École Primaire Kinshasa',
-              time: 'Hier',
-              type: 'success',
-              icon: UserPlus
-            }
-          ].map((activity, index) => {
-            const IconComponent = activity.icon;
-            return (
+          {loadingActivities ? (
+            <div className="text-center py-8 text-text-muted">
+              Chargement des activités...
+            </div>
+          ) : recentActivities.length === 0 ? (
+            <div className="text-center py-8 text-text-muted">
+              Aucune activité récente
+            </div>
+          ) : (
+            recentActivities.map((activity, index) => (
               <div key={index} className="flex items-center space-x-4 p-3 bg-surface-variant rounded-lg">
                 <div className={`flex items-center justify-center w-10 h-10 rounded-lg shadow-sm ${
                        activity.type === 'success' ? 'bg-success-100' : 
                        activity.type === 'warning' ? 'bg-warning-100' : 
                        activity.type === 'error' ? 'bg-error-100' : 'bg-info-100'
                      }`}>
-                  <IconComponent className={`w-4 h-4 ${
+                  <Activity className={`w-4 h-4 ${
                     activity.type === 'success' ? 'text-success' : 
                     activity.type === 'warning' ? 'text-warning' : 
                     activity.type === 'error' ? 'text-error' : 'text-info'
@@ -395,8 +444,8 @@ const GlobalDashboard: React.FC = () => {
                   {activity.time}
                 </p>
               </div>
-            );
-          })}
+            ))
+          )}
         </div>
       </SuperAdminCard>
     </div>

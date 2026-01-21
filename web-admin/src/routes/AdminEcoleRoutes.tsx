@@ -5,7 +5,6 @@ import AdminEcoleProtectedRoute from '../components/admin-ecole/AdminEcoleProtec
 
 // Lazy loading des pages ADMIN_ECOLE
 const AdminEcoleDashboard = React.lazy(() => import('../pages/admin-ecole/dashboard/AdminEcoleDashboard'));
-const TestDashboard = React.lazy(() => import('../components/test/TestDashboard'));
 const ElevesManagement = React.lazy(() => import('../pages/admin-ecole/eleves/ElevesManagement'));
 const EleveDetails = React.lazy(() => import('../pages/admin-ecole/eleves/EleveDetails'));
 const EleveForm = React.lazy(() => import('../pages/admin-ecole/eleves/EleveForm'));
@@ -57,14 +56,7 @@ const AdminEcoleRoutes: React.FC = () => {
               </Suspense>
             } 
           />
-          <Route 
-            path="test" 
-            element={
-              <Suspense fallback={<LoadingSpinner />}>
-                <TestDashboard />
-              </Suspense>
-            } 
-          />
+
           <Route 
             path="eleves" 
             element={

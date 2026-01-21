@@ -187,6 +187,7 @@ const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={loading || authLoading}
+              aria-label="Connexion"
               className={clsx(
                 "w-full py-4 px-6 rounded-xl font-bold text-base text-white transition-all duration-300 flex items-center justify-center gap-2 mt-4 shadow-lg hover:shadow-xl active:scale-[0.98]",
                 (loading || authLoading) && "opacity-70 cursor-wait"

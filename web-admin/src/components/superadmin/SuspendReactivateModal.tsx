@@ -37,7 +37,7 @@ interface SuspendReactivateModalProps {
 // COMPOSANT
 // =============================================================================
 
-const SuspendReactivateModal: React.FC<SuspendReactivateModalProps> = ({
+export const SuspendReactivateModal: React.FC<SuspendReactivateModalProps> = ({
   ecole,
   action,
   onClose,

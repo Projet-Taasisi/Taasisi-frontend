@@ -1,3 +1,16 @@
+/**
+ * 🏫 SCHOOL DETAILS - Détails complets d'une école
+ * 
+ * Page affichant les détails d'une école avec :
+ * - Informations générales et statistiques
+ * - Section impersonnalisation (Log-in As)
+ * - Boutons suspension/réactivation
+ * - Informations abonnement
+ * 
+ * @author Taasisi Team
+ * @version 2.0.0 - Refactorisé pour backend SuperAdmin
+ */
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
@@ -15,187 +28,92 @@ import {
   AlertTriangle,
   CheckCircle,
   Building,
-  Globe,
-  FileText,
-  BarChart3
+  CreditCard,
+  Ban,
+  RotateCcw,
+  Loader2
 } from 'lucide-react';
 import {
   SuperAdminCard,
   SuperAdminButton,
-  SuperAdminBadge,
   SuperAdminStats
 } from '../../components/ui/SuperAdmin';
 
-interface SchoolDetails {
-  id: number;
-  name: string;
-  code: string;
-  type: string;
-  address: string;
-  city: string;
-  province: string;
-  phone: string;
-  email: string;
-  website?: string;
-  status: 'active' | 'inactive' | 'pending';
-  description?: string;
-  createdAt: string;
-  lastActivity: string;
-  director: {
-    name: string;
-    email: string;
-    phone: string;
-    joinedAt: string;
-  };
-  stats: {
-    totalStudents: number;
-    totalTeachers: number;
-    totalStaff: number;
-    classrooms: number;
-    capacity: number;
-    occupancyRate: number;
-  };
-  recentActivity: Array<{
-    id: number;
-    type: 'enrollment' | 'payment' | 'event' | 'system';
-    description: string;
-    timestamp: string;
-    user?: string;
-  }>;
-  performance: {
-    monthlyGrowth: number;
-    satisfactionRate: number;
-    attendanceRate: number;
-    graduationRate: number;
-  };
-}
+// Composants SuperAdmin
+import { 
+  ImpersonationPanel, 
+  SuspendReactivateModal,
+  getStatutColor,
+  getStatutLabel,
+  getPackLabel,
+  PACKS_CONFIG
+} from '../../components/superadmin';
+import type { Ecole, EcoleDetailResponse, PackAbonnement } from '../../types/superadmin';
+
+// Service API
+import { EcoleService } from '../../services/EcoleService';
+
+// =============================================================================
+// COMPOSANT
+// =============================================================================
 
 const SchoolDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [school, setSchool] = useState<SchoolDetails | null>(null);
+  
+  // États
+  const [ecole, setEcole] = useState<EcoleDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  
+  // Modals
+  const [showSuspendModal, setShowSuspendModal] = useState(false);
+  const [showReactivateModal, setShowReactivateModal] = useState(false);
+
+  // =============================================================================
+  // CHARGEMENT DES DONNÉES
+  // =============================================================================
 
   useEffect(() => {
-    // Simulation de chargement des données
-    const fetchSchoolDetails = async () => {
-      setLoading(true);
+    const fetchDetails = async () => {
+      if (!id) return;
       
-      // Mock data - en réalité, ceci viendrait d'une API
-      const mockSchool: SchoolDetails = {
-        id: parseInt(id || '1'),
-        name: 'École Primaire Saint-Joseph',
-        code: 'EPSJ001',
-        type: 'Primaire',
-        address: '123 Avenue de la Paix',
-        city: 'Kinshasa',
-        province: 'Kinshasa',
-        phone: '+243 81 234 5678',
-        email: 'contact@saintjoseph.cd',
-        website: 'https://www.saintjoseph.cd',
-        status: 'active',
-        description: 'École primaire catholique fondée en 1985, offrant un enseignement de qualité dans un environnement bienveillant.',
-        createdAt: '2023-01-15',
-        lastActivity: '2024-01-08',
-        director: {
-          name: 'Marie Kabila',
-          email: 'marie.kabila@saintjoseph.cd',
-          phone: '+243 81 234 5679',
-          joinedAt: '2022-09-01'
-        },
-        stats: {
-          totalStudents: 450,
-          totalTeachers: 25,
-          totalStaff: 8,
-          classrooms: 18,
-          capacity: 500,
-          occupancyRate: 90
-        },
-        recentActivity: [
-          {
-            id: 1,
-            type: 'enrollment',
-            description: 'Nouvelle inscription: Jean Mukendi (CP1)',
-            timestamp: '2024-01-08T10:30:00Z',
-            user: 'Secrétaire'
-          },
-          {
-            id: 2,
-            type: 'payment',
-            description: 'Paiement frais scolaires - 15 élèves',
-            timestamp: '2024-01-08T09:15:00Z',
-            user: 'Comptable'
-          },
-          {
-            id: 3,
-            type: 'event',
-            description: 'Réunion parents-enseignants programmée',
-            timestamp: '2024-01-07T16:45:00Z',
-            user: 'Directrice'
-          },
-          {
-            id: 4,
-            type: 'system',
-            description: 'Sauvegarde automatique des données',
-            timestamp: '2024-01-07T02:00:00Z'
-          }
-        ],
-        performance: {
-          monthlyGrowth: 8.5,
-          satisfactionRate: 92,
-          attendanceRate: 95,
-          graduationRate: 98
-        }
-      };
+      setLoading(true);
+      setError(null);
 
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      setSchool(mockSchool);
-      setLoading(false);
+      try {
+        const data = await EcoleService.getById(id);
+        setEcole(data);
+      } catch (err: any) {
+        console.error('Erreur chargement école:', err);
+        setError(
+          err.response?.data?.detail || 
+          'Erreur lors du chargement des détails de l\'école.'
+        );
+      } finally {
+        setLoading(false);
+      }
     };
 
-    fetchSchoolDetails();
+    fetchDetails();
   }, [id]);
 
-  const getStatusBadge = (status: SchoolDetails['status']) => {
-    switch (status) {
-      case 'active':
-        return (
-          <SuperAdminBadge variant="success">
-            <CheckCircle className="w-5 h-5 mr-1" />
-            Actif
-          </SuperAdminBadge>
-        );
-      case 'inactive':
-        return (
-          <SuperAdminBadge variant="error">
-            <AlertTriangle className="w-5 h-5 mr-1" />
-            Inactif
-          </SuperAdminBadge>
-        );
-      case 'pending':
-        return (
-          <SuperAdminBadge variant="warning">
-            <AlertTriangle className="w-5 h-5 mr-1" />
-            En attente
-          </SuperAdminBadge>
-        );
-    }
+  // =============================================================================
+  // HANDLERS
+  // =============================================================================
+
+  /**
+   * Callback après suspension/réactivation réussie
+   */
+  const handleSchoolUpdated = (updatedEcole: Ecole) => {
+    setEcole(prev => prev ? { ...prev, ...updatedEcole } : null);
+    setShowSuspendModal(false);
+    setShowReactivateModal(false);
   };
 
-  const getActivityIcon = (type: string) => {
-    switch (type) {
-      case 'enrollment':
-        return <Users className="w-6 h-6 text-blue-500" />;
-      case 'payment':
-        return <FileText className="w-6 h-6 text-green-500" />;
-      case 'event':
-        return <Calendar className="w-6 h-6 text-purple-500" />;
-      case 'system':
-        return <Activity className="w-6 h-6 text-gray-500" />;
-      default:
-        return <Activity className="w-6 h-6 text-gray-500" />;
-    }
-  };
+  // =============================================================================
+  // HELPERS
+  // =============================================================================
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('fr-FR', {
@@ -205,43 +123,49 @@ const SchoolDetailsPage: React.FC = () => {
     });
   };
 
-  const formatDateTime = (dateString: string) => {
-    return new Date(dateString).toLocaleString('fr-FR', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
+  // =============================================================================
+  // RENDER - Loading
+  // =============================================================================
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <Loader2 className="h-12 w-12 animate-spin text-blue-600 mx-auto" />
           <p className="mt-4 text-gray-600">Chargement des détails de l'école...</p>
         </div>
       </div>
     );
   }
 
-  if (!school) {
+  // =============================================================================
+  // RENDER - Erreur
+  // =============================================================================
+
+  if (error || !ecole) {
     return (
       <div className="text-center py-12">
         <School className="mx-auto h-12 w-12 text-gray-400" />
-        <h3 className="mt-2 text-sm font-medium text-gray-900">École non trouvée</h3>
-        <p className="mt-1 text-sm text-gray-500">L'école demandée n'existe pas.</p>
+        <h3 className="mt-2 text-sm font-medium text-gray-900">
+          {error || 'École non trouvée'}
+        </h3>
+        <p className="mt-1 text-sm text-gray-500">
+          L'école demandée n'existe pas ou une erreur s'est produite.
+        </p>
         <SuperAdminButton 
           variant="primary" 
           className="mt-4"
-          onClick={() => navigate('/superadmin/schools')}
+          onClick={() => navigate('/superadmin/ecoles')}
         >
           Retour à la liste
         </SuperAdminButton>
       </div>
     );
   }
+
+  // =============================================================================
+  // RENDER - Page
+  // =============================================================================
 
   return (
     <div className="space-y-6">
@@ -251,63 +175,98 @@ const SchoolDetailsPage: React.FC = () => {
           <SuperAdminButton 
             variant="outline" 
             icon={ArrowLeft}
-            onClick={() => navigate('/superadmin/schools')}
+            onClick={() => navigate('/superadmin/ecoles')}
           >
             Retour
           </SuperAdminButton>
           <div>
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center">
               <School className="w-8 h-8 mr-3 text-blue-600" />
-              {school.name}
+              {ecole.nom}
             </h1>
-            <div className="flex items-center space-x-4 mt-2">
-              <span className="text-gray-600 dark:text-gray-400">{school.code}</span>
-              {getStatusBadge(school.status)}
+            <div className="flex items-center flex-wrap gap-3 mt-2">
+              {/* Badge statut */}
+              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatutColor(ecole.statut)}`}>
+                {ecole.statut === 'actif' && <CheckCircle className="w-3 h-3 mr-1" />}
+                {ecole.statut === 'suspendu' && <Ban className="w-3 h-3 mr-1" />}
+                {ecole.statut === 'en_attente' && <AlertTriangle className="w-3 h-3 mr-1" />}
+                {getStatutLabel(ecole.statut)}
+              </span>
+              
+              {/* Badge pack */}
+              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800`}>
+                <CreditCard className="w-3 h-3 mr-1" />
+                Pack {getPackLabel(ecole.pack)}
+              </span>
+              
               <span className="text-sm text-gray-500">
-                Créée le {formatDate(school.createdAt)}
+                <MapPin className="w-4 h-4 inline mr-1" />
+                {ecole.ville}, {ecole.province}
               </span>
             </div>
           </div>
         </div>
-        <SuperAdminButton variant="primary" icon={Edit}>
-          Modifier
-        </SuperAdminButton>
+        
+        {/* Actions */}
+        <div className="flex items-center gap-2">
+          {/* Bouton Suspendre/Réactiver selon le statut */}
+          {ecole.statut === 'actif' && (
+            <SuperAdminButton 
+              variant="error" 
+              icon={Ban}
+              onClick={() => setShowSuspendModal(true)}
+            >
+              Suspendre
+            </SuperAdminButton>
+          )}
+          {ecole.statut === 'suspendu' && (
+            <SuperAdminButton 
+              variant="success" 
+              icon={RotateCcw}
+              onClick={() => setShowReactivateModal(true)}
+            >
+              Réactiver
+            </SuperAdminButton>
+          )}
+          
+          <SuperAdminButton variant="primary" icon={Edit}>
+            Modifier
+          </SuperAdminButton>
+        </div>
       </div>
 
       {/* Statistiques principales */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <SuperAdminStats
           title="Élèves Inscrits"
-          value={school.stats.totalStudents}
-          change={{ value: school.performance.monthlyGrowth, type: 'increase', period: 'ce mois' }}
-          icon={ Users }
+          value={ecole.nombre_eleves}
+          icon={Users}
           variant="default"
         />
         <SuperAdminStats
           title="Enseignants"
-          value={school.stats.totalTeachers}
-          icon={ User }
+          value={ecole.nombre_enseignants}
+          icon={User}
           variant="success"
         />
         <SuperAdminStats
-          title="Taux d'Occupation"
-          value={`${school.stats.occupancyRate}%`}
-          change={{ value: 2.1, type: 'increase', period: 'ce trimestre' }}
-          icon={ BarChart3 }
+          title="Classes"
+          value={ecole.nombre_classes}
+          icon={Building}
           variant="info"
         />
         <SuperAdminStats
-          title="Taux de Réussite"
-          value={`${school.performance.graduationRate}%`}
-          change={{ value: 1.2, type: 'increase', period: 'année dernière' }}
-          icon={ TrendingUp }
+          title="Dernière connexion"
+          value={ecole.derniere_connexion ? formatDate(ecole.derniere_connexion) : 'Jamais'}
+          icon={Activity}
           variant="warning"
         />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Informations générales */}
+        {/* Colonne principale */}
         <div className="lg:col-span-2 space-y-6">
+          {/* Informations générales */}
           <SuperAdminCard>
             <div className="p-6">
               <div className="flex items-center mb-6">
@@ -320,91 +279,41 @@ const SchoolDetailsPage: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <h3 className="text-sm font-medium text-gray-500 mb-2">Type d'école</h3>
-                  <p className="text-gray-900 dark:text-white">{school.type}</p>
+                  <p className="text-gray-900 dark:text-white capitalize">{ecole.type_ecole}</p>
                 </div>
                 
                 <div>
-                  <h3 className="text-sm font-medium text-gray-500 mb-2">Capacité maximale</h3>
-                  <p className="text-gray-900 dark:text-white">{school.stats.capacity} élèves</p>
+                  <h3 className="text-sm font-medium text-gray-500 mb-2">Province</h3>
+                  <p className="text-gray-900 dark:text-white">{ecole.province}</p>
                 </div>
                 
                 <div>
-                  <h3 className="text-sm font-medium text-gray-500 mb-2">Salles de classe</h3>
-                  <p className="text-gray-900 dark:text-white">{school.stats.classrooms}</p>
+                  <h3 className="text-sm font-medium text-gray-500 mb-2">Ville</h3>
+                  <p className="text-gray-900 dark:text-white">{ecole.ville}</p>
                 </div>
                 
-                <div>
-                  <h3 className="text-sm font-medium text-gray-500 mb-2">Personnel total</h3>
-                  <p className="text-gray-900 dark:text-white">{school.stats.totalStaff + school.stats.totalTeachers}</p>
-                </div>
-              </div>
-              
-              {school.description && (
-                <div className="mt-6">
-                  <h3 className="text-sm font-medium text-gray-500 mb-2">Description</h3>
-                  <p className="text-gray-900 dark:text-white">{school.description}</p>
-                </div>
-              )}
-            </div>
-          </SuperAdminCard>
-
-          {/* Localisation et contact */}
-          <SuperAdminCard>
-            <div className="p-6">
-              <div className="flex items-center mb-6">
-                <MapPin className="w-5 h-5 mr-2 text-blue-600" />
-                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                  Localisation et Contact
-                </h2>
-              </div>
-              
-              <div className="space-y-4">
-                <div className="flex items-start space-x-3">
-                  <MapPin className="w-6 h-6 text-gray-400 mt-0.5" />
+                {ecole.adresse && (
                   <div>
-                    <p className="text-gray-900 dark:text-white">{school.address}</p>
-                    <p className="text-sm text-gray-500">{school.city}, {school.province}</p>
-                  </div>
-                </div>
-                
-                <div className="flex items-center space-x-3">
-                  <Phone className="w-6 h-6 text-gray-400" />
-                  <a href={`tel:${school.phone}`} className="text-blue-600 hover:text-blue-800">
-                    {school.phone}
-                  </a>
-                </div>
-                
-                <div className="flex items-center space-x-3">
-                  <Mail className="w-6 h-6 text-gray-400" />
-                  <a href={`mailto:${school.email}`} className="text-blue-600 hover:text-blue-800">
-                    {school.email}
-                  </a>
-                </div>
-                
-                {school.website && (
-                  <div className="flex items-center space-x-3">
-                    <Globe className="w-6 h-6 text-gray-400" />
-                    <a 
-                      href={school.website} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-blue-600 hover:text-blue-800"
-                    >
-                      {school.website}
-                    </a>
+                    <h3 className="text-sm font-medium text-gray-500 mb-2">Adresse</h3>
+                    <p className="text-gray-900 dark:text-white">{ecole.adresse}</p>
                   </div>
                 )}
+                
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500 mb-2">Date de création</h3>
+                  <p className="text-gray-900 dark:text-white">{formatDate(ecole.date_creation)}</p>
+                </div>
               </div>
             </div>
           </SuperAdminCard>
 
-          {/* Directeur */}
+          {/* Contact Admin */}
           <SuperAdminCard>
             <div className="p-6">
               <div className="flex items-center mb-6">
                 <User className="w-5 h-5 mr-2 text-blue-600" />
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                  Directeur de l'École
+                  Administrateur de l'École
                 </h2>
               </div>
               
@@ -414,26 +323,65 @@ const SchoolDetailsPage: React.FC = () => {
                 </div>
                 <div className="flex-1">
                   <h3 className="text-lg font-medium text-gray-900 dark:text-white">
-                    {school.director.name}
+                    {ecole.admin_nom || 'Admin'}
                   </h3>
                   <div className="space-y-1 mt-2">
                     <div className="flex items-center text-sm text-gray-600">
-                      <Mail className="w-5 h-5 mr-2" />
-                      <a href={`mailto:${school.director.email}`} className="text-blue-600 hover:text-blue-800">
-                        {school.director.email}
+                      <Mail className="w-4 h-4 mr-2" />
+                      <a href={`mailto:${ecole.admin_email}`} className="text-blue-600 hover:text-blue-800">
+                        {ecole.admin_email}
                       </a>
                     </div>
                     <div className="flex items-center text-sm text-gray-600">
-                      <Phone className="w-5 h-5 mr-2" />
-                      <a href={`tel:${school.director.phone}`} className="text-blue-600 hover:text-blue-800">
-                        {school.director.phone}
+                      <Phone className="w-4 h-4 mr-2" />
+                      <a href={`tel:${ecole.admin_telephone}`} className="text-blue-600 hover:text-blue-800">
+                        {ecole.admin_telephone}
                       </a>
                     </div>
-                    <div className="flex items-center text-sm text-gray-500">
-                      <Calendar className="w-5 h-5 mr-2" />
-                      En poste depuis le {formatDate(school.director.joinedAt)}
-                    </div>
                   </div>
+                </div>
+              </div>
+            </div>
+          </SuperAdminCard>
+
+          {/* Abonnement */}
+          <SuperAdminCard>
+            <div className="p-6">
+              <div className="flex items-center mb-6">
+                <CreditCard className="w-5 h-5 mr-2 text-blue-600" />
+                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                  Abonnement
+                </h2>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500 mb-2">Pack actuel</h3>
+                  <div className={`inline-flex items-center px-3 py-1 rounded-lg ${PACKS_CONFIG[ecole.pack as PackAbonnement]?.couleur || 'bg-gray-500'} text-white font-medium`}>
+                    {getPackLabel(ecole.pack)}
+                  </div>
+                </div>
+                
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500 mb-2">Tarif mensuel</h3>
+                  <p className="text-2xl font-bold text-gray-900">
+                    ${PACKS_CONFIG[ecole.pack as PackAbonnement]?.prix_mensuel_usd || 0}
+                    <span className="text-sm font-normal text-gray-500">/mois</span>
+                  </p>
+                </div>
+                
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500 mb-2">Expiration</h3>
+                  <p className="text-gray-900 dark:text-white">
+                    {formatDate(ecole.date_expiration_abonnement)}
+                  </p>
+                  {/* Avertissement si expiration proche */}
+                  {new Date(ecole.date_expiration_abonnement) < new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) && (
+                    <p className="text-sm text-amber-600 flex items-center mt-1">
+                      <AlertTriangle className="w-4 h-4 mr-1" />
+                      Expire bientôt !
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -442,90 +390,87 @@ const SchoolDetailsPage: React.FC = () => {
 
         {/* Sidebar */}
         <div className="space-y-6">
-          {/* Performance */}
+          {/* Panel Impersonnalisation */}
+          <ImpersonationPanel ecole={ecole as unknown as Ecole} />
+
+          {/* Actions rapides */}
           <SuperAdminCard>
             <div className="p-6">
               <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                Indicateurs de Performance
+                Actions Rapides
               </h2>
               
-              <div className="space-y-4">
-                <div>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-gray-600">Satisfaction</span>
-                    <span className="font-medium">{school.performance.satisfactionRate}%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div 
-                      className="bg-green-500 h-2 rounded-full" 
-                      style={{width: `${school.performance.satisfactionRate}%`}}
-                    ></div>
-                  </div>
-                </div>
+              <div className="space-y-3">
+                <SuperAdminButton 
+                  variant="outline" 
+                  className="w-full justify-start"
+                  onClick={() => navigate(`/superadmin/ecoles/${id}/stats`)}
+                >
+                  <TrendingUp className="w-4 h-4 mr-2" />
+                  Voir les statistiques
+                </SuperAdminButton>
                 
-                <div>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-gray-600">Assiduité</span>
-                    <span className="font-medium">{school.performance.attendanceRate}%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div 
-                      className="bg-blue-500 h-2 rounded-full" 
-                      style={{width: `${school.performance.attendanceRate}%`}}
-                    ></div>
-                  </div>
-                </div>
+                <SuperAdminButton 
+                  variant="outline" 
+                  className="w-full justify-start"
+                >
+                  <Mail className="w-4 h-4 mr-2" />
+                  Envoyer un message
+                </SuperAdminButton>
                 
-                <div>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-gray-600">Réussite</span>
-                    <span className="font-medium">{school.performance.graduationRate}%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div 
-                      className="bg-purple-500 h-2 rounded-full" 
-                      style={{width: `${school.performance.graduationRate}%`}}
-                    ></div>
-                  </div>
-                </div>
+                <SuperAdminButton 
+                  variant="outline" 
+                  className="w-full justify-start"
+                >
+                  <Calendar className="w-4 h-4 mr-2" />
+                  Historique d'activité
+                </SuperAdminButton>
               </div>
             </div>
           </SuperAdminCard>
 
-          {/* Activité récente */}
-          <SuperAdminCard>
-            <div className="p-6">
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                Activité Récente
-              </h2>
-              
-              <div className="space-y-4">
-                {school.recentActivity.map((activity) => (
-                  <div key={activity.id} className="flex items-start space-x-3">
-                    <div className="flex-shrink-0">
-                      {getActivityIcon(activity.type)}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm text-gray-900 dark:text-white">
-                        {activity.description}
+          {/* Statut suspension si applicable */}
+          {ecole.statut === 'suspendu' && ecole.raison_suspension && (
+            <SuperAdminCard>
+              <div className="p-6 bg-red-50 rounded-lg">
+                <div className="flex items-start gap-3">
+                  <Ban className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <h3 className="font-medium text-red-800">École suspendue</h3>
+                    <p className="text-sm text-red-700 mt-1">
+                      {ecole.raison_suspension}
+                    </p>
+                    {ecole.date_suspension && (
+                      <p className="text-xs text-red-600 mt-2">
+                        Suspendue le {formatDate(ecole.date_suspension)}
                       </p>
-                      <div className="flex items-center text-xs text-gray-500 mt-1">
-                        <span>{formatDateTime(activity.timestamp)}</span>
-                        {activity.user && (
-                          <>
-                            <span className="mx-1">•</span>
-                            <span>{activity.user}</span>
-                          </>
-                        )}
-                      </div>
-                    </div>
+                    )}
                   </div>
-                ))}
+                </div>
               </div>
-            </div>
-          </SuperAdminCard>
+            </SuperAdminCard>
+          )}
         </div>
       </div>
+
+      {/* Modals */}
+      {showSuspendModal && (
+        <SuspendReactivateModal
+          ecole={ecole as unknown as Ecole}
+          action="suspendre"
+          onClose={() => setShowSuspendModal(false)}
+          onSuccess={handleSchoolUpdated}
+        />
+      )}
+      
+      {showReactivateModal && (
+        <SuspendReactivateModal
+          ecole={ecole as unknown as Ecole}
+          action="reactiver"
+          onClose={() => setShowReactivateModal(false)}
+          onSuccess={handleSchoolUpdated}
+        />
+      )}
     </div>
   );
 };

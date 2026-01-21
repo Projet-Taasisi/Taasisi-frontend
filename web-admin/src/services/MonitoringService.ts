@@ -83,8 +83,8 @@ export class MonitoringService {
           status: ((system.cpu_usage_percent as number) > 80) ? "critical" : ((system.cpu_usage_percent as number) > 60) ? "warning" : "healthy"
         },
         memory: {
-          used: (system.memory_usage_mb as number) || 0,
-          total: (system.memory_total_mb as number) || 0,
+          used: ((system.memory_usage_mb as number) || 0) * 1024 * 1024,
+          total: ((system.memory_total_mb as number) || 0) * 1024 * 1024,
           percentage: (system.memory_usage_percent as number) || 0,
           status: ((system.memory_usage_percent as number) > 85) ? "critical" : ((system.memory_usage_percent as number) > 70) ? "warning" : "healthy"
         },

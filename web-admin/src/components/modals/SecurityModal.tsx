@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { X, Shield, KeyRound, Eye, EyeOff, Monitor, Smartphone, LogOut, Save } from 'lucide-react';
 import { SuperAdminButton, SuperAdminBadge } from '../ui/SuperAdmin';
-import { clsx } from 'clsx';
 
 interface SecurityModalProps {
   isOpen: boolean;

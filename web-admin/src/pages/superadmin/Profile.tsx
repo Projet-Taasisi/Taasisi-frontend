@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { 
   User, 
   Mail, 
@@ -16,7 +15,6 @@ import {
   KeyRound,
   Eye,
   EyeOff,
-  Globe,
   Bell,
   Moon,
   Sun,
@@ -48,7 +46,6 @@ import AuthService from '../../services/AuthService';
 import { clsx } from 'clsx';
 
 const Profile: React.FC = () => {
-  const navigate = useNavigate();
   const { user, refreshUser } = useAuth();
   
   // Active tab state
@@ -69,7 +66,7 @@ const Profile: React.FC = () => {
     firstName: user?.firstName || '',
     lastName: user?.lastName || '',
     email: user?.email || '',
-    phone: user?.phone || user?.numero_telephone as string || '',
+    phone: user?.phone || user?.numero_telephone || '',
     bio: '',
     currentPassword: '',
     newPassword: '',
@@ -117,7 +114,7 @@ const Profile: React.FC = () => {
         firstName: user?.firstName || '',
         lastName: user?.lastName || '',
         email: user?.email || '',
-        phone: user?.phone || user?.numero_telephone as string || '',
+        phone: user?.phone || user?.numero_telephone || '',
         bio: '',
         currentPassword: '',
         newPassword: '',
@@ -565,14 +562,14 @@ const Profile: React.FC = () => {
                   title="Écoles Gérées"
                   value={stats.schoolsManaged.toString()}
                   icon={Building2}
-                  trend={{ value: 12, isPositive: true }}
-                  variant="primary"
+                  change={{ value: 12, type: 'increase' }}
+                  variant="default"
                 />
                 <SuperAdminStats
                   title="Utilisateurs Créés"
                   value={stats.usersCreated.toString()}
                   icon={Users}
-                  trend={{ value: 5, isPositive: true }}
+                  change={{ value: 5, type: 'increase' }}
                   variant="accent"
                 />
                 <SuperAdminStats

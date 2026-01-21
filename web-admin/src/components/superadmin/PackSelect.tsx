@@ -32,7 +32,7 @@ interface PackSelectProps {
 // COMPOSANT
 // =============================================================================
 
-const PackSelect: React.FC<PackSelectProps> = ({
+export const PackSelect: React.FC<PackSelectProps> = ({
   value,
   onChange,
   variant = 'cards',

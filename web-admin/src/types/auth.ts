@@ -23,6 +23,7 @@ export interface User {
   firstName: string;
   lastName: string;
   phone?: string;
+  numero_telephone?: string;
   is_active: boolean;
   tenant_id?: string;
   created_at: string;

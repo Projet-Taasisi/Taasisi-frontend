@@ -159,6 +159,7 @@ export interface Ecole {
   nom: string;
   province: ProvinceRDC;
   ville: string;
+  commune?: string;
   adresse?: string;
   type_ecole: TypeEcole;
   statut: StatutEcole;
@@ -186,6 +187,7 @@ export interface Ecole {
   // Suspension
   date_suspension?: string;
   raison_suspension?: string;
+  logo_url?: string;
 }
 
 /**
@@ -273,6 +275,9 @@ export interface Abonnement {
   montant_mensuel: number;
   devise: "USD" | "CDF";
   auto_renouvellement: boolean;
+  // Compatibilité UI/Backend
+  ecole_nom?: string;
+  ecole_province?: string;
 }
 
 /**
@@ -283,7 +288,12 @@ export type ModePaiement =
   | "mobile_money_airtel"
   | "mobile_money_mpesa"
   | "virement_bancaire"
-  | "especes";
+  | "especes"
+  | "orange_money"
+  | "airtel_money"
+  | "mpesa"
+  | "carte_bancaire"
+  | "virement";
 
 /**
  * Statuts d'un paiement.
@@ -306,6 +316,15 @@ export interface Paiement {
   date_confirmation?: string;
   confirme_par?: string; // ID du SuperAdmin qui a confirmé
   notes?: string;
+  // Compatibilité UI
+  methode?: ModePaiement;
+  reference?: string;
+  ecole_nom?: string;
+  ecole?: {
+    id: number;
+    nom: string;
+    province: string;
+  };
 }
 
 // =============================================================================
@@ -360,16 +379,23 @@ export type ActionAudit =
   | "reactivation_ecole"
   | "suppression_ecole"
   | "impersonation"
+  | "impersonation_start"
+  | "impersonation_end"
   | "modification_abonnement"
   | "enregistrement_paiement"
   | "reset_password"
   | "broadcast_envoi"
+  | "broadcast_sent"
+  | "login"
+  | "logout"
+  | "password_reset"
   | "configuration_modifiee";
 
 /**
  * Niveaux de criticité des actions.
  */
 export type CriticiteAudit = "info" | "warning" | "critical";
+export type NiveauCriticite = CriticiteAudit;
 
 /**
  * Entrée dans les logs d'audit.
@@ -382,12 +408,16 @@ export interface AuditLogEntry {
   acteur_niveau: SuperAdminLevel;
   action: ActionAudit;
   cible_type: "ecole" | "utilisateur" | "abonnement" | "systeme";
-  cible_id?: number;
+  cible_id?: number | string;
   cible_nom?: string;
-  details: Record<string, unknown>;
+  details: string | Record<string, unknown>;
   ip_address: string;
   user_agent?: string;
   criticite: CriticiteAudit;
+  // Compatibilité avec d'anciens mocks/implémentations
+  superadmin_email?: string;
+  ecole_nom?: string;
+  date_action?: string;
 }
 
 /**
@@ -407,19 +437,25 @@ export interface AuditLogListResponse {
 /**
  * Canaux de diffusion disponibles.
  */
-export type CanalBroadcast = "email" | "sms" | "whatsapp" | "notification_app";
+export type CanalBroadcast = "email" | "sms" | "app" | "in_app";
+export type StatutBroadcast = "brouillon" | "programme" | "en_cours" | "termine" | "annule" | "envoye";
+export type TypeBroadcast = "info" | "urgent" | "maintenance" | "promo";
+export type BroadcastType = TypeBroadcast;
 
 /**
  * Données pour créer un broadcast.
  */
 export interface BroadcastCreate {
   titre: string;
-  contenu: string;
+  message: string;
   canaux: CanalBroadcast[];
-  cible: "toutes" | "par_province" | "par_pack";
-  filtre_provinces?: ProvinceRDC[];
-  filtre_packs?: PackAbonnement[];
-  envoyer_immediatement: boolean;
+  type: TypeBroadcast;
+  cible: {
+    toutes_ecoles: boolean;
+    provinces?: ProvinceRDC[];
+    packs?: PackAbonnement[];
+  };
+  envoyer_immediatement?: boolean;
   date_programmee?: string;
 }
 
@@ -429,15 +465,22 @@ export interface BroadcastCreate {
 export interface Broadcast {
   id: number;
   titre: string;
-  contenu: string;
+  message: string;
+  type: TypeBroadcast;
   canaux: CanalBroadcast[];
-  nombre_destinataires: number;
-  nombre_envoyes: number;
-  nombre_echoues: number;
-  statut: "brouillon" | "programme" | "en_cours" | "termine" | "annule";
-  date_creation: string;
+  cible: {
+    toutes_ecoles: boolean;
+    provinces?: ProvinceRDC[];
+    packs?: PackAbonnement[];
+  };
+  nombre_destinataires?: number;
+  nombre_envoyes?: number;
+  nombre_echoues?: number;
+  statut: StatutBroadcast;
+  date_creation?: string;
   date_envoi?: string;
-  cree_par: string;
+  superadmin_id?: number;
+  cree_par?: string;
 }
 
 // =============================================================================
@@ -448,27 +491,23 @@ export interface Broadcast {
  * KPIs globaux du dashboard SuperAdmin.
  */
 export interface DashboardSuperAdmin {
-  // Compteurs principaux
   total_ecoles: number;
   ecoles_actives: number;
   ecoles_suspendues: number;
   ecoles_en_attente: number;
-
-  // Utilisateurs
-  total_utilisateurs: number;
-  utilisateurs_actifs_24h: number;
-
-  // Abonnements
-  abonnements_expirant_7j: number;
-  abonnements_expires: number;
-
-  // Revenus
-  revenu_mensuel_total: number;
+  total_eleves: number;
+  total_enseignants: number;
   revenu_mensuel_devise: "USD" | "CDF";
+  revenu_mensuel_usd?: number;
+  abonnements_expirant_7j: number;
+  abonnements_expirant_30j: number;
+  abonnements_expirant_bientot?: number;
+  paiements_en_attente?: number;
+  taux_croissance_mensuel: number;
   impaye_total: number;
 
   // Répartition géographique
-  ecoles_par_province: Record<ProvinceRDC, number>;
+  ecoles_par_province: Record<string, number>;
 
   // Répartition par pack
   ecoles_par_pack: Record<PackAbonnement, number>;

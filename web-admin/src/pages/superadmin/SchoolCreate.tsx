@@ -159,9 +159,16 @@ const SchoolCreate: React.FC = () => {
       const response = await apiClient.post('/api/school/api/ecoles/', backendPayload);
       showSuccess('Succès', `L'école ${response.data.nom} a été créée avec succès.`);
       navigate('/superadmin/ecoles');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Erreur lors de la création:', error);
-      const errorMessage = error.response?.data?.detail || error.message || 'Une erreur inconnue est survenue.';
+      let errorMessage = 'Une erreur inconnue est survenue.';
+      if (error instanceof Error) {
+        errorMessage = error.message;
+        if ('response' in error) {
+          const axiosErr = error as { response?: { data?: { detail?: string } } };
+          errorMessage = axiosErr.response?.data?.detail || errorMessage;
+        }
+      }
       showError('Erreur', `Échec de la création de l'école: ${errorMessage}`);
     } finally {
       setIsSubmitting(false);

@@ -61,6 +61,7 @@ const BroadcastCenter: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   
   // Formulaire
   const [form, setForm] = useState<BroadcastFormData>({
@@ -131,12 +132,36 @@ const BroadcastCenter: React.FC = () => {
   // HANDLERS
   // =============================================================================
 
+  const handleFormChange = <K extends keyof BroadcastFormData>(key: K, value: BroadcastFormData[K]) => {
+    setForm(prev => ({ ...prev, [key]: value }));
+  };
+
   const handleSubmit = async () => {
+    // Validation de base
     if (!form.titre.trim() || !form.message.trim()) {
+      setError('Le titre et le message sont obligatoires.');
       return;
     }
 
+    // Validation des canaux
+    if (form.canaux.length === 0) {
+      setError('Veuillez sélectionner au moins un canal de diffusion.');
+      return;
+    }
+
+    // Validation de la cible si non globale
+    if (!form.cible.toutes_ecoles) {
+      const hasProvinces = (form.cible.provinces?.length || 0) > 0;
+      const hasPacks = (form.cible.packs?.length || 0) > 0;
+      
+      if (!hasProvinces && !hasPacks) {
+        setError('Veuillez sélectionner au moins une province ou un pack pour un envoi ciblé.');
+        return;
+      }
+    }
+
     setSending(true);
+    setError(null);
 
     try {
       // Appel API
@@ -160,8 +185,10 @@ const BroadcastCenter: React.FC = () => {
         canaux: ['email', 'in_app'],
         cible: { toutes_ecoles: true },
       });
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Erreur envoi broadcast:', err);
+      const detail = (err as { response?: { data?: { detail?: string } } }).response?.data?.detail;
+      setError(typeof detail === 'string' ? detail : 'Erreur lors de l\'envoi du broadcast.');
     } finally {
       setSending(false);
     }
@@ -339,6 +366,14 @@ const BroadcastCenter: React.FC = () => {
                 </button>
               </div>
 
+              {/* Erreur visuelle */}
+              {error && (
+                <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg flex items-center text-sm">
+                  <AlertTriangle className="w-4 h-4 mr-2 shrink-0" />
+                  {error}
+                </div>
+              )}
+
               {/* Formulaire */}
               <div className="space-y-4">
                 {/* Titre */}
@@ -349,7 +384,7 @@ const BroadcastCenter: React.FC = () => {
                   <input
                     type="text"
                     value={form.titre}
-                    onChange={(e) => setForm(prev => ({ ...prev, titre: e.target.value }))}
+                    onChange={(e) => handleFormChange('titre', e.target.value)}
                     placeholder="Ex: Maintenance prévue ce week-end"
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
                   />
@@ -363,7 +398,7 @@ const BroadcastCenter: React.FC = () => {
                       <button
                         key={type}
                         type="button"
-                        onClick={() => setForm(prev => ({ ...prev, type }))}
+                        onClick={() => handleFormChange('type', type)}
                         className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                           form.type === type
                             ? getTypeColor(type)
@@ -383,9 +418,9 @@ const BroadcastCenter: React.FC = () => {
                   </label>
                   <textarea
                     value={form.message}
-                    onChange={(e) => setForm(prev => ({ ...prev, message: e.target.value }))}
-                    placeholder="Contenu de votre annonce..."
+                    onChange={(e) => handleFormChange('message', e.target.value)}
                     rows={4}
+                    placeholder="Contenu de votre message..."
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
                   />
                 </div>
@@ -397,16 +432,16 @@ const BroadcastCenter: React.FC = () => {
                   </label>
                   <div className="flex gap-3">
                     {[
-                      { id: 'email', icon: Mail, label: 'Email' },
-                      { id: 'sms', icon: MessageCircle, label: 'SMS' },
-                      { id: 'in_app', icon: School, label: 'In-App' },
+                      { id: 'email' as CanalBroadcast, icon: Mail, label: 'Email' },
+                      { id: 'sms' as CanalBroadcast, icon: MessageCircle, label: 'SMS' },
+                      { id: 'in_app' as CanalBroadcast, icon: School, label: 'In-App' },
                     ].map(({ id, icon: Icon, label }) => (
                       <button
                         key={id}
                         type="button"
-                        onClick={() => toggleCanal(id as any)}
+                        onClick={() => toggleCanal(id)}
                         className={`flex items-center gap-2 px-4 py-2 rounded-lg border-2 transition-colors ${
-                          form.canaux.includes(id as any)
+                          form.canaux.includes(id)
                             ? 'border-orange-500 bg-orange-50 text-orange-700'
                             : 'border-gray-200 hover:border-gray-300'
                         }`}

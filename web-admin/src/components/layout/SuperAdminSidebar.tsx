@@ -41,7 +41,7 @@ interface SuperAdminSidebarProps {
 interface NavigationItem {
   id: string;
   label: string;
-  icon: React.ComponentType<any>;
+  icon: React.ElementType;
   path?: string;
   badge?: string;
   // Clé de permission requise pour afficher cet item

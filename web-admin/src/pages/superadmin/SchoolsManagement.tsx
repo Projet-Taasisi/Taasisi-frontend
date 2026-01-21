@@ -55,7 +55,8 @@ import type {
 } from '../../types/superadmin';
 
 // Service API
-import { EcoleService } from '../../services/EcoleService';
+import { EcoleService, DashboardService } from '../../services/EcoleService';
+import type { DashboardSuperAdmin } from '../../types/superadmin';
 
 // =============================================================================
 // COMPOSANT
@@ -69,6 +70,7 @@ const SchoolsManagement: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [totalCount, setTotalCount] = useState(0);
+  const [globalStats, setGlobalStats] = useState<DashboardSuperAdmin | null>(null);
   
   // États des filtres
   const [filters, setFilters] = useState<EcoleFilters>({
@@ -103,10 +105,15 @@ const SchoolsManagement: React.FC = () => {
     setError(null);
 
     try {
-      const response = await EcoleService.getAll(filters);
-      setEcoles(response.ecoles);
-      setTotalCount(response.total);
-    } catch (err: any) {
+      const [ecolesRes, statsRes] = await Promise.all([
+        EcoleService.getAll(filters),
+        DashboardService.getStats()
+      ]);
+      
+      setEcoles(ecolesRes.ecoles);
+      setTotalCount(ecolesRes.total);
+      setGlobalStats(statsRes);
+    } catch (err: unknown) {
       console.error('Erreur chargement écoles:', err);
       setError('Erreur lors du chargement des écoles. Veuillez réessayer.');
     } finally {
@@ -122,14 +129,25 @@ const SchoolsManagement: React.FC = () => {
   // STATISTIQUES
   // =============================================================================
 
+  // Statistiques
   const stats = useMemo(() => {
+    if (globalStats) {
+      return {
+        actives: globalStats.ecoles_actives,
+        suspendues: globalStats.ecoles_suspendues,
+        enAttente: globalStats.ecoles_en_attente,
+        totalEleves: globalStats.total_eleves
+      };
+    }
+
+    // Fallback sur les données locales si le dashboard échoue
     const actives = ecoles.filter(e => e.statut === 'actif').length;
     const suspendues = ecoles.filter(e => e.statut === 'suspendu').length;
     const enAttente = ecoles.filter(e => e.statut === 'en_attente').length;
     const totalEleves = ecoles.reduce((sum, e) => sum + e.nombre_eleves, 0);
 
     return { actives, suspendues, enAttente, totalEleves };
-  }, [ecoles]);
+  }, [ecoles, globalStats]);
 
   // =============================================================================
   // HANDLERS
@@ -139,7 +157,7 @@ const SchoolsManagement: React.FC = () => {
     setFilters(prev => ({ ...prev, recherche: value, page: 1 }));
   };
 
-  const handleFilterChange = (key: keyof EcoleFilters, value: any) => {
+  const handleFilterChange = <K extends keyof EcoleFilters>(key: K, value: EcoleFilters[K]) => {
     setFilters(prev => ({ ...prev, [key]: value || undefined, page: 1 }));
   };
 

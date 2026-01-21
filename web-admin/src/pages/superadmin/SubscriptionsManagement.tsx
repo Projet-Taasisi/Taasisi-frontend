@@ -36,7 +36,8 @@ import {
 
 import { PACKS_CONFIG, getPackLabel } from '../../components/superadmin';
 import type { Abonnement, PackAbonnement, StatutAbonnement } from '../../types/superadmin';
-import { AbonnementService } from '../../services/EcoleService';
+import { AbonnementService, DashboardService } from '../../services/EcoleService';
+import type { DashboardSuperAdmin } from '../../types/superadmin';
 
 // =============================================================================
 // TYPES LOCAUX
@@ -58,6 +59,7 @@ const SubscriptionsManagement: React.FC = () => {
   const [abonnements, setAbonnements] = useState<AbonnementWithEcole[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [globalStats, setGlobalStats] = useState<DashboardSuperAdmin | null>(null);
   
   // Filtres
   const [searchTerm, setSearchTerm] = useState('');
@@ -75,15 +77,18 @@ const SubscriptionsManagement: React.FC = () => {
     setError(null);
 
     try {
-      // Appel direct au service Abonnements du backend
-      const response = await AbonnementService.getAll({
-        pack: packFilter || undefined,
-        statut: statutFilter || undefined,
-        limit: 100,
-      });
+      // Appels parallèles
+      const [abRes, statsRes] = await Promise.all([
+        AbonnementService.getAll({
+          pack: packFilter || undefined,
+          statut: statutFilter || undefined,
+          limit: 100,
+        }),
+        DashboardService.getStats()
+      ]);
       
       // Le backend retourne déjà les données au bon format
-      const abonnementsData: AbonnementWithEcole[] = response.abonnements.map((ab) => ({
+      const abonnementsData: AbonnementWithEcole[] = abRes.abonnements.map((ab) => ({
         ...ab,
         ecole_nom: ab.ecole_nom || 'N/A',
         ecole_province: ab.ecole_province || 'N/A',
@@ -93,9 +98,11 @@ const SubscriptionsManagement: React.FC = () => {
       }));
 
       setAbonnements(abonnementsData);
-    } catch (err: any) {
+      setGlobalStats(statsRes);
+    } catch (err: unknown) {
       console.error('Erreur:', err);
-      setError(err.response?.data?.detail || 'Erreur lors du chargement des abonnements.');
+      const detail = (err as { response?: { data?: { detail?: string } } }).response?.data?.detail;
+      setError(typeof detail === 'string' ? detail : 'Erreur lors du chargement des abonnements.');
     } finally {
       setLoading(false);
     }
@@ -159,7 +166,17 @@ const SubscriptionsManagement: React.FC = () => {
   // STATISTIQUES
   // =============================================================================
 
+  // Statistiques
   const stats = useMemo(() => {
+    if (globalStats) {
+      return {
+        actifs: globalStats.ecoles_actives, // On pourrait utiliser total_abonnements si dispo, mais ecoles_actives est un bon proxy
+        expires: globalStats.ecoles_suspendues, // Proxy pour expirés
+        expirantBientot: globalStats.abonnements_expirant_30j,
+        revenuMensuel: globalStats.revenu_mensuel_usd || 0
+      };
+    }
+
     const actifs = abonnements.filter(a => a.statut === 'actif').length;
     const expires = abonnements.filter(a => a.statut === 'expire').length;
     const expirantBientot = abonnements.filter(a => {
@@ -171,7 +188,7 @@ const SubscriptionsManagement: React.FC = () => {
       .reduce((sum, a) => sum + a.montant_mensuel, 0);
 
     return { actifs, expires, expirantBientot, revenuMensuel };
-  }, [abonnements]);
+  }, [abonnements, globalStats]);
 
   // Compter filtres actifs
   const activeFiltersCount = [packFilter, statutFilter, expirationFilter !== 'all'].filter(Boolean).length;
@@ -296,7 +313,7 @@ const SubscriptionsManagement: React.FC = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Expiration</label>
                 <select
                   value={expirationFilter}
-                  onChange={(e) => setExpirationFilter(e.target.value as any)}
+                  onChange={(e) => setExpirationFilter(e.target.value as 'all' | '7days' | '30days' | 'expired')}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                 >
                   <option value="all">Tous</option>

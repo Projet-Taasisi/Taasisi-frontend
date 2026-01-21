@@ -32,19 +32,18 @@ import {
 } from '../../components/ui/SuperAdmin';
 
 import { 
-  TeamService, 
+  TeamService,
   type TeamMember, 
   type TeamMemberCreate,
   type TeamListResponse,
   type TeamCreateResponse
 } from '../../services/EcoleService';
 import { useSuperAdminPermissions } from '../../hooks/useSuperAdminPermissions';
+import type { SuperAdminLevel } from '../../types/superadmin';
 
 // =============================================================================
-// TYPES LOCAUX
+// CONFIGURATION LOCALE
 // =============================================================================
-
-type SuperAdminLevel = 'LEVEL_MASTER' | 'LEVEL_CTO' | 'LEVEL_BACKEND' | 'LEVEL_DEVOPS' | 'LEVEL_FRONTEND';
 
 const LEVEL_CONFIG: Record<SuperAdminLevel, { label: string; color: string; bgColor: string }> = {
   'LEVEL_MASTER': { label: 'Master', color: 'text-red-700', bgColor: 'bg-red-100' },
@@ -91,12 +90,13 @@ const TeamManagement: React.FC = () => {
     try {
       const response: TeamListResponse = await TeamService.getAll();
       setMembres(response.membres);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Erreur chargement équipe:', err);
       
       let message = 'Erreur lors du chargement de l\'équipe.';
-      if (err.response?.data?.detail) {
-        const detail = err.response.data.detail;
+      const axiosError = err as { response?: { data?: { detail?: string } } };
+      if (axiosError.response?.data?.detail) {
+        const detail = axiosError.response.data.detail;
         message = typeof detail === 'string' ? detail : 'Erreur de validation des données.';
       }
       setError(message);
@@ -113,6 +113,10 @@ const TeamManagement: React.FC = () => {
   // HANDLERS
   // =============================================================================
 
+  const handleFormChange = <K extends keyof TeamMemberCreate>(key: K, value: TeamMemberCreate[K]) => {
+    setForm(prev => ({ ...prev, [key]: value }));
+  };
+
   const handleCreate = async () => {
     if (!form.email || !form.prenom || !form.nom) {
       return;
@@ -127,7 +131,7 @@ const TeamManagement: React.FC = () => {
     if (!payload.note_interne) delete payload.note_interne;
 
     try {
-      const response: TeamCreateResponse = await TeamService.create(payload as any);
+      const response: TeamCreateResponse = await TeamService.create(payload as TeamMemberCreate);
       
       // Afficher le mot de passe temporaire
       setCreatedPassword(response.mot_de_passe_temporaire);
@@ -148,13 +152,13 @@ const TeamManagement: React.FC = () => {
       console.error('Erreur création membre:', err);
       let message = 'Erreur lors de la création du membre.';
       
-      const axiosError = err as any; 
+      const axiosError = err as { response?: { data?: { detail?: string | { loc: (string | number)[]; msg: string }[] } } }; 
       if (axiosError.response?.data?.detail) {
         const detail = axiosError.response.data.detail;
         if (typeof detail === 'string') {
           message = detail;
         } else if (Array.isArray(detail)) {
-          message = detail.map((d: any) => `${d.loc.join('.')}: ${d.msg}`).join(', ');
+          message = detail.map((d) => `${d.loc.join('.')}: ${d.msg}`).join(', ');
         }
       }
       
@@ -170,7 +174,7 @@ const TeamManagement: React.FC = () => {
       fetchTeam();
     } catch (err: unknown) {
       console.error('Erreur modification:', err);
-      const axiosError = err as any;
+      const axiosError = err as { response?: { data?: { detail?: string } } };
       setError(axiosError.response?.data?.detail || 'Erreur lors de la modification.');
     }
   };
@@ -184,9 +188,9 @@ const TeamManagement: React.FC = () => {
       await TeamService.delete(membre.id);
       fetchTeam();
     } catch (err: unknown) {
-      console.error('Erreur désactivation:', err);
-      const axiosError = err as any;
-      setError(axiosError.response?.data?.detail || 'Erreur lors de la désactivation.');
+      console.error('Erreur suppression:', err);
+      const axiosError = err as { response?: { data?: { detail?: string } } };
+      setError(axiosError.response?.data?.detail || 'Erreur lors de la suppression.');
     }
   };
 
@@ -441,7 +445,7 @@ const TeamManagement: React.FC = () => {
                         <input
                           type="text"
                           value={form.prenom}
-                          onChange={(e) => setForm(prev => ({ ...prev, prenom: e.target.value }))}
+                          onChange={(e) => handleFormChange('prenom', e.target.value)}
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
                         />
                       </div>
@@ -452,7 +456,7 @@ const TeamManagement: React.FC = () => {
                         <input
                           type="text"
                           value={form.nom}
-                          onChange={(e) => setForm(prev => ({ ...prev, nom: e.target.value }))}
+                          onChange={(e) => handleFormChange('nom', e.target.value)}
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
                         />
                       </div>
@@ -476,7 +480,7 @@ const TeamManagement: React.FC = () => {
                       </label>
                       <select
                         value={form.niveau}
-                        onChange={(e) => setForm(prev => ({ ...prev, niveau: e.target.value as SuperAdminLevel }))}
+                        onChange={(e) => handleFormChange('niveau', e.target.value as SuperAdminLevel)}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
                       >
                         <option value="LEVEL_FRONTEND">Frontend</option>
@@ -506,9 +510,10 @@ const TeamManagement: React.FC = () => {
                       </label>
                       <textarea
                         value={form.note_interne}
-                        onChange={(e) => setForm(prev => ({ ...prev, note_interne: e.target.value }))}
-                        rows={2}
+                        onChange={(e) => handleFormChange('note_interne', e.target.value)}
+                        rows={3}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                        placeholder="Note optionnelle visible par l'équipe MASTER"
                       />
                     </div>
                   </div>

@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { 
-  ArrowLeft, 
-  Edit, 
-  School, 
-  MapPin, 
-  Phone, 
-  Mail, 
-  User, 
+import {
+  ArrowLeft,
+  Edit,
+  School,
+  MapPin,
+  Phone,
+  Mail,
+  User,
   Users,
   Calendar,
   Activity,
@@ -24,137 +24,16 @@ import {
   SuperAdminButton,
   SuperAdminBadge,
   SuperAdminStats
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 
-interface SchoolDetails {
-  id: number;
-  name: string;
-  code: string;
-  type: string;
-  address: string;
-  city: string;
-  province: string;
-  phone: string;
-  email: string;
-  website?: string;
-  status: 'active' | 'inactive' | 'pending';
-  description?: string;
-  createdAt: string;
-  lastActivity: string;
-  director: {
-    name: string;
-    email: string;
-    phone: string;
-    joinedAt: string;
-  };
-  stats: {
-    totalStudents: number;
-    totalTeachers: number;
-    totalStaff: number;
-    classrooms: number;
-    capacity: number;
-    occupancyRate: number;
-  };
-  recentActivity: Array<{
-    id: number;
-    type: 'enrollment' | 'payment' | 'event' | 'system';
-    description: string;
-    timestamp: string;
-    user?: string;
-  }>;
-  performance: {
-    monthlyGrowth: number;
-    satisfactionRate: number;
-    attendanceRate: number;
-    graduationRate: number;
-  };
-}
+import { useSchoolDetails } from '../../hooks/superadmin/useSchoolDetails';
+import type { SchoolDetails } from '../../hooks/superadmin/useSchoolDetails';
+import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 
 const SchoolDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [school, setSchool] = useState<SchoolDetails | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    // Simulation de chargement des données
-    const fetchSchoolDetails = async () => {
-      setLoading(true);
-      
-      // Mock data - en réalité, ceci viendrait d'une API
-      const mockSchool: SchoolDetails = {
-        id: parseInt(id || '1'),
-        name: 'École Primaire Saint-Joseph',
-        code: 'EPSJ001',
-        type: 'Primaire',
-        address: '123 Avenue de la Paix',
-        city: 'Kinshasa',
-        province: 'Kinshasa',
-        phone: '+243 81 234 5678',
-        email: 'contact@saintjoseph.cd',
-        website: 'https://www.saintjoseph.cd',
-        status: 'active',
-        description: 'École primaire catholique fondée en 1985, offrant un enseignement de qualité dans un environnement bienveillant.',
-        createdAt: '2023-01-15',
-        lastActivity: '2024-01-08',
-        director: {
-          name: 'Marie Kabila',
-          email: 'marie.kabila@saintjoseph.cd',
-          phone: '+243 81 234 5679',
-          joinedAt: '2022-09-01'
-        },
-        stats: {
-          totalStudents: 450,
-          totalTeachers: 25,
-          totalStaff: 8,
-          classrooms: 18,
-          capacity: 500,
-          occupancyRate: 90
-        },
-        recentActivity: [
-          {
-            id: 1,
-            type: 'enrollment',
-            description: 'Nouvelle inscription: Jean Mukendi (CP1)',
-            timestamp: '2024-01-08T10:30:00Z',
-            user: 'Secrétaire'
-          },
-          {
-            id: 2,
-            type: 'payment',
-            description: 'Paiement frais scolaires - 15 élèves',
-            timestamp: '2024-01-08T09:15:00Z',
-            user: 'Comptable'
-          },
-          {
-            id: 3,
-            type: 'event',
-            description: 'Réunion parents-enseignants programmée',
-            timestamp: '2024-01-07T16:45:00Z',
-            user: 'Directrice'
-          },
-          {
-            id: 4,
-            type: 'system',
-            description: 'Sauvegarde automatique des données',
-            timestamp: '2024-01-07T02:00:00Z'
-          }
-        ],
-        performance: {
-          monthlyGrowth: 8.5,
-          satisfactionRate: 92,
-          attendanceRate: 95,
-          graduationRate: 98
-        }
-      };
-
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      setSchool(mockSchool);
-      setLoading(false);
-    };
-
-    fetchSchoolDetails();
-  }, [id]);
+  const { school, loading, error, fetchSchool } = useSchoolDetails(id || '');
 
   const getStatusBadge = (status: SchoolDetails['status']) => {
     switch (status) {
@@ -219,9 +98,25 @@ const SchoolDetailsPage: React.FC = () => {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <LoadingSpinner className="h-12 w-12 text-blue-600 mx-auto" />
           <p className="mt-4 text-gray-600">Chargement des détails de l'école...</p>
         </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-12">
+        <h3 className="mt-2 text-sm font-medium text-red-600">Erreur de chargement</h3>
+        <p className="mt-1 text-sm text-gray-500">{error}</p>
+        <SuperAdminButton
+          variant="primary"
+          className="mt-4"
+          onClick={fetchSchool}
+        >
+          Réessayer
+        </SuperAdminButton>
       </div>
     );
   }
@@ -232,8 +127,8 @@ const SchoolDetailsPage: React.FC = () => {
         <School className="mx-auto h-12 w-12 text-gray-400" />
         <h3 className="mt-2 text-sm font-medium text-gray-900">École non trouvée</h3>
         <p className="mt-1 text-sm text-gray-500">L'école demandée n'existe pas.</p>
-        <SuperAdminButton 
-          variant="primary" 
+        <SuperAdminButton
+          variant="primary"
           className="mt-4"
           onClick={() => navigate('/superadmin/schools')}
         >
@@ -248,8 +143,8 @@ const SchoolDetailsPage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
-          <SuperAdminButton 
-            variant="outline" 
+          <SuperAdminButton
+            variant="outline"
             icon={ArrowLeft}
             onClick={() => navigate('/superadmin/schools')}
           >
@@ -280,27 +175,27 @@ const SchoolDetailsPage: React.FC = () => {
           title="Élèves Inscrits"
           value={school.stats.totalStudents}
           change={{ value: school.performance.monthlyGrowth, type: 'increase', period: 'ce mois' }}
-          icon={ Users }
+          icon={Users}
           variant="default"
         />
         <SuperAdminStats
           title="Enseignants"
           value={school.stats.totalTeachers}
-          icon={ User }
+          icon={User}
           variant="success"
         />
         <SuperAdminStats
           title="Taux d'Occupation"
           value={`${school.stats.occupancyRate}%`}
           change={{ value: 2.1, type: 'increase', period: 'ce trimestre' }}
-          icon={ BarChart3 }
+          icon={BarChart3}
           variant="info"
         />
         <SuperAdminStats
           title="Taux de Réussite"
           value={`${school.performance.graduationRate}%`}
           change={{ value: 1.2, type: 'increase', period: 'année dernière' }}
-          icon={ TrendingUp }
+          icon={TrendingUp}
           variant="warning"
         />
       </div>
@@ -316,29 +211,29 @@ const SchoolDetailsPage: React.FC = () => {
                   Informations Générales
                 </h2>
               </div>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <h3 className="text-sm font-medium text-gray-500 mb-2">Type d'école</h3>
                   <p className="text-gray-900 dark:text-white">{school.type}</p>
                 </div>
-                
+
                 <div>
                   <h3 className="text-sm font-medium text-gray-500 mb-2">Capacité maximale</h3>
                   <p className="text-gray-900 dark:text-white">{school.stats.capacity} élèves</p>
                 </div>
-                
+
                 <div>
                   <h3 className="text-sm font-medium text-gray-500 mb-2">Salles de classe</h3>
                   <p className="text-gray-900 dark:text-white">{school.stats.classrooms}</p>
                 </div>
-                
+
                 <div>
                   <h3 className="text-sm font-medium text-gray-500 mb-2">Personnel total</h3>
                   <p className="text-gray-900 dark:text-white">{school.stats.totalStaff + school.stats.totalTeachers}</p>
                 </div>
               </div>
-              
+
               {school.description && (
                 <div className="mt-6">
                   <h3 className="text-sm font-medium text-gray-500 mb-2">Description</h3>
@@ -357,7 +252,7 @@ const SchoolDetailsPage: React.FC = () => {
                   Localisation et Contact
                 </h2>
               </div>
-              
+
               <div className="space-y-4">
                 <div className="flex items-start space-x-3">
                   <MapPin className="w-6 h-6 text-gray-400 mt-0.5" />
@@ -366,27 +261,27 @@ const SchoolDetailsPage: React.FC = () => {
                     <p className="text-sm text-gray-500">{school.city}, {school.province}</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-center space-x-3">
                   <Phone className="w-6 h-6 text-gray-400" />
                   <a href={`tel:${school.phone}`} className="text-blue-600 hover:text-blue-800">
                     {school.phone}
                   </a>
                 </div>
-                
+
                 <div className="flex items-center space-x-3">
                   <Mail className="w-6 h-6 text-gray-400" />
                   <a href={`mailto:${school.email}`} className="text-blue-600 hover:text-blue-800">
                     {school.email}
                   </a>
                 </div>
-                
+
                 {school.website && (
                   <div className="flex items-center space-x-3">
                     <Globe className="w-6 h-6 text-gray-400" />
-                    <a 
-                      href={school.website} 
-                      target="_blank" 
+                    <a
+                      href={school.website}
+                      target="_blank"
                       rel="noopener noreferrer"
                       className="text-blue-600 hover:text-blue-800"
                     >
@@ -407,7 +302,7 @@ const SchoolDetailsPage: React.FC = () => {
                   Directeur de l'École
                 </h2>
               </div>
-              
+
               <div className="flex items-center space-x-4">
                 <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
                   <User className="w-6 h-6 text-white" />
@@ -448,7 +343,7 @@ const SchoolDetailsPage: React.FC = () => {
               <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
                 Indicateurs de Performance
               </h2>
-              
+
               <div className="space-y-4">
                 <div>
                   <div className="flex justify-between text-sm mb-1">
@@ -456,35 +351,35 @@ const SchoolDetailsPage: React.FC = () => {
                     <span className="font-medium">{school.performance.satisfactionRate}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div 
-                      className="bg-green-500 h-2 rounded-full" 
-                      style={{width: `${school.performance.satisfactionRate}%`}}
+                    <div
+                      className="bg-green-500 h-2 rounded-full"
+                      style={{ width: `${school.performance.satisfactionRate}%` }}
                     ></div>
                   </div>
                 </div>
-                
+
                 <div>
                   <div className="flex justify-between text-sm mb-1">
                     <span className="text-gray-600">Assiduité</span>
                     <span className="font-medium">{school.performance.attendanceRate}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div 
-                      className="bg-blue-500 h-2 rounded-full" 
-                      style={{width: `${school.performance.attendanceRate}%`}}
+                    <div
+                      className="bg-blue-500 h-2 rounded-full"
+                      style={{ width: `${school.performance.attendanceRate}%` }}
                     ></div>
                   </div>
                 </div>
-                
+
                 <div>
                   <div className="flex justify-between text-sm mb-1">
                     <span className="text-gray-600">Réussite</span>
                     <span className="font-medium">{school.performance.graduationRate}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div 
-                      className="bg-purple-500 h-2 rounded-full" 
-                      style={{width: `${school.performance.graduationRate}%`}}
+                    <div
+                      className="bg-purple-500 h-2 rounded-full"
+                      style={{ width: `${school.performance.graduationRate}%` }}
                     ></div>
                   </div>
                 </div>
@@ -498,7 +393,7 @@ const SchoolDetailsPage: React.FC = () => {
               <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
                 Activité Récente
               </h2>
-              
+
               <div className="space-y-4">
                 {school.recentActivity.map((activity) => (
                   <div key={activity.id} className="flex items-start space-x-3">

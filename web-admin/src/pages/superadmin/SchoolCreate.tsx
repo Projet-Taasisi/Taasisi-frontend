@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  ArrowLeft, 
-  Save, 
-  School, 
-  MapPin, 
-  Phone, 
-  Mail, 
-  User, 
+import {
+  ArrowLeft,
+  Save,
+  School,
+  MapPin,
+  Phone,
+  Mail,
+  User,
   Building,
   FileText,
   AlertCircle
@@ -16,7 +16,9 @@ import {
   SuperAdminCard,
   SuperAdminButton,
   SuperAdminInput
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
+import { useNotifications } from '../../hooks/useNotifications';
+import { apiClient } from '../../api';
 
 interface SchoolFormData {
   name: string;
@@ -25,11 +27,11 @@ interface SchoolFormData {
   address: string;
   city: string;
   province: string;
-  postalCode: string;
+  postalCode?: string; // Optional
   phone: string;
   email: string;
-  website: string;
-  description: string;
+  website?: string; // Optional
+  description?: string; // Optional
   director: {
     firstName: string;
     lastName: string;
@@ -47,7 +49,8 @@ const SchoolCreate: React.FC = () => {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  
+  const { showSuccess, showError } = useNotifications();
+
   const [formData, setFormData] = useState<SchoolFormData>({
     name: '',
     code: '',
@@ -105,7 +108,7 @@ const SchoolCreate: React.FC = () => {
         setErrors(prev => ({ ...prev, [field]: '' }));
       }
     }
-    
+
   };
 
   const handleSubmit = async () => {
@@ -133,21 +136,33 @@ const SchoolCreate: React.FC = () => {
     }
 
     setErrors(newErrors);
-    
+
     if (Object.keys(newErrors).length > 0) {
       return;
     }
 
     setIsSubmitting(true);
-    
+
     try {
-      // Simulation d'appel API
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Redirection vers la liste des écoles
+      // Map frontend fields to backend French fields
+      const backendPayload = {
+        nom: formData.name,
+        code: formData.code,
+        type: 'generale' as const, // Default type, backend uses French enum
+        adresse: formData.address,
+        ville: formData.city,
+        province: formData.province,
+        telephone: formData.phone,
+        email: formData.email,
+      };
+
+      const response = await apiClient.post('/api/school/api/ecoles/', backendPayload);
+      showSuccess('Succès', `L'école ${response.data.nom} a été créée avec succès.`);
       navigate('/superadmin/ecoles');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Erreur lors de la création:', error);
+      const errorMessage = error.response?.data?.detail || error.message || 'Une erreur inconnue est survenue.';
+      showError('Erreur', `Échec de la création de l'école: ${errorMessage}`);
     } finally {
       setIsSubmitting(false);
     }
@@ -158,8 +173,8 @@ const SchoolCreate: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
-          <SuperAdminButton 
-            variant="outline" 
+          <SuperAdminButton
+            variant="outline"
             icon={ArrowLeft}
             onClick={() => navigate('/superadmin/ecoles')}
           >
@@ -187,7 +202,7 @@ const SchoolCreate: React.FC = () => {
                 Informations Générales
               </h2>
             </div>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <SuperAdminInput
                 label="Nom de l'école *"
@@ -196,7 +211,7 @@ const SchoolCreate: React.FC = () => {
                 error={errors.name}
                 placeholder="Ex: École Primaire Saint-Joseph"
               />
-              
+
               <SuperAdminInput
                 label="Code de l'école *"
                 value={formData.code}
@@ -204,7 +219,7 @@ const SchoolCreate: React.FC = () => {
                 error={errors.code}
                 placeholder="Ex: EPSJ001"
               />
-              
+
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                   Type d'école *
@@ -220,7 +235,7 @@ const SchoolCreate: React.FC = () => {
                   <option value="superieur">Supérieur</option>
                 </select>
               </div>
-              
+
               <SuperAdminInput
                 label="Site web"
                 value={formData.website}
@@ -228,7 +243,7 @@ const SchoolCreate: React.FC = () => {
                 placeholder="https://www.ecole.cd"
               />
             </div>
-            
+
             <div className="mt-6">
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Description
@@ -253,7 +268,7 @@ const SchoolCreate: React.FC = () => {
                 Localisation
               </h2>
             </div>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="md:col-span-2">
                 <SuperAdminInput
@@ -264,7 +279,7 @@ const SchoolCreate: React.FC = () => {
                   placeholder="123 Avenue de la Paix"
                 />
               </div>
-              
+
               <SuperAdminInput
                 label="Ville *"
                 value={formData.city}
@@ -272,7 +287,7 @@ const SchoolCreate: React.FC = () => {
                 error={errors.city}
                 placeholder="Kinshasa"
               />
-              
+
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                   Province *
@@ -280,9 +295,8 @@ const SchoolCreate: React.FC = () => {
                 <select
                   value={formData.province}
                   onChange={(e) => handleInputChange('province', e.target.value)}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                    errors.province ? 'border-red-300' : 'border-gray-300'
-                  }`}
+                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.province ? 'border-red-300' : 'border-gray-300'
+                    }`}
                 >
                   <option value="">Sélectionner une province</option>
                   {provinces.map(province => (
@@ -296,7 +310,7 @@ const SchoolCreate: React.FC = () => {
                   </p>
                 )}
               </div>
-              
+
               <SuperAdminInput
                 label="Code postal"
                 value={formData.postalCode}
@@ -316,7 +330,7 @@ const SchoolCreate: React.FC = () => {
                 Informations de Contact
               </h2>
             </div>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <SuperAdminInput
                 label="Téléphone *"
@@ -324,9 +338,9 @@ const SchoolCreate: React.FC = () => {
                 onChange={(e) => handleInputChange('phone', e.target.value)}
                 error={errors.phone}
                 placeholder="+243 81 234 5678"
-                icon={ Phone }
+                icon={Phone}
               />
-              
+
               <SuperAdminInput
                 label="Email *"
                 type="email"
@@ -334,7 +348,7 @@ const SchoolCreate: React.FC = () => {
                 onChange={(e) => handleInputChange('email', e.target.value)}
                 error={errors.email}
                 placeholder="contact@ecole.cd"
-                icon={ Mail }
+                icon={Mail}
               />
             </div>
           </div>
@@ -349,7 +363,7 @@ const SchoolCreate: React.FC = () => {
                 Directeur de l'École
               </h2>
             </div>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <SuperAdminInput
                 label="Prénom *"
@@ -358,7 +372,7 @@ const SchoolCreate: React.FC = () => {
                 error={errors['director.firstName']}
                 placeholder="Marie"
               />
-              
+
               <SuperAdminInput
                 label="Nom *"
                 value={formData.director.lastName}
@@ -366,7 +380,7 @@ const SchoolCreate: React.FC = () => {
                 error={errors['director.lastName']}
                 placeholder="Kabila"
               />
-              
+
               <SuperAdminInput
                 label="Email *"
                 type="email"
@@ -374,16 +388,16 @@ const SchoolCreate: React.FC = () => {
                 onChange={(e) => handleInputChange('director.email', e.target.value)}
                 error={errors['director.email']}
                 placeholder="marie.kabila@ecole.cd"
-                icon={ Mail }
+                icon={Mail}
               />
-              
+
               <SuperAdminInput
                 label="Téléphone *"
                 value={formData.director.phone}
                 onChange={(e) => handleInputChange('director.phone', e.target.value)}
                 error={errors['director.phone']}
                 placeholder="+243 81 234 5678"
-                icon={ Phone }
+                icon={Phone}
               />
             </div>
           </div>
@@ -398,7 +412,7 @@ const SchoolCreate: React.FC = () => {
                 Capacités de l'École
               </h2>
             </div>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <SuperAdminInput
                 label="Nombre max d'élèves *"
@@ -408,7 +422,7 @@ const SchoolCreate: React.FC = () => {
                 error={errors['capacity.maxStudents']}
                 placeholder="500"
               />
-              
+
               <SuperAdminInput
                 label="Nombre max d'enseignants *"
                 type="number"
@@ -417,7 +431,7 @@ const SchoolCreate: React.FC = () => {
                 error={errors['capacity.maxTeachers']}
                 placeholder="30"
               />
-              
+
               <SuperAdminInput
                 label="Nombre de salles de classe *"
                 type="number"
@@ -438,7 +452,7 @@ const SchoolCreate: React.FC = () => {
           >
             Annuler
           </SuperAdminButton>
-          
+
           <SuperAdminButton
             variant="primary"
             loading={isSubmitting}

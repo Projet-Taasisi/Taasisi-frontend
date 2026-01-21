@@ -26,7 +26,7 @@ import {
   SuperAdminStats,
   SuperAdminRefreshButton,
   SuperAdminAlert
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 
 interface SystemMetrics {
   cpu: {

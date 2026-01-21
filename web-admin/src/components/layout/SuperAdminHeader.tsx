@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  Search, 
-  Bell, 
-  Clock, 
-  AlertTriangle, 
-  CheckCircle, 
+import {
+  Search,
+  Bell,
+  Clock,
+  AlertTriangle,
+  CheckCircle,
   X,
   Crown,
   ChevronDown,
@@ -20,7 +20,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { RoleSwitcher } from '../ui/RoleSwitcher';
 import { clsx } from 'clsx';
-import { ThemeToggleButton } from '../ui/SuperAdmin';
+import { ThemeToggleButton } from '../ui/superadmin';
 
 interface SuperAdminHeaderProps {
   onMenuClick?: () => void;
@@ -76,14 +76,14 @@ const mockNotifications: SystemNotification[] = [
   }
 ];
 
-const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({ 
+const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
   onMenuClick,
-  sidebarCollapsed, 
-  onToggleSidebar 
+  sidebarCollapsed,
+  onToggleSidebar
 }) => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  
+
   const handleLogout = async () => {
     try {
       await logout();
@@ -100,7 +100,7 @@ const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
   const unreadCount = notifications.filter(n => !n.read).length;
 
   const markAsRead = (notificationId: string) => {
-    setNotifications(prev => 
+    setNotifications(prev =>
       prev.map(n => n.id === notificationId ? { ...n, read: true } : n)
     );
   };
@@ -127,7 +127,7 @@ const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
     const diff = now.getTime() - timestamp.getTime();
     const minutes = Math.floor(diff / (1000 * 60));
     const hours = Math.floor(diff / (1000 * 60 * 60));
-    
+
     if (minutes < 1) return 'À l\'instant';
     if (minutes < 60) return `Il y a ${minutes}min`;
     if (hours < 24) return `Il y a ${hours}h`;
@@ -140,7 +140,7 @@ const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
         {/* Left Section */}
         <div className="flex items-center space-x-4">
           {/* Menu Toggle Button */}
-          <button 
+          <button
             onClick={onMenuClick || onToggleSidebar}
             className="lg:hidden p-2 rounded-lg text-text-secondary hover:bg-surface-variant transition-colors"
           >
@@ -178,7 +178,7 @@ const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
         <div className="flex items-center space-x-4">
           {/* Role Switcher */}
           <RoleSwitcher />
-          
+
           {/* Theme Toggle */}
           <ThemeToggleButton variant="compact" />
 
@@ -308,7 +308,7 @@ const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
               </div>
               <div className="flex items-center justify-center w-10 h-10 bg-primary rounded-full">
                 <span className="text-sm font-semibold text-white">
-                        {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
+                  {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
                 </span>
               </div>
               <ChevronDown className="w-4 h-4 text-text-muted" />
@@ -321,7 +321,7 @@ const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
                   <div className="flex items-center space-x-3">
                     <div className="flex items-center justify-center w-12 h-12 bg-primary rounded-full">
                       <span className="text-base font-semibold text-white">
-                              {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
+                        {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
                       </span>
                     </div>
                     <div>

@@ -5,8 +5,8 @@ import type { User, UserRoleType } from "../types/auth";
 // Configuration
 // ============================================================================
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8001";
-const AUTH_API_URL = `${API_BASE_URL}/api/auth`;
+const API_BASE_URL = import.meta.env.VITE_GATEWAY_URL || import.meta.env.VITE_API_URL || "http://localhost:8000";
+const AUTH_API_URL = `${API_BASE_URL}/api/auth`; // Utilisez /api/auth pour le gateway
 
 // Mode démo pour le développement sans backend
 const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
@@ -62,17 +62,17 @@ const authApiClient = axios.create({
   },
 });
 
-// Intercepteur pour ajouter le token aux requêtes
+// Intercepteur pour ajouter le token et le tenant aux requêtes
 authApiClient.interceptors.request.use((config) => {
   const token = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
 
-  const tenantId = localStorage.getItem(STORAGE_KEYS.TENANT_ID);
-  if (tenantId) {
-    config.headers["X-Tenant-ID"] = tenantId;
-  }
+  // IMPORTANT: X-Tenant-ID est requis pour l'authentification
+  // Utiliser le tenant stocké ou 'public' par défaut
+  const tenantId = localStorage.getItem(STORAGE_KEYS.TENANT_ID) || "public";
+  config.headers["X-Tenant-ID"] = tenantId;
 
   return config;
 });
@@ -259,7 +259,7 @@ export class AuthService {
     try {
       const response: AxiosResponse<any> = await authApiClient.get("/me"); // Le préfixe /api/auth est déjà dans la baseUrl
       const backendUser = response.data;
-      
+
       // Mapper les champs si nécessaire (le backend renvoie souvent utilisateur: { ... })
       const userData = backendUser.utilisateur || backendUser;
       const user = this.mapBackendUserToFrontend(userData);

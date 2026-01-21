@@ -20,7 +20,7 @@ import {
   SuperAdminStats,
   SuperAdminBadge,
   SuperAdminRefreshButton
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 
 const GlobalDashboard: React.FC = () => {
   const navigate = useNavigate();

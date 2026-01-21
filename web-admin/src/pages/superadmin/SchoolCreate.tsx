@@ -21,7 +21,6 @@ import {
   User,
   CreditCard,
   CheckCircle,
-  Loader2,
   Mail,
   AlertTriangle
 } from 'lucide-react';
@@ -109,7 +108,6 @@ const SchoolCreate: React.FC = () => {
   
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<SubmitSuccess | null>(null);
 
   // Types d'écoles disponibles
@@ -206,7 +204,6 @@ const SchoolCreate: React.FC = () => {
     }
 
     setIsSubmitting(true);
-    setSubmitError(null);
 
     try {
       // Construire les données pour l'API
@@ -237,10 +234,13 @@ const SchoolCreate: React.FC = () => {
       
       showSuccess('Succès', `L'école ${response.ecole.nom} a été créée.`);
 
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Erreur création école:', err);
-      const msg = err.response?.data?.detail || 'Erreur lors de la création de l\'école. Veuillez réessayer.';
-      setSubmitError(msg);
+      let msg = 'Erreur lors de la création de l\'école. Veuillez réessayer.';
+      if (err instanceof Error && 'response' in err) {
+        const axiosErr = err as { response?: { data?: { detail?: string } } };
+        msg = axiosErr.response?.data?.detail || msg;
+      }
       showError('Erreur', msg);
     } finally {
       setIsSubmitting(false);

@@ -37,7 +37,6 @@ import {
   SuperAdminInput,
   SuperAdminStats
 } from '../../components/ui/SuperAdmin';
-import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { useNotifications } from '../../hooks/useNotifications';
 
 // Composants SuperAdmin
@@ -98,13 +97,13 @@ const SchoolsManagement: React.FC = () => {
     ecole: null,
   });
 
-  const { showSuccess, showError } = useNotifications();
+  const { showSuccess } = useNotifications();
 
   // =============================================================================
   // CHARGEMENT DES DONNÉES
   // =============================================================================
 
-  const fetchEcoles = async () => {
+  const fetchEcoles = React.useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -123,11 +122,11 @@ const SchoolsManagement: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters]);
 
   useEffect(() => {
     fetchEcoles();
-  }, [filters]);
+  }, [fetchEcoles]);
 
   // =============================================================================
   // STATISTIQUES

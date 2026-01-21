@@ -1,7 +1,7 @@
 import React from 'react';
 import { TrendingUp, TrendingDown, Users, BookOpen, Award, AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/Card';
-import { Progress } from '../ui/progress';
+import { Progress } from '../ui/Progress';
 import { Badge } from '../ui/Badge';
 
 interface GradeStats {

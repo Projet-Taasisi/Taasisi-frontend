@@ -31,8 +31,7 @@ import {
   CreditCard,
   Ban,
   RotateCcw,
-  Loader2,
-  Globe
+  Loader2
 } from 'lucide-react';
 import {
   SuperAdminCard,

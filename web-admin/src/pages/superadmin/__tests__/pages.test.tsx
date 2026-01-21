@@ -8,6 +8,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { BrowserRouter } from 'react-router-dom';
+import { NotificationProvider } from '../../../contexts/NotificationContext';
 
 // Mock des services
 vi.mock('../../services/EcoleService', () => ({
@@ -51,7 +52,9 @@ vi.mock('react-router-dom', async () => {
 const renderWithRouter = (component: React.ReactNode) => {
   return render(
     <BrowserRouter>
-      {component}
+      <NotificationProvider>
+        {component}
+      </NotificationProvider>
     </BrowserRouter>
   );
 };

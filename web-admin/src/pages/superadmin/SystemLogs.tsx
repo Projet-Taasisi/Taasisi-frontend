@@ -22,7 +22,7 @@ import {
   SuperAdminRefreshButton,
   SuperAdminStats,
   SuperAdminInput
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 
 interface LogEntry {
   id: string;

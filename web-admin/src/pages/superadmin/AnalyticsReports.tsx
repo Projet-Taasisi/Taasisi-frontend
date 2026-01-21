@@ -18,7 +18,7 @@ import {
   SuperAdminBadge,
   SuperAdminStats,
   SuperAdminRefreshButton
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 
 interface AnalyticsData {
   performance: {

@@ -16,7 +16,7 @@ import {
   SuperAdminCard,
   SuperAdminButton,
   SuperAdminInput
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 import { useNotifications } from '../../hooks/useNotifications';
 import { apiClient } from '../../api';
 

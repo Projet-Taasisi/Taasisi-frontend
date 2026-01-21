@@ -12,6 +12,7 @@ export interface School {
   province: string;
   phone: string;
   email: string;
+  website?: string;
   status: 'active' | 'inactive' | 'pending';
   totalStudents: number;
   totalTeachers: number;

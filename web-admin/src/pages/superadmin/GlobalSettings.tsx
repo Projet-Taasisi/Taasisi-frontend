@@ -12,7 +12,7 @@ import {
   SuperAdminButton,
   SuperAdminInput,
   SuperAdminAlert
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 
 interface GlobalConfig {
   general: {

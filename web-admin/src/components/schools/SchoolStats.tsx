@@ -12,7 +12,7 @@ import {
   Building
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/Card';
-import { Progress } from '../ui/Progress';
+import { Progress } from '../ui/progress';
 import { Badge } from '../ui/Badge';
 
 interface SchoolData {

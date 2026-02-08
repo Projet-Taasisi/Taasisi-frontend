@@ -1,4 +1,3 @@
-import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
@@ -12,6 +11,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 // Layout components
 import { LoadingSpinner } from './components/ui/LoadingSpinner';
 import { NotificationContainer } from './components/ui/NotificationContainer';
+import { OfflineBanner } from './components/ui/OfflineBanner';
 import RoleBasedNavigator from './components/auth/RoleBasedNavigator';
 
 // Pages
@@ -42,8 +42,9 @@ function App() {
             <ThemeProvider>
               <AuthProvider>
                 <Router>
+                  <OfflineBanner />
                   <RoleBasedNavigator>
-                    <div className="App min-h-screen bg-gray-50 dark:bg-gray-900">
+                    <div className="App min-h-screen bg-gray-50 dark:bg-gray-900 pt-0">
                       <Routes>
                         {/* Login Page */}
                         <Route path="/login" element={<LoginPage />} />
@@ -51,15 +52,7 @@ function App() {
                         {/* Root redirect - sera géré par RoleBasedNavigator */}
                         <Route path="/" element={<Navigate to="/login" replace />} />
                       
-                      {/* Test Simple Route */}
-                      <Route 
-                        path="/test-simple" 
-                        element={
-                          <Suspense fallback={<LoadingSpinner size="lg" text="Chargement test..." />}>
-                            {React.createElement(React.lazy(() => import('./pages/admin-ecole/dashboard/TestSimple')))}
-                          </Suspense>
-                        } 
-                      />
+
                       
                       {/* SuperAdmin Routes */}
                       <Route 

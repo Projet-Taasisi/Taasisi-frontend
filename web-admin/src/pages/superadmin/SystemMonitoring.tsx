@@ -27,52 +27,8 @@ import {
   SuperAdminRefreshButton,
   SuperAdminAlert
 } from '../../components/ui/superadmin';
-
-interface SystemMetrics {
-  cpu: {
-    usage: number;
-    cores: number;
-    temperature: number;
-    status: 'healthy' | 'warning' | 'critical';
-  };
-  memory: {
-    used: number;
-    total: number;
-    percentage: number;
-    status: 'healthy' | 'warning' | 'critical';
-  };
-  storage: {
-    used: number;
-    total: number;
-    percentage: number;
-    status: 'healthy' | 'warning' | 'critical';
-  };
-  network: {
-    inbound: number;
-    outbound: number;
-    latency: number;
-    status: 'healthy' | 'warning' | 'critical';
-  };
-}
-
-interface ServiceStatus {
-  id: string;
-  name: string;
-  status: 'online' | 'offline' | 'degraded';
-  uptime: number;
-  responseTime: number;
-  lastCheck: string;
-  url?: string;
-}
-
-interface SystemAlert {
-  id: string;
-  type: 'error' | 'warning' | 'info';
-  title: string;
-  message: string;
-  timestamp: string;
-  resolved: boolean;
-}
+import MonitoringService from '../../services/MonitoringService';
+import type { SystemMetrics, ServiceStatus, SystemAlert } from '../../types/monitoring';
 
 const SystemMonitoring: React.FC = () => {
   const [metrics, setMetrics] = useState<SystemMetrics | null>(null);
@@ -81,147 +37,95 @@ const SystemMonitoring: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(true);
+  const [globalStats, setGlobalStats] = useState({
+    connectedUsers: 0,
+    uptime: 0,
+    securityIncidents: 0,
+    avgResponseTime: 0
+  });
 
   useEffect(() => {
     fetchSystemData();
     
-    // Auto-refresh every 30 seconds
-    let interval: NodeJS.Timeout;
-    if (autoRefresh) {
-      interval = setInterval(fetchSystemData, 30000);
-    }
-    
+    // Connexion WebSocket pour le temps réel
+    console.log("Activation du temps réel sur SystemMonitoring...");
+    const socket = MonitoringService.connectLive((data) => {
+      // Mapper les données vers les états locaux
+      if (data.system) {
+        const perfData = MonitoringService.mapUnifiedToPerformance(data);
+        setMetrics({
+          cpu: {
+            usage: perfData.cpu.usage,
+            cores: perfData.cpu.cores,
+            temperature: perfData.cpu.temperature,
+            status: perfData.cpu.usage > 80 ? 'critical' : perfData.cpu.usage > 60 ? 'warning' : 'healthy'
+          },
+          memory: {
+            used: perfData.memory.used,
+            total: perfData.memory.total,
+            percentage: perfData.memory.percentage,
+            status: perfData.memory.percentage > 85 ? 'critical' : perfData.memory.percentage > 70 ? 'warning' : 'healthy'
+          },
+          storage: {
+            used: perfData.disk.used,
+            total: perfData.disk.total,
+            percentage: perfData.disk.percentage,
+            status: perfData.disk.percentage > 90 ? 'critical' : perfData.disk.percentage > 75 ? 'warning' : 'healthy'
+          },
+          network: {
+            inbound: perfData.network.inbound,
+            outbound: perfData.network.outbound,
+            latency: perfData.network.latency,
+            status: perfData.network.latency > 500 ? 'critical' : perfData.network.latency > 200 ? 'warning' : 'healthy'
+          }
+        });
+      }
+
+      if (data.services) {
+        setServices(data.services as ServiceStatus[]);
+      }
+
+      if (data.business) {
+        const bus = data.business as any;
+        setGlobalStats(prev => ({
+          ...prev,
+          connectedUsers: bus.active_users || prev.connectedUsers,
+          avgResponseTime: (data.system as any)?.latency_avg_ms || prev.avgResponseTime
+        }));
+      }
+    });
+
     return () => {
-      if (interval) clearInterval(interval);
+      if (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING) {
+        socket.close();
+      }
     };
-  }, [autoRefresh]);
+  }, []);
 
   const fetchSystemData = async () => {
     if (!loading) setRefreshing(true);
     
-    // Mock data - simulation d'appels API de monitoring
-    const mockMetrics: SystemMetrics = {
-      cpu: {
-        usage: Math.floor(Math.random() * 40) + 20, // 20-60%
-        cores: 8,
-        temperature: Math.floor(Math.random() * 20) + 45, // 45-65°C
-        status: 'healthy'
-      },
-      memory: {
-        used: 12.4,
-        total: 32,
-        percentage: 38.75,
-        status: 'healthy'
-      },
-      storage: {
-        used: 450,
-        total: 1000,
-        percentage: 45,
-        status: 'healthy'
-      },
-      network: {
-        inbound: Math.floor(Math.random() * 100) + 50,
-        outbound: Math.floor(Math.random() * 80) + 30,
-        latency: Math.floor(Math.random() * 10) + 5,
-        status: 'healthy'
-      }
-    };
-
-    const mockServices: ServiceStatus[] = [
-      {
-        id: 'api-gateway',
-        name: 'API Gateway',
-        status: 'online',
-        uptime: 99.98,
-        responseTime: 45,
-        lastCheck: new Date().toISOString(),
-        url: 'https://api.eduempower.cd'
-      },
-      {
-        id: 'database',
-        name: 'Base de Données',
-        status: 'online',
-        uptime: 99.95,
-        responseTime: 12,
-        lastCheck: new Date().toISOString()
-      },
-      {
-        id: 'auth-service',
-        name: 'Service d\'Authentification',
-        status: 'online',
-        uptime: 99.99,
-        responseTime: 23,
-        lastCheck: new Date().toISOString()
-      },
-      {
-        id: 'file-storage',
-        name: 'Stockage de Fichiers',
-        status: 'degraded',
-        uptime: 98.5,
-        responseTime: 156,
-        lastCheck: new Date().toISOString()
-      },
-      {
-        id: 'email-service',
-        name: 'Service Email',
-        status: 'online',
-        uptime: 99.7,
-        responseTime: 89,
-        lastCheck: new Date().toISOString()
-      },
-      {
-        id: 'backup-service',
-        name: 'Service de Sauvegarde',
-        status: 'offline',
-        uptime: 0,
-        responseTime: 0,
-        lastCheck: new Date(Date.now() - 300000).toISOString() // 5 minutes ago
-      }
-    ];
-
-    const mockAlerts: SystemAlert[] = [
-      {
-        id: '1',
-        type: 'warning',
-        title: 'Service de Stockage Dégradé',
-        message: 'Le temps de réponse du service de stockage est élevé (156ms)',
-        timestamp: new Date(Date.now() - 600000).toISOString(), // 10 minutes ago
-        resolved: false
-      },
-      {
-        id: '2',
-        type: 'error',
-        title: 'Service de Sauvegarde Hors Ligne',
-        message: 'Le service de sauvegarde automatique ne répond plus depuis 5 minutes',
-        timestamp: new Date(Date.now() - 300000).toISOString(), // 5 minutes ago
-        resolved: false
-      },
-      {
-        id: '3',
-        type: 'info',
-        title: 'Maintenance Programmée',
-        message: 'Maintenance de la base de données prévue demain à 02:00 UTC',
-        timestamp: new Date(Date.now() - 3600000).toISOString(), // 1 hour ago
-        resolved: false
-      }
-    ];
-
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    setMetrics(mockMetrics);
-    setServices(mockServices);
-    setAlerts(mockAlerts);
-    setLoading(false);
-    setRefreshing(false);
+    try {
+      const metricsData = await MonitoringService.getMetrics();
+      const servicesData = await MonitoringService.getServices();
+      const alertsData = await MonitoringService.getAlerts();
+      const globalStatsData = await MonitoringService.getGlobalStats();
+      
+      setMetrics(metricsData);
+      setServices(servicesData || []);
+      setAlerts(alertsData || []);
+      if (globalStatsData) setGlobalStats(globalStatsData);
+    } catch (error) {
+      console.error("Erreur lors de la récupération des données de monitoring:", error);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   };
-
 
   const handleRefresh = () => {
     fetchSystemData();
   };
-
-
-
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -243,8 +147,15 @@ const SystemMonitoring: React.FC = () => {
     return `${uptime.toFixed(2)}%`;
   };
 
-  const formatBytes = (bytes: number) => {
-    return `${bytes.toFixed(1)} GB`;
+  const formatMBtoGB = (mb: number) => {
+    if (mb > 1024) {
+      return `${(mb / 1024).toFixed(1)} GB`;
+    }
+    return `${mb.toFixed(0)} MB`;
+  };
+
+  const formatGB = (gb: number) => {
+    return `${gb.toFixed(1)} GB`;
   };
 
   const formatDateTime = (dateString: string) => {
@@ -306,9 +217,9 @@ const SystemMonitoring: React.FC = () => {
       </div>
 
       {/* Alertes actives */}
-      {alerts.filter(alert => !alert.resolved).length > 0 && (
+      {(alerts || []).filter(alert => !alert.resolved).length > 0 && (
         <div className="space-y-3">
-          {alerts.filter(alert => !alert.resolved).map(alert => (
+          {(alerts || []).filter(alert => !alert.resolved).map(alert => (
             <SuperAdminAlert key={alert.id} variant={alert.type}>
               <div className="flex items-start justify-between">
                 <div>
@@ -333,31 +244,31 @@ const SystemMonitoring: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <SuperAdminStats
             title="CPU"
-            value={`${metrics.cpu.usage}%`}
+            value={`${metrics.cpu?.usage || 0}%`}
             icon={ Cpu }
             variant="default"
-            subtitle={`${metrics.cpu.cores} cœurs • ${metrics.cpu.temperature}°C`}
+            subtitle={`${metrics.cpu?.cores || 0} cœurs • ${metrics.cpu?.temperature || 0}°C`}
           />
           <SuperAdminStats
             title="Mémoire"
-            value={`${metrics.memory.percentage.toFixed(1)}%`}
+            value={`${(metrics.memory?.percentage || 0).toFixed(1)}%`}
             icon={ MemoryStick }
             variant="info"
-            subtitle={`${formatBytes(metrics.memory.used)} / ${formatBytes(metrics.memory.total)}`}
+            subtitle={`${formatMBtoGB(metrics.memory?.used || 0)} / ${formatMBtoGB(metrics.memory?.total || 0)}`}
           />
           <SuperAdminStats
             title="Stockage"
-            value={`${metrics.storage.percentage}%`}
+            value={`${metrics.storage?.percentage || 0}%`}
             icon={ HardDrive }
             variant="warning"
-            subtitle={`${formatBytes(metrics.storage.used)} / ${formatBytes(metrics.storage.total)}`}
+            subtitle={`${formatGB(metrics.storage?.used || 0)} / ${formatGB(metrics.storage?.total || 0)}`}
           />
           <SuperAdminStats
             title="Réseau"
-            value={`${metrics.network.latency}ms`}
+            value={`${metrics.network?.latency || 0}ms`}
             icon={ Wifi }
             variant="success"
-            subtitle={`↓${metrics.network.inbound} MB/s ↑${metrics.network.outbound} MB/s`}
+            subtitle={`↓${metrics.network?.inbound || 0} MB/s ↑${metrics.network?.outbound || 0} MB/s`}
           />
         </div>
       )}
@@ -373,7 +284,7 @@ const SystemMonitoring: React.FC = () => {
               </h2>
               <div className="flex items-center space-x-2">
                 <span className="text-sm text-gray-500">
-                  {services.filter(s => s.status === 'online').length}/{services.length} en ligne
+                  {(services || []).filter(s => s?.status === 'online').length}/{(services || []).length} en ligne
                 </span>
               </div>
             </div>
@@ -424,15 +335,15 @@ const SystemMonitoring: React.FC = () => {
                 <div>
                   <div className="flex justify-between text-sm mb-2">
                     <span className="text-gray-600">Utilisation CPU</span>
-                    <span className="font-medium">{metrics.cpu.usage}%</span>
+                    <span className="font-medium">{metrics.cpu?.usage || 0}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">
                     <div 
                       className={`h-2 rounded-full transition-all duration-300 ${
-                        metrics.cpu.usage > 80 ? 'bg-red-500' :
-                        metrics.cpu.usage > 60 ? 'bg-yellow-500' : 'bg-green-500'
+                        (metrics.cpu?.usage || 0) > 80 ? 'bg-red-500' :
+                        (metrics.cpu?.usage || 0) > 60 ? 'bg-yellow-500' : 'bg-green-500'
                       }`}
-                      style={{width: `${metrics.cpu.usage}%`}}
+                      style={{width: `${metrics.cpu?.usage || 0}%`}}
                     ></div>
                   </div>
                 </div>
@@ -440,15 +351,15 @@ const SystemMonitoring: React.FC = () => {
                 <div>
                   <div className="flex justify-between text-sm mb-2">
                     <span className="text-gray-600">Utilisation Mémoire</span>
-                    <span className="font-medium">{metrics.memory.percentage.toFixed(1)}%</span>
+                    <span className="font-medium">{(metrics.memory?.percentage || 0).toFixed(1)}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">
                     <div 
                       className={`h-2 rounded-full transition-all duration-300 ${
-                        metrics.memory.percentage > 80 ? 'bg-red-500' :
-                        metrics.memory.percentage > 60 ? 'bg-yellow-500' : 'bg-blue-500'
+                        (metrics.memory?.percentage || 0) > 80 ? 'bg-red-500' :
+                        (metrics.memory?.percentage || 0) > 60 ? 'bg-yellow-500' : 'bg-blue-500'
                       }`}
-                      style={{width: `${metrics.memory.percentage}%`}}
+                      style={{width: `${metrics.memory?.percentage || 0}%`}}
                     ></div>
                   </div>
                 </div>
@@ -456,15 +367,15 @@ const SystemMonitoring: React.FC = () => {
                 <div>
                   <div className="flex justify-between text-sm mb-2">
                     <span className="text-gray-600">Utilisation Stockage</span>
-                    <span className="font-medium">{metrics.storage.percentage}%</span>
+                    <span className="font-medium">{metrics.storage?.percentage || 0}%</span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">
                     <div 
                       className={`h-2 rounded-full transition-all duration-300 ${
-                        metrics.storage.percentage > 80 ? 'bg-red-500' :
-                        metrics.storage.percentage > 60 ? 'bg-yellow-500' : 'bg-purple-500'
+                        (metrics.storage?.percentage || 0) > 80 ? 'bg-red-500' :
+                        (metrics.storage?.percentage || 0) > 60 ? 'bg-yellow-500' : 'bg-purple-500'
                       }`}
-                      style={{width: `${metrics.storage.percentage}%`}}
+                      style={{width: `${metrics.storage?.percentage || 0}%`}}
                     ></div>
                   </div>
                 </div>
@@ -480,7 +391,7 @@ const SystemMonitoring: React.FC = () => {
                         <span className="font-medium text-blue-600">Entrant</span>
                       </div>
                       <div className="text-lg font-bold text-blue-700">
-                        {metrics.network.inbound} MB/s
+                        {metrics.network?.inbound || 0} MB/s
                       </div>
                     </div>
                     <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded">
@@ -489,7 +400,7 @@ const SystemMonitoring: React.FC = () => {
                         <span className="font-medium text-green-600">Sortant</span>
                       </div>
                       <div className="text-lg font-bold text-green-700">
-                        {metrics.network.outbound} MB/s
+                        {metrics.network?.outbound || 0} MB/s
                       </div>
                     </div>
                   </div>
@@ -513,7 +424,7 @@ const SystemMonitoring: React.FC = () => {
               <div className="w-16 h-16 mx-auto mb-3 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
                 <Users className="w-8 h-8 text-white" />
               </div>
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">1,247</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-white">{globalStats.connectedUsers.toLocaleString()}</div>
               <div className="text-sm text-gray-600">Utilisateurs Connectés</div>
             </div>
             
@@ -521,7 +432,7 @@ const SystemMonitoring: React.FC = () => {
               <div className="w-16 h-16 mx-auto mb-3 bg-gradient-to-r from-green-500 to-green-600 rounded-full flex items-center justify-center">
                 <Zap className="w-8 h-8 text-white" />
               </div>
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">99.9%</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-white">{globalStats.uptime.toFixed(1)}%</div>
               <div className="text-sm text-gray-600">Disponibilité</div>
             </div>
             
@@ -529,7 +440,7 @@ const SystemMonitoring: React.FC = () => {
               <div className="w-16 h-16 mx-auto mb-3 bg-gradient-to-r from-purple-500 to-purple-600 rounded-full flex items-center justify-center">
                 <Shield className="w-8 h-8 text-white" />
               </div>
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">0</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-white">{globalStats.securityIncidents}</div>
               <div className="text-sm text-gray-600">Incidents Sécurité</div>
             </div>
             
@@ -537,7 +448,7 @@ const SystemMonitoring: React.FC = () => {
               <div className="w-16 h-16 mx-auto mb-3 bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-full flex items-center justify-center">
                 <Activity className="w-8 h-8 text-white" />
               </div>
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">45ms</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-white">{globalStats.avgResponseTime}ms</div>
               <div className="text-sm text-gray-600">Temps Réponse Moyen</div>
             </div>
           </div>

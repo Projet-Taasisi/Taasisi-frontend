@@ -23,27 +23,9 @@ import {
   SuperAdminStats,
   SuperAdminInput
 } from '../../components/ui/superadmin';
+import MonitoringService from '../../services/MonitoringService';
+import type { LogEntry, LogStats, LogFilters } from '../../types/monitoring';
 
-interface LogEntry {
-  id: string;
-  timestamp: string;
-  level: 'error' | 'warning' | 'info' | 'debug';
-  service: string;
-  message: string;
-  details?: string;
-  userId?: string;
-  ip?: string;
-  userAgent?: string;
-}
-
-interface LogStats {
-  totalLogs: number;
-  errorCount: number;
-  warningCount: number;
-  infoCount: number;
-  debugCount: number;
-  last24Hours: number;
-}
 
 const SystemLogs: React.FC = () => {
   const [logs, setLogs] = useState<LogEntry[]>([]);
@@ -58,116 +40,83 @@ const SystemLogs: React.FC = () => {
 
   useEffect(() => {
     fetchLogs();
+
+    // Connexion WebSocket pour les logs en temps réel
+    console.log("Activation du streaming de logs en temps réel...");
+    const socket = MonitoringService.connectLogsLive((newLog) => {
+      setLogs(prevLogs => [newLog, ...prevLogs].slice(0, 500)); // Garder 500 max
+      
+      // Mise à jour simplifiée des stats
+      setStats(prev => {
+        if (!prev) return null;
+        return {
+          ...prev,
+          totalLogs: prev.totalLogs + 1,
+          last24Hours: prev.last24Hours + 1,
+          errorCount: newLog.level === 'error' ? prev.errorCount + 1 : prev.errorCount,
+          warningCount: newLog.level === 'warning' ? prev.warningCount + 1 : prev.warningCount,
+          infoCount: newLog.level === 'info' ? prev.infoCount + 1 : prev.infoCount,
+          debugCount: newLog.level === 'debug' ? prev.debugCount + 1 : prev.debugCount,
+        };
+      });
+    });
+
+    return () => {
+      if (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING) {
+        socket.close();
+      }
+    };
   }, [levelFilter, serviceFilter, dateFilter]);
 
-  const fetchLogs = async () => {
-    setLoading(true);
+  const fetchLogs = async (isSilent = false) => {
+    if (!isSilent) setLoading(true);
     
-    // Mock data - simulation d'appels API de logs
-    const mockStats: LogStats = {
-      totalLogs: 15847,
-      errorCount: 23,
-      warningCount: 156,
-      infoCount: 12456,
-      debugCount: 3212,
-      last24Hours: 2847
-    };
+    try {
+      // Construire les filtres pour l'API
+      const filters: LogFilters = {
+        level: levelFilter,
+        service: serviceFilter,
+        search: searchTerm || undefined,
+      };
 
-    const mockLogs: LogEntry[] = [
-      {
-        id: '1',
-        timestamp: new Date().toISOString(),
-        level: 'error',
-        service: 'API Gateway',
-        message: 'Échec de connexion à la base de données',
-        details: 'Connection timeout after 30 seconds. Database server may be overloaded.',
-        ip: '192.168.1.100',
-        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-      },
-      {
-        id: '2',
-        timestamp: new Date(Date.now() - 300000).toISOString(),
-        level: 'warning',
-        service: 'Auth Service',
-        message: 'Tentative de connexion avec mot de passe incorrect',
-        userId: 'user123@example.com',
-        ip: '203.0.113.45',
-        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_7_1 like Mac OS X)'
-      },
-      {
-        id: '3',
-        timestamp: new Date(Date.now() - 600000).toISOString(),
-        level: 'info',
-        service: 'Student Management',
-        message: 'Nouvel élève inscrit avec succès',
-        details: 'Student ID: STU-2024-001, School: École Primaire Saint-Joseph',
-        userId: 'admin@saintjoseph.cd',
-        ip: '192.168.1.50'
-      },
-      {
-        id: '4',
-        timestamp: new Date(Date.now() - 900000).toISOString(),
-        level: 'error',
-        service: 'File Storage',
-        message: 'Échec du téléchargement de fichier',
-        details: 'File size exceeds maximum limit of 10MB. File: document.pdf (15.2MB)',
-        userId: 'teacher@lasagesse.cd',
-        ip: '10.0.0.25'
-      },
-      {
-        id: '5',
-        timestamp: new Date(Date.now() - 1200000).toISOString(),
-        level: 'warning',
-        service: 'Email Service',
-        message: 'Limite de taux d\'envoi d\'emails atteinte',
-        details: 'Rate limit: 100 emails/hour exceeded. Throttling enabled.',
-        ip: '192.168.1.10'
-      },
-      {
-        id: '6',
-        timestamp: new Date(Date.now() - 1500000).toISOString(),
-        level: 'info',
-        service: 'Backup Service',
-        message: 'Sauvegarde automatique terminée avec succès',
-        details: 'Backup size: 2.3GB, Duration: 45 minutes, Location: /backups/2024-01-08/'
-      },
-      {
-        id: '7',
-        timestamp: new Date(Date.now() - 1800000).toISOString(),
-        level: 'debug',
-        service: 'API Gateway',
-        message: 'Cache invalidation triggered',
-        details: 'Cache keys cleared: user_sessions, school_data, permissions'
-      },
-      {
-        id: '8',
-        timestamp: new Date(Date.now() - 2100000).toISOString(),
-        level: 'info',
-        service: 'Payment Service',
-        message: 'Paiement traité avec succès',
-        details: 'Transaction ID: TXN-2024-001234, Amount: 50000 CDF, School: Complexe Scolaire La Sagesse',
-        userId: 'comptable@lasagesse.cd',
-        ip: '192.168.1.75'
+      // Calculer les dates selon le filtre
+      if (dateFilter === 'today') {
+        filters.dateFrom = new Date().toISOString().split('T')[0];
+      } else if (dateFilter === 'week') {
+        const weekAgo = new Date();
+        weekAgo.setDate(weekAgo.getDate() - 7);
+        filters.dateFrom = weekAgo.toISOString().split('T')[0];
+      } else if (dateFilter === 'month') {
+        const monthAgo = new Date();
+        monthAgo.setMonth(monthAgo.getMonth() - 1);
+        filters.dateFrom = monthAgo.toISOString().split('T')[0];
       }
-    ];
 
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    setStats(mockStats);
-    setLogs(mockLogs);
-    setLoading(false);
-    setRefreshing(false);
+      // Appel API réel via MonitoringService
+      const data = await MonitoringService.getLogs(filters);
+      
+      setStats(data?.stats || null);
+      setLogs(data?.logs || []);
+    } catch (error) {
+      console.error("Erreur lors de la récupération des logs:", error);
+      // En cas d'erreur, on garde les données précédentes ou on vide
+      setLogs([]);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   };
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    await fetchLogs();
+    await fetchLogs(true); // Rafraîchissement silencieux
   };
 
-  const filteredLogs = logs.filter(log => {
+  const filteredLogs = (logs || []).filter(log => {
+    if (!log) return false;
     const matchesSearch = 
-      log.message.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      log.service.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (log.message || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (log.service || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (log.details && log.details.toLowerCase().includes(searchTerm.toLowerCase()));
     
     const matchesLevel = levelFilter === 'all' || log.level === levelFilter;
@@ -205,9 +154,15 @@ const SystemLogs: React.FC = () => {
   };
 
   const getServiceIcon = (service: string) => {
-    if (service.includes('API')) return <Server className="w-5 h-5" />;
-    if (service.includes('Database') || service.includes('Base')) return <Database className="w-5 h-5" />;
-    if (service.includes('Auth')) return <Shield className="w-5 h-5" />;
+    if (!service) return <Activity className="w-5 h-5" />;
+    const s = service.toLowerCase();
+    if (s.includes('gateway') || s.includes('api')) return <Server className="w-5 h-5" />;
+    if (s.includes('auth')) return <Shield className="w-5 h-5" />;
+    if (s.includes('school') || s.includes('student')) return <User className="w-5 h-5" />;
+    if (s.includes('reporting')) return <FileText className="w-5 h-5" />;
+    if (s.includes('grading')) return <CheckCircle className="w-5 h-5" />;
+    if (s.includes('attendance')) return <Clock className="w-5 h-5" />;
+    if (s.includes('schedule')) return <Database className="w-5 h-5" />;
     return <Activity className="w-5 h-5" />;
   };
 
@@ -250,17 +205,17 @@ const SystemLogs: React.FC = () => {
     }));
     
     const csv = [
-      ['Timestamp', 'Level', 'Service', 'Message', 'Details', 'User ID', 'IP'],
+      ['Date', 'Niveau', 'Service', 'Message', 'Détails', 'Utilisateur', 'IP'],
       ...data.map(row => [
         row.timestamp,
-        row.level,
+        row.level.toUpperCase(),
         row.service,
-        row.message,
-        row.details,
-        row.userId,
-        row.ip
+        row.message.replace(/,/g, ';'), // Éviter les problèmes de délimiteur
+        (row.details || '').replace(/,/g, ';'),
+        row.userId || 'Système',
+        row.ip || '-'
       ])
-    ].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+    ].map(row => row.join(',')).join('\n');
     
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
@@ -379,16 +334,16 @@ const SystemLogs: React.FC = () => {
               <select
                 value={serviceFilter}
                 onChange={(e) => setServiceFilter(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-700 dark:text-white"
               >
                 <option value="all">Tous les services</option>
-                <option value="API Gateway">API Gateway</option>
-                <option value="Auth Service">Auth Service</option>
-                <option value="Student Management">Student Management</option>
-                <option value="File Storage">File Storage</option>
-                <option value="Email Service">Email Service</option>
-                <option value="Backup Service">Backup Service</option>
-                <option value="Payment Service">Payment Service</option>
+                <option value="gateway">API Gateway</option>
+                <option value="auth-service">Service d'Authentification</option>
+                <option value="school-service">Service Scolaire</option>
+                <option value="reporting-service">Service de Rapports</option>
+                <option value="grading-service">Service de Notes</option>
+                <option value="attendance-service">Service de Présences</option>
+                <option value="schedule-service">Service d'Emploi du Temps</option>
               </select>
               
               <select

@@ -6,8 +6,8 @@
 
 import axios, { type AxiosResponse } from 'axios';
 
-// Configuration de l'API - Utilise le Gateway (8000) pour SuperAdmin
-const API_BASE_URL = import.meta.env.VITE_GATEWAY_URL || import.meta.env.VITE_API_URL || 'http://localhost:8000';
+// Configuration de l'API - Utilise le chemin relatif pour passer par le proxy Vite en dev
+const API_BASE_URL = import.meta.env.VITE_GATEWAY_URL || import.meta.env.VITE_API_URL || '';
 const SUPERADMIN_API_URL = `${API_BASE_URL}/api/superadmin`;
 
 // ============================================

@@ -21,6 +21,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import { RoleSwitcher } from '../ui/RoleSwitcher';
 import { clsx } from 'clsx';
 import { ThemeToggleButton } from '../ui/superadmin';
+import { ProfileModal } from '../modals/ProfileModal';
+import { SecurityModal } from '../modals/SecurityModal';
+import { PreferencesModal } from '../modals/PreferencesModal';
 
 interface SuperAdminHeaderProps {
   onMenuClick?: () => void;
@@ -96,6 +99,12 @@ const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [notifications, setNotifications] = useState(mockNotifications);
+  
+  // Modal states
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [showSecurityModal, setShowSecurityModal] = useState(false);
+  const [showPreferencesModal, setShowPreferencesModal] = useState(false);
+
 
   const unreadCount = notifications.filter(n => !n.read).length;
 
@@ -345,7 +354,7 @@ const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
                   <button
                     onClick={() => {
                       setShowProfileMenu(false);
-                      navigate('/superadmin/profil');
+                      setShowProfileModal(true);
                     }}
                     className="w-full flex items-center space-x-3 px-4 py-2 text-left hover:bg-surface-variant transition-colors"
                   >
@@ -356,7 +365,7 @@ const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
                   <button
                     onClick={() => {
                       setShowProfileMenu(false);
-                      navigate('/superadmin/profil/securite');
+                      setShowSecurityModal(true);
                     }}
                     className="w-full flex items-center space-x-3 px-4 py-2 text-left hover:bg-surface-variant transition-colors"
                   >
@@ -367,7 +376,7 @@ const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
                   <button
                     onClick={() => {
                       setShowProfileMenu(false);
-                      navigate('/superadmin/profil/preferences');
+                      setShowPreferencesModal(true);
                     }}
                     className="w-full flex items-center space-x-3 px-4 py-2 text-left hover:bg-surface-variant transition-colors"
                   >
@@ -393,6 +402,11 @@ const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
           </div>
         </div>
       </div>
+      
+      {/* Modals */}
+      <ProfileModal isOpen={showProfileModal} onClose={() => setShowProfileModal(false)} />
+      <SecurityModal isOpen={showSecurityModal} onClose={() => setShowSecurityModal(false)} />
+      <PreferencesModal isOpen={showPreferencesModal} onClose={() => setShowPreferencesModal(false)} />
     </header>
   );
 };

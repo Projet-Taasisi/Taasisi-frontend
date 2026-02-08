@@ -1,16 +1,29 @@
+/**
+ * 🏫 SCHOOL CREATE - Création d'une nouvelle école (Provisioning)
+ * 
+ * Formulaire de création d'école adapté au contexte RDC :
+ * - Sélection des 26 provinces
+ * - Validation téléphone +243
+ * - Sélection du pack d'abonnement
+ * - Appel API backend pour provisioning complet
+ * 
+ * @author Taasisi Team
+ * @version 2.0.0 - Refactorisé pour backend SuperAdmin
+ */
+
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   Save,
   School,
-  MapPin,
-  Phone,
-  Mail,
-  User,
   Building,
-  FileText,
-  AlertCircle
+  User,
+  CreditCard,
+  CheckCircle,
+  Loader2,
+  Mail,
+  AlertTriangle
 } from 'lucide-react';
 import {
   SuperAdminCard,
@@ -18,162 +31,306 @@ import {
   SuperAdminInput
 } from '../../components/ui/superadmin';
 import { useNotifications } from '../../hooks/useNotifications';
-import { apiClient } from '../../api';
 
-interface SchoolFormData {
-  name: string;
-  code: string;
-  type: 'primaire' | 'secondaire' | 'superieur' | 'maternelle';
-  address: string;
-  city: string;
-  province: string;
-  postalCode?: string; // Optional
-  phone: string;
-  email: string;
-  website?: string; // Optional
-  description?: string; // Optional
-  director: {
-    firstName: string;
-    lastName: string;
+// Nouveaux composants SuperAdmin RDC
+import {
+  ProvinceSelect,
+  PackSelect,
+  PhoneInputRDC,
+  PACKS_CONFIG
+} from '../../components/superadmin';
+import type {
+  ProvinceRDC,
+  PackAbonnement,
+  TypeEcole,
+  EcoleCreateInput
+} from '../../types/superadmin';
+
+// Service API
+import { EcoleService } from '../../services/EcoleService';
+
+// =============================================================================
+// TYPES
+// =============================================================================
+
+interface FormState {
+  // École
+  nom: string;
+  province: ProvinceRDC | '';
+  ville: string;
+  adresse: string;
+  type_ecole: TypeEcole;
+
+  // Admin
+  admin: {
+    prenom: string;
+    nom: string;
     email: string;
-    phone: string;
+    telephone: string;
   };
-  capacity: {
-    maxStudents: number;
-    maxTeachers: number;
-    classrooms: number;
-  };
+
+  // Abonnement
+  pack: PackAbonnement | '';
 }
+
+interface FormErrors {
+  [key: string]: string;
+}
+
+interface SubmitSuccess {
+  ecole_nom: string;
+  admin_email: string;
+  mot_de_passe: string;
+}
+
+// =============================================================================
+// COMPOSANT
+// =============================================================================
 
 const SchoolCreate: React.FC = () => {
   const navigate = useNavigate();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
   const { showSuccess, showError } = useNotifications();
 
-  const [formData, setFormData] = useState<SchoolFormData>({
-    name: '',
-    code: '',
-    type: 'primaire',
-    address: '',
-    city: '',
+  // États
+  const [formData, setFormData] = useState<FormState>({
+    nom: '',
     province: '',
-    postalCode: '',
-    phone: '',
-    email: '',
-    website: '',
-    description: '',
-    director: {
-      firstName: '',
-      lastName: '',
+    ville: '',
+    adresse: '',
+    type_ecole: 'secondaire',
+    admin: {
+      prenom: '',
+      nom: '',
       email: '',
-      phone: ''
+      telephone: '+243',
     },
-    capacity: {
-      maxStudents: 0,
-      maxTeachers: 0,
-      classrooms: 0
-    }
+    pack: '',
   });
 
-  const provinces = [
-    'Kinshasa', 'Kongo Central', 'Kwango', 'Kwilu', 'Mai-Ndombe',
-    'Kasaï', 'Kasaï Central', 'Kasaï Oriental', 'Lomami', 'Sankuru',
-    'Maniema', 'Sud-Kivu', 'Nord-Kivu', 'Ituri', 'Haut-Uélé', 'Bas-Uélé',
-    'Tshopo', 'Mongala', 'Nord-Ubangi', 'Sud-Ubangi', 'Équateur',
-    'Tshuapa', 'Haut-Katanga', 'Lualaba', 'Haut-Lomami', 'Tanganyika'
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState<SubmitSuccess | null>(null);
+
+  // Types d'écoles disponibles
+  const typesEcole: { value: TypeEcole; label: string }[] = [
+    { value: 'maternelle', label: 'Maternelle' },
+    { value: 'primaire', label: 'Primaire' },
+    { value: 'secondaire', label: 'Secondaire' },
+    { value: 'technique', label: 'Technique/Professionnel' },
+    { value: 'universitaire', label: 'Universitaire/Supérieur' },
   ];
 
-  const handleInputChange = (field: string, value: string | number) => {
-    if (field.includes('.')) {
-      const [parent, child] = field.split('.');
+  /**
+   * Met à jour un champ du formulaire
+   */
+  const handleChange = (field: string, value: string) => {
+    if (field.startsWith('admin.')) {
+      const adminField = field.replace('admin.', '');
       setFormData(prev => ({
         ...prev,
-        [parent]: {
-          ...(prev[parent as keyof SchoolFormData] as object),
-          [child]: value
-        }
+        admin: { ...prev.admin, [adminField]: value },
       }));
-      // Clear error when user starts typing
-      if (errors[field]) {
-        setErrors(prev => ({ ...prev, [field]: '' }));
-      }
     } else {
-      setFormData(prev => ({
-        ...prev,
-        [field]: value
-      }));
-      // Clear error when user starts typing
-      if (errors[field]) {
-        setErrors(prev => ({ ...prev, [field]: '' }));
-      }
+      setFormData(prev => ({ ...prev, [field]: value }));
     }
 
+    // Effacer l'erreur du champ
+    if (errors[field]) {
+      setErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[field];
+        return newErrors;
+      });
+    }
   };
 
-  const handleSubmit = async () => {
-    const newErrors: Record<string, string> = {};
+  /**
+   * Valide le formulaire
+   */
+  const validateForm = (): boolean => {
+    const newErrors: FormErrors = {};
 
-    // Validation des champs requis
-    if (!formData.name.trim()) newErrors.name = 'Le nom de l\'école est requis';
-    if (!formData.code.trim()) newErrors.code = 'Le code de l\'école est requis';
-    if (!formData.address.trim()) newErrors.address = 'L\'adresse est requise';
-    if (!formData.city.trim()) newErrors.city = 'La ville est requise';
-    if (!formData.phone.trim()) newErrors.phone = 'Le téléphone est requis';
-    if (!formData.email.trim()) newErrors.email = 'L\'email est requis';
-    if (!formData.director.firstName.trim()) newErrors['director.firstName'] = 'Le prénom du directeur est requis';
-    if (!formData.director.lastName.trim()) newErrors['director.lastName'] = 'Le nom du directeur est requis';
-    if (!formData.director.email.trim()) newErrors['director.email'] = 'L\'email du directeur est requis';
-    if (!formData.director.phone.trim()) newErrors['director.phone'] = 'Le téléphone du directeur est requis';
-
-    // Validation des emails
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (formData.email && !emailRegex.test(formData.email)) {
-      newErrors.email = 'Format d\'email invalide';
+    // Validation école
+    if (!formData.nom.trim()) {
+      newErrors.nom = 'Le nom de l\'école est requis';
+    } else if (formData.nom.length < 3) {
+      newErrors.nom = 'Le nom doit contenir au moins 3 caractères';
     }
-    if (formData.director.email && !emailRegex.test(formData.director.email)) {
-      newErrors['director.email'] = 'Format d\'email invalide';
+
+    if (!formData.province) {
+      newErrors.province = 'La province est requise';
+    }
+
+    if (!formData.ville.trim()) {
+      newErrors.ville = 'La ville est requise';
+    }
+
+    // Validation admin
+    if (!formData.admin.prenom.trim()) {
+      newErrors['admin.prenom'] = 'Le prénom est requis';
+    }
+
+    if (!formData.admin.nom.trim()) {
+      newErrors['admin.nom'] = 'Le nom est requis';
+    }
+
+    if (!formData.admin.email.trim()) {
+      newErrors['admin.email'] = 'L\'email est requis';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.admin.email)) {
+      newErrors['admin.email'] = 'Format d\'email invalide';
+    }
+
+    if (!formData.admin.telephone || formData.admin.telephone.length < 13) {
+      newErrors['admin.telephone'] = 'Le numéro de téléphone est incomplet';
+    } else if (!/^\+243[0-9]{9}$/.test(formData.admin.telephone.replace(/\s/g, ''))) {
+      newErrors['admin.telephone'] = 'Format invalide (+243 suivi de 9 chiffres)';
+    }
+
+    // Validation abonnement
+    if (!formData.pack) {
+      newErrors.pack = 'Veuillez sélectionner un pack';
     }
 
     setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
-    if (Object.keys(newErrors).length > 0) {
+  /**
+   * Soumet le formulaire
+   */
+  const handleSubmit = async () => {
+    if (!validateForm()) {
+      showError('Erreur', 'Veuillez corriger les erreurs dans le formulaire.');
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      // Map frontend fields to backend French fields
-      const backendPayload = {
-        nom: formData.name,
-        code: formData.code,
-        type: 'generale' as const, // Default type, backend uses French enum
-        adresse: formData.address,
-        ville: formData.city,
-        province: formData.province,
-        telephone: formData.phone,
-        email: formData.email,
+      // Construire les données pour l'API
+      const createData: EcoleCreateInput = {
+        nom: formData.nom.trim(),
+        province: formData.province as ProvinceRDC,
+        ville: formData.ville.trim(),
+        adresse: formData.adresse.trim() || undefined,
+        type_ecole: formData.type_ecole,
+        admin: {
+          prenom: formData.admin.prenom.trim(),
+          nom: formData.admin.nom.trim(),
+          email: formData.admin.email.trim().toLowerCase(),
+          telephone: formData.admin.telephone.replace(/\s/g, ''),
+        },
+        pack: formData.pack as PackAbonnement,
       };
 
-      const response = await apiClient.post('/api/school/api/ecoles/', backendPayload);
-      showSuccess('Succès', `L'école ${response.data.nom} a été créée avec succès.`);
-      navigate('/superadmin/ecoles');
-    } catch (error: unknown) {
-      console.error('Erreur lors de la création:', error);
-      let errorMessage = 'Une erreur inconnue est survenue.';
-      if (error instanceof Error) {
-        errorMessage = error.message;
-        if ('response' in error) {
-          const axiosErr = error as { response?: { data?: { detail?: string } } };
-          errorMessage = axiosErr.response?.data?.detail || errorMessage;
-        }
+      // Appel API
+      const response = await EcoleService.create(createData);
+
+      // Succès - afficher le mot de passe temporaire
+      setSubmitSuccess({
+        ecole_nom: response.ecole.nom,
+        admin_email: response.admin.email,
+        mot_de_passe: response.admin.mot_de_passe_temporaire_hash,
+      });
+
+      showSuccess('Succès', `L'école ${response.ecole.nom} a été créée.`);
+
+    } catch (err: unknown) {
+      console.error('Erreur création école:', err);
+      let msg = 'Erreur lors de la création de l\'école. Veuillez réessayer.';
+      if (err instanceof Error && 'response' in err) {
+        const axiosErr = err as { response?: { data?: { detail?: string } } };
+        msg = axiosErr.response?.data?.detail || msg;
       }
-      showError('Erreur', `Échec de la création de l'école: ${errorMessage}`);
+      showError('Erreur', msg);
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  // =============================================================================
+  // RENDER - Succès
+  // =============================================================================
+
+  if (submitSuccess) {
+    return (
+      <div className="max-w-2xl mx-auto">
+        <SuperAdminCard>
+          <div className="p-8 text-center">
+            <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-6">
+              <CheckCircle className="h-8 w-8 text-green-600" />
+            </div>
+
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">
+              École créée avec succès !
+            </h2>
+            <p className="text-gray-600 mb-6">
+              L'école <strong>{submitSuccess.ecole_nom}</strong> a été créée et les notifications ont été envoyées.
+            </p>
+
+            {/* Informations de connexion */}
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6 text-left">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-medium text-amber-800 mb-2">
+                    Informations de connexion (à noter !)
+                  </p>
+                  <div className="space-y-2 text-sm text-amber-700">
+                    <p>
+                      <span className="font-medium">Email admin :</span>{' '}
+                      <code className="bg-amber-100 px-1 py-0.5 rounded">
+                        {submitSuccess.admin_email}
+                      </code>
+                    </p>
+                    <p>
+                      <span className="font-medium">Mot de passe temporaire :</span>{' '}
+                      <code className="bg-amber-100 px-2 py-1 rounded font-mono text-lg">
+                        {submitSuccess.mot_de_passe}
+                      </code>
+                    </p>
+                  </div>
+                  <p className="mt-2 text-xs text-amber-600">
+                    L'admin devra changer ce mot de passe à la première connexion.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-center gap-4">
+              <SuperAdminButton
+                variant="outline"
+                onClick={() => {
+                  setSubmitSuccess(null);
+                  setFormData({
+                    nom: '',
+                    province: '',
+                    ville: '',
+                    adresse: '',
+                    type_ecole: 'secondaire',
+                    admin: { prenom: '', nom: '', email: '', telephone: '+243' },
+                    pack: '',
+                  });
+                }}
+              >
+                Créer une autre école
+              </SuperAdminButton>
+              <SuperAdminButton
+                variant="primary"
+                onClick={() => navigate('/superadmin/ecoles')}
+              >
+                Voir la liste des écoles
+              </SuperAdminButton>
+            </div>
+          </div>
+        </SuperAdminCard>
+      </div>
+    );
+  }
+
+  // =============================================================================
+  // RENDER - Formulaire
+  // =============================================================================
 
   return (
     <div className="space-y-6">
@@ -193,280 +350,202 @@ const SchoolCreate: React.FC = () => {
               Créer une Nouvelle École
             </h1>
             <p className="text-gray-600 dark:text-gray-400 mt-2">
-              Ajoutez une nouvelle école au réseau EduEmpower
+              Provisioning complet avec création de l'admin et notifications
             </p>
           </div>
         </div>
       </div>
 
       <div className="space-y-6">
-        {/* Informations générales */}
+        {/* Section 1: Informations de l'école */}
         <SuperAdminCard>
           <div className="p-6">
             <div className="flex items-center mb-6">
               <Building className="w-5 h-5 mr-2 text-blue-600" />
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                Informations Générales
+                Informations de l'École
               </h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Nom */}
               <SuperAdminInput
-                label="Nom de l'école *"
-                value={formData.name}
-                onChange={(e) => handleInputChange('name', e.target.value)}
-                error={errors.name}
-                placeholder="Ex: École Primaire Saint-Joseph"
+                label="Nom de l'école"
+                value={formData.nom}
+                onChange={(e) => handleChange('nom', e.target.value)}
+                error={errors.nom}
+                placeholder="Ex: Lycée Lumumba"
+                required
               />
 
-              <SuperAdminInput
-                label="Code de l'école *"
-                value={formData.code}
-                onChange={(e) => handleInputChange('code', e.target.value.toUpperCase())}
-                error={errors.code}
-                placeholder="Ex: EPSJ001"
-              />
-
+              {/* Type */}
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Type d'école *
+                  Type d'école <span className="text-red-500">*</span>
                 </label>
                 <select
-                  value={formData.type}
-                  onChange={(e) => handleInputChange('type', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  value={formData.type_ecole}
+                  onChange={(e) => handleChange('type_ecole', e.target.value)}
+                  className="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800"
                 >
-                  <option value="maternelle">Maternelle</option>
-                  <option value="primaire">Primaire</option>
-                  <option value="secondaire">Secondaire</option>
-                  <option value="superieur">Supérieur</option>
-                </select>
-              </div>
-
-              <SuperAdminInput
-                label="Site web"
-                value={formData.website}
-                onChange={(e) => handleInputChange('website', e.target.value)}
-                placeholder="https://www.ecole.cd"
-              />
-            </div>
-
-            <div className="mt-6">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Description
-              </label>
-              <textarea
-                value={formData.description}
-                onChange={(e) => handleInputChange('description', e.target.value)}
-                rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Description de l'école..."
-              />
-            </div>
-          </div>
-        </SuperAdminCard>
-
-        {/* Localisation */}
-        <SuperAdminCard>
-          <div className="p-6">
-            <div className="flex items-center mb-6">
-              <MapPin className="w-5 h-5 mr-2 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                Localisation
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="md:col-span-2">
-                <SuperAdminInput
-                  label="Adresse *"
-                  value={formData.address}
-                  onChange={(e) => handleInputChange('address', e.target.value)}
-                  error={errors.address}
-                  placeholder="123 Avenue de la Paix"
-                />
-              </div>
-
-              <SuperAdminInput
-                label="Ville *"
-                value={formData.city}
-                onChange={(e) => handleInputChange('city', e.target.value)}
-                error={errors.city}
-                placeholder="Kinshasa"
-              />
-
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Province *
-                </label>
-                <select
-                  value={formData.province}
-                  onChange={(e) => handleInputChange('province', e.target.value)}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.province ? 'border-red-300' : 'border-gray-300'
-                    }`}
-                >
-                  <option value="">Sélectionner une province</option>
-                  {provinces.map(province => (
-                    <option key={province} value={province}>{province}</option>
+                  {typesEcole.map(type => (
+                    <option key={type.value} value={type.value}>
+                      {type.label}
+                    </option>
                   ))}
                 </select>
-                {errors.province && (
-                  <p className="text-sm text-red-600 flex items-center">
-                    <AlertCircle className="w-5 h-5 mr-1" />
-                    {errors.province}
-                  </p>
-                )}
               </div>
 
-              <SuperAdminInput
-                label="Code postal"
-                value={formData.postalCode}
-                onChange={(e) => handleInputChange('postalCode', e.target.value)}
-                placeholder="12345"
+              {/* Province - Nouveau composant */}
+              <ProvinceSelect
+                value={formData.province}
+                onChange={(value) => handleChange('province', value)}
+                required
+                error={errors.province}
               />
+
+              {/* Ville */}
+              <SuperAdminInput
+                label="Ville"
+                value={formData.ville}
+                onChange={(e) => handleChange('ville', e.target.value)}
+                error={errors.ville}
+                placeholder="Ex: Kinshasa"
+                required
+              />
+
+              {/* Adresse (optionnel) */}
+              <div className="md:col-span-2">
+                <SuperAdminInput
+                  label="Adresse complète"
+                  value={formData.adresse}
+                  onChange={(e) => handleChange('adresse', e.target.value)}
+                  placeholder="Ex: 123 Avenue de la Paix, Commune de Gombe"
+                />
+              </div>
             </div>
           </div>
         </SuperAdminCard>
 
-        {/* Contact */}
-        <SuperAdminCard>
-          <div className="p-6">
-            <div className="flex items-center mb-6">
-              <Phone className="w-5 h-5 mr-2 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                Informations de Contact
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <SuperAdminInput
-                label="Téléphone *"
-                value={formData.phone}
-                onChange={(e) => handleInputChange('phone', e.target.value)}
-                error={errors.phone}
-                placeholder="+243 81 234 5678"
-                icon={Phone}
-              />
-
-              <SuperAdminInput
-                label="Email *"
-                type="email"
-                value={formData.email}
-                onChange={(e) => handleInputChange('email', e.target.value)}
-                error={errors.email}
-                placeholder="contact@ecole.cd"
-                icon={Mail}
-              />
-            </div>
-          </div>
-        </SuperAdminCard>
-
-        {/* Directeur */}
+        {/* Section 2: Administrateur de l'école */}
         <SuperAdminCard>
           <div className="p-6">
             <div className="flex items-center mb-6">
               <User className="w-5 h-5 mr-2 text-blue-600" />
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                Directeur de l'École
+                Administrateur de l'École
               </h2>
             </div>
+            <p className="text-sm text-gray-500 mb-6">
+              Un compte sera créé pour cet administrateur avec un mot de passe temporaire.
+              Les identifiants seront envoyés par SMS et Email.
+            </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Prénom */}
               <SuperAdminInput
-                label="Prénom *"
-                value={formData.director.firstName}
-                onChange={(e) => handleInputChange('director.firstName', e.target.value)}
-                error={errors['director.firstName']}
-                placeholder="Marie"
+                label="Prénom"
+                value={formData.admin.prenom}
+                onChange={(e) => handleChange('admin.prenom', e.target.value)}
+                error={errors['admin.prenom']}
+                placeholder="Ex: Jean"
+                required
               />
 
+              {/* Nom */}
               <SuperAdminInput
-                label="Nom *"
-                value={formData.director.lastName}
-                onChange={(e) => handleInputChange('director.lastName', e.target.value)}
-                error={errors['director.lastName']}
-                placeholder="Kabila"
+                label="Nom"
+                value={formData.admin.nom}
+                onChange={(e) => handleChange('admin.nom', e.target.value)}
+                error={errors['admin.nom']}
+                placeholder="Ex: Mukendi"
+                required
               />
 
+              {/* Email */}
               <SuperAdminInput
-                label="Email *"
+                label="Email"
                 type="email"
-                value={formData.director.email}
-                onChange={(e) => handleInputChange('director.email', e.target.value)}
-                error={errors['director.email']}
-                placeholder="marie.kabila@ecole.cd"
+                value={formData.admin.email}
+                onChange={(e) => handleChange('admin.email', e.target.value)}
+                error={errors['admin.email']}
+                placeholder="admin@ecole.cd"
                 icon={Mail}
+                required
               />
 
-              <SuperAdminInput
-                label="Téléphone *"
-                value={formData.director.phone}
-                onChange={(e) => handleInputChange('director.phone', e.target.value)}
-                error={errors['director.phone']}
-                placeholder="+243 81 234 5678"
-                icon={Phone}
+              {/* Téléphone - Nouveau composant */}
+              <PhoneInputRDC
+                value={formData.admin.telephone}
+                onChange={(value) => handleChange('admin.telephone', value)}
+                label="Téléphone"
+                required
+                error={errors['admin.telephone']}
               />
             </div>
           </div>
         </SuperAdminCard>
 
-        {/* Capacités */}
+        {/* Section 3: Pack d'abonnement */}
         <SuperAdminCard>
           <div className="p-6">
             <div className="flex items-center mb-6">
-              <FileText className="w-5 h-5 mr-2 text-blue-600" />
+              <CreditCard className="w-5 h-5 mr-2 text-blue-600" />
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                Capacités de l'École
+                Pack d'Abonnement
               </h2>
             </div>
+            <p className="text-sm text-gray-500 mb-6">
+              Sélectionnez le pack qui correspond aux besoins de l'école.
+            </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <SuperAdminInput
-                label="Nombre max d'élèves *"
-                type="number"
-                value={formData.capacity.maxStudents}
-                onChange={(e) => handleInputChange('capacity.maxStudents', parseInt(e.target.value) || 0)}
-                error={errors['capacity.maxStudents']}
-                placeholder="500"
-              />
+            {/* Pack Select - Nouveau composant */}
+            <PackSelect
+              value={formData.pack}
+              onChange={(value) => handleChange('pack', value)}
+              variant="cards"
+            />
 
-              <SuperAdminInput
-                label="Nombre max d'enseignants *"
-                type="number"
-                value={formData.capacity.maxTeachers}
-                onChange={(e) => handleInputChange('capacity.maxTeachers', parseInt(e.target.value) || 0)}
-                error={errors['capacity.maxTeachers']}
-                placeholder="30"
-              />
+            {errors.pack && (
+              <p className="mt-2 text-sm text-red-600">{errors.pack}</p>
+            )}
 
-              <SuperAdminInput
-                label="Nombre de salles de classe *"
-                type="number"
-                value={formData.capacity.classrooms}
-                onChange={(e) => handleInputChange('capacity.classrooms', parseInt(e.target.value) || 0)}
-                error={errors['capacity.classrooms']}
-                placeholder="20"
-              />
-            </div>
+            {/* Récapitulatif prix */}
+            {formData.pack && (
+              <div className="mt-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-700 dark:text-gray-300">Pack sélectionné:</span>
+                  <span className="font-semibold text-gray-900 dark:text-white">
+                    {PACKS_CONFIG[formData.pack as PackAbonnement].nom}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between mt-2">
+                  <span className="text-gray-700 dark:text-gray-300">Tarif mensuel:</span>
+                  <span className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+                    ${PACKS_CONFIG[formData.pack as PackAbonnement].prix_mensuel_usd}/mois
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
         </SuperAdminCard>
 
-        {/* Actions */}
-        <div className="flex items-center justify-end space-x-4">
+        {/* Bouton de soumission */}
+        <div className="flex items-center justify-end gap-4">
           <SuperAdminButton
             variant="outline"
             onClick={() => navigate('/superadmin/ecoles')}
+            disabled={isSubmitting}
           >
             Annuler
           </SuperAdminButton>
-
           <SuperAdminButton
             variant="primary"
-            loading={isSubmitting}
-            icon={Save}
+            icon={isSubmitting ? Loader2 : Save}
             onClick={handleSubmit}
+            loading={isSubmitting}
           >
-            {isSubmitting ? 'Création en cours...' : 'Créer l\'École'}
+            Créer l'École
           </SuperAdminButton>
         </div>
       </div>

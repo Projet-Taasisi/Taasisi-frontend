@@ -22,7 +22,7 @@ import {
   SuperAdminCard,
   SuperAdminButton,
   SuperAdminBadge
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 
 interface ExternalService {
   id: string;

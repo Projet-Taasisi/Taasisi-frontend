@@ -19,7 +19,7 @@ import {
   SuperAdminBadge,
   SuperAdminStats,
   SuperAdminRefreshButton
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 import MonitoringService from '../../services/MonitoringService';
 import type { PerformanceMetrics, PerformanceAlert } from '../../types/monitoring';
 

@@ -21,7 +21,7 @@ import {
   SuperAdminButton,
   SuperAdminBadge,
   SuperAdminInput
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 
 interface CommunicationTemplate {
   id: string;

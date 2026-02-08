@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Settings, Globe, Clock, Moon, Sun, Bell, Save } from 'lucide-react';
-import { SuperAdminButton } from '../ui/SuperAdmin';
+import { SuperAdminButton } from '../ui/superadmin';
 import { clsx } from 'clsx';
 
 interface PreferencesModalProps {

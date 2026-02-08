@@ -14,7 +14,7 @@ import {
   SuperAdminButton,
   SuperAdminInput,
   SuperAdminBadge
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 
 // Interfaces TypeScript
 interface Permission {

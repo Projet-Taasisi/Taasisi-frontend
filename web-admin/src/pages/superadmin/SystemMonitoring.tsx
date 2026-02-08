@@ -26,7 +26,7 @@ import {
   SuperAdminStats,
   SuperAdminRefreshButton,
   SuperAdminAlert
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 import MonitoringService from '../../services/MonitoringService';
 import type { SystemMetrics, ServiceStatus, SystemAlert } from '../../types/monitoring';
 

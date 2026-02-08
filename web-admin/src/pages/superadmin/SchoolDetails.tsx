@@ -37,7 +37,7 @@ import {
   SuperAdminCard,
   SuperAdminButton,
   SuperAdminStats
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 
 // Composants SuperAdmin
 import { 

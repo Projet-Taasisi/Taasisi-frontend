@@ -28,7 +28,7 @@ import {
   SuperAdminCard,
   SuperAdminButton,
   SuperAdminStats
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 
 import type { Broadcast, BroadcastType, ProvinceRDC, PackAbonnement, CanalBroadcast } from '../../types/superadmin';
 import { BroadcastService } from '../../services/EcoleService';

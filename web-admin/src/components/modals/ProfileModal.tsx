@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, User, Mail, Phone, Save, Camera } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { SuperAdminButton, SuperAdminInput } from '../ui/SuperAdmin';
+import { SuperAdminButton, SuperAdminInput } from '../ui/superadmin';
 
 interface ProfileModalProps {
   isOpen: boolean;

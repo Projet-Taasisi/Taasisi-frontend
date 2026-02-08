@@ -29,7 +29,7 @@ import {
   SuperAdminButton,
   SuperAdminInput,
   SuperAdminStats
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 
 import type { Paiement, StatutPaiement, ModePaiement } from '../../types/superadmin';
 import { PaiementService } from '../../services/EcoleService';

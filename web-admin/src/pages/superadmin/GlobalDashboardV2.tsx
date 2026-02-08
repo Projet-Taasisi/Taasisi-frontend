@@ -32,7 +32,7 @@ import {
 import {
   SuperAdminCard,
   SuperAdminButton
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 
 import type { DashboardSuperAdmin } from '../../types/superadmin';
 import { DashboardService } from '../../services/EcoleService';

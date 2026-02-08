@@ -12,7 +12,7 @@ import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 import { useSuperAdminPermissions } from '../../hooks/useSuperAdminPermissions';
-import { SuperAdminButton } from '../ui/SuperAdmin';
+import { SuperAdminButton } from '../ui/superadmin';
 
 interface ProtectedSuperAdminPageProps {
   /** Clé de permission requise pour accéder à cette page */

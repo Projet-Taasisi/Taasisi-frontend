@@ -41,7 +41,7 @@ import {
   SuperAdminInput,
   SuperAdminBadge,
   SuperAdminStats
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 import AuthService from '../../services/AuthService';
 import { clsx } from 'clsx';
 

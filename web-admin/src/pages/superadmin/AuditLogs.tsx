@@ -31,7 +31,7 @@ import {
   SuperAdminButton,
   SuperAdminInput,
   SuperAdminStats,
-} from "../../components/ui/SuperAdmin";
+} from "../../components/ui/superadmin";
 
 import type {
   AuditLogEntry,

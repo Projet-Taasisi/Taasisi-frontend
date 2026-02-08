@@ -32,7 +32,7 @@ import {
   SuperAdminButton,
   SuperAdminInput,
   SuperAdminStats
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 
 import { PACKS_CONFIG, getPackLabel } from '../../components/superadmin';
 import type { Abonnement, PackAbonnement, StatutAbonnement } from '../../types/superadmin';

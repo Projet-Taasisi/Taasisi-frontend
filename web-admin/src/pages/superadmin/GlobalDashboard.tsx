@@ -16,7 +16,7 @@ import {
   SuperAdminStats,
   SuperAdminRefreshButton,
   SuperAdminStatusBadge
-} from '../../components/ui/SuperAdmin';
+} from '../../components/ui/superadmin';
 import MonitoringService from '../../services/MonitoringService';
 import SuperAdminService from '../../services/SuperAdminService';
 import { AuditLogService } from '../../services/EcoleService';

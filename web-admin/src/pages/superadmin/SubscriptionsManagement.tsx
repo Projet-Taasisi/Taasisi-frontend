@@ -15,14 +15,14 @@ import {
   Filter,
   RefreshCw,
   School,
-  ChevronRight,
   Edit,
   Loader2,
   Gift,
   ArrowUpRight,
   TrendingUp,
   History,
-  Info
+  Info,
+  DollarSign
 } from 'lucide-react';
 import * as Tabs from '@radix-ui/react-tabs';
 import {

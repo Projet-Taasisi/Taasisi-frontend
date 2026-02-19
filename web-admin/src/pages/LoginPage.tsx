@@ -48,8 +48,15 @@ const LoginPage: React.FC = () => {
 
     try {
       await login(email, password);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erreur de connexion. Veuillez réessayer.');
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { status?: number; headers?: Record<string, string>; data?: { detail?: string } } };
+      if (axiosErr?.response?.status === 429) {
+        const retryAfter = axiosErr.response.headers?.['retry-after'];
+        const minutes = retryAfter ? Math.ceil(Number(retryAfter) / 60) : 5;
+        setError(`Trop de tentatives de connexion. Veuillez réessayer dans ${minutes} minute(s).`);
+      } else {
+        setError(err instanceof Error ? err.message : 'Erreur de connexion. Veuillez réessayer.');
+      }
     } finally {
       setLoading(false);
     }

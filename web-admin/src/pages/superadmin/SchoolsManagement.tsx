@@ -250,7 +250,7 @@ const SchoolsManagement: React.FC = () => {
         />
         <SuperAdminStats
           title="Total Élèves"
-          value={stats.totalEleves.toLocaleString()}
+          value={(stats.totalEleves ?? 0).toLocaleString()}
           icon={Users}
           variant="info"
         />

@@ -44,7 +44,11 @@ export const NotificationItem: React.FC<{ notification: Notification }> = ({ not
         <div className="ml-3 w-0 flex-1">
           <p className="text-sm font-semibold">{notification.title}</p>
           {notification.message && (
-            <p className="mt-1 text-sm opacity-90">{notification.message}</p>
+            <p className="mt-1 text-sm opacity-90">
+              {typeof notification.message === 'string' 
+                ? notification.message 
+                : JSON.stringify(notification.message)}
+            </p>
           )}
           {notification.action && (
             <div className="mt-3">

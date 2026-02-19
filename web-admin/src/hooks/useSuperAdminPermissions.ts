@@ -123,7 +123,17 @@ export function useSuperAdminPermissions(): UseSuperAdminPermissionsResult {
     } catch (err: any) {
       console.error('Erreur chargement profil SuperAdmin:', err);
       // Ne pas bloquer si erreur, garder les permissions de base
-      setError(err.response?.data?.detail || 'Erreur de chargement');
+      // Extraire un message string — detail peut être string, objet, ou tableau d'objets Pydantic
+      const detail = err.response?.data?.detail;
+      let errorMsg = 'Erreur de chargement';
+      if (typeof detail === 'string') {
+        errorMsg = detail;
+      } else if (Array.isArray(detail)) {
+        errorMsg = detail.map((d: any) => (typeof d === 'string' ? d : d.msg || JSON.stringify(d))).join('; ');
+      } else if (detail && typeof detail === 'object') {
+        errorMsg = detail.msg || JSON.stringify(detail);
+      }
+      setError(errorMsg);
     } finally {
       setLoading(false);
     }

@@ -19,6 +19,8 @@ import {
   type SystemLog,
   type SystemMetrics
 } from '../../services/SuperAdminService';
+import { ProfileService, PromotionService } from '../../services/EcoleService';
+import type { ChangePasswordRequest, PromotionEssaiGratuitRequest } from '../../types/superadmin';
 import { useNotifications } from '../../hooks/useNotifications';
 
 // ============================================
@@ -53,6 +55,14 @@ export const QUERY_KEYS = {
   config: {
     global: () => ['config', 'global'] as const,
     templates: () => ['config', 'templates'] as const,
+  },
+  profile: {
+    me: () => ['profile', 'me'] as const,
+    password: () => ['profile', 'password'] as const,
+  },
+  promotions: {
+    all: ['promotions'] as const,
+    freeTrial: () => ['promotions', 'free-trial'] as const,
   },
 };
 
@@ -551,6 +561,50 @@ export function useUpdateTemplate() {
     },
     onError: (error: Error) => {
       showError(`Erreur lors de la mise à jour: ${error.message}`);
+    },
+  });
+}
+
+// ============================================
+// HOOKS - PROFIL & MOT DE PASSE
+// ============================================
+
+/**
+ * Hook pour changer le mot de passe du SuperAdmin connecté.
+ * Appelle ProfileService.changePassword() et gère les notifications.
+ */
+export function useChangePassword() {
+  const { showSuccess, showError } = useNotifications();
+
+  return useMutation({
+    mutationFn: (data: ChangePasswordRequest) => ProfileService.changePassword(data),
+    onSuccess: () => {
+      showSuccess('Mot de passe mis à jour avec succès !');
+    },
+    onError: (error: Error) => {
+      showError(`Erreur : ${error.message}`);
+    },
+  });
+}
+
+/**
+ * Hook pour accorder un essai gratuit à une ou plusieurs écoles.
+ * Appelle PromotionService.grantFreeTrial() et invalide le cache.
+ */
+export function useGrantFreeTrial() {
+  const queryClient = useQueryClient();
+  const { showSuccess, showError } = useNotifications();
+
+  return useMutation({
+    mutationFn: (data: PromotionEssaiGratuitRequest) => PromotionService.grantFreeTrial(data),
+    onSuccess: () => {
+      // Invalider caches liés aux abonnements et écoles
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.schools.all });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.promotions.all });
+      showSuccess('Essai gratuit accordé avec succès !');
+    },
+    onError: (error: Error) => {
+      showError(`Erreur : ${error.message}`);
     },
   });
 }

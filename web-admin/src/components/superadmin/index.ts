@@ -11,6 +11,7 @@
 // =============================================================================
 
 export { SuspendReactivateModal } from './SuspendReactivateModal';
+export { default as PromotionModal } from './PromotionModal';
 
 // =============================================================================
 // IMPERSONATION (Log-in As)

@@ -210,6 +210,7 @@ export interface EcoleCreateInput {
 
   // Abonnement initial
   pack: PackAbonnement;
+  date_debut_abonnement: string; // ISO format YYYY-MM-DD
 }
 
 /**
@@ -260,7 +261,7 @@ export interface EcoleDetailResponse extends Ecole {
 /**
  * Statuts d'un abonnement.
  */
-export type StatutAbonnement = "actif" | "expire" | "essai" | "annule";
+export type StatutAbonnement = "actif" | "expire" | "essai" | "annule" | "limite";
 
 /**
  * Abonnement d'une école.
@@ -389,7 +390,10 @@ export type ActionAudit =
   | "login"
   | "logout"
   | "password_reset"
-  | "configuration_modifiee";
+  | "configuration_modifiee"
+  | "promotion_essai_gratuit"
+  | "team_member_updated"
+  | "password_changed";
 
 /**
  * Niveaux de criticité des actions.
@@ -483,6 +487,24 @@ export interface Broadcast {
   cree_par?: string;
 }
 
+/**
+ * Réponse pour une liste de broadcasts (pagination).
+ */
+export interface BroadcastListResponse {
+  total: number;
+  broadcasts: Broadcast[];
+}
+
+/**
+ * Réponse après la création d'un broadcast.
+ */
+export interface BroadcastResponse {
+  success: boolean;
+  broadcast_id: string | number;
+  destinataires: Record<string, number>;
+  statut_envoi: Record<string, string>;
+}
+
 // =============================================================================
 // INTERFACES - Dashboard SuperAdmin
 // =============================================================================
@@ -561,6 +583,66 @@ export interface AuditLogFilters {
   criticite?: CriticiteAudit;
   date_debut?: string;
   date_fin?: string;
+}
+
+// =============================================================================
+// INTERFACES - Changement de Mot de Passe
+// =============================================================================
+
+/**
+ * Requête pour changer le mot de passe du SuperAdmin.
+ */
+export interface ChangePasswordRequest {
+  mot_de_passe_actuel: string;
+  nouveau_mot_de_passe: string;
+  confirmation_mot_de_passe: string;
+}
+
+/**
+ * Réponse après changement de mot de passe.
+ */
+export interface ChangePasswordResponse {
+  message: string;
+  success: boolean;
+}
+
+// =============================================================================
+// INTERFACES - Promotions & Essai Gratuit
+// =============================================================================
+
+/**
+ * Requête pour accorder un essai gratuit à une ou plusieurs écoles.
+ */
+export interface PromotionEssaiGratuitRequest {
+  ecole_ids: number[];
+  duree_jours?: number;         // Défaut: 30
+  pack?: PackAbonnement;        // Défaut: "pro"
+  raison: string;
+  notifier_ecoles?: boolean;    // Défaut: true
+}
+
+/**
+ * Résultat par école après l'octroi d'un essai gratuit.
+ */
+export interface PromotionEcoleResultat {
+  ecole_id: number;
+  ecole_nom: string;
+  succes: boolean;
+  message: string;
+  date_fin_essai?: string;
+  erreur?: string;
+}
+
+/**
+ * Réponse agrégée de l'octroi d'essais gratuits.
+ */
+export interface PromotionEssaiGratuitResponse {
+  success: boolean;
+  message: string;
+  total_ecoles: number;
+  ecoles_traitees: number;
+  ecoles_en_erreur: number;
+  resultats: PromotionEcoleResultat[];
 }
 
 // =============================================================================

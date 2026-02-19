@@ -33,7 +33,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     const newNotification: Notification = {
       ...notification,
       id,
-      duration: notification.duration ?? 5000,
+      duration: notification.duration ?? 3000,
     };
 
     setNotifications(prev => [...prev, newNotification]);

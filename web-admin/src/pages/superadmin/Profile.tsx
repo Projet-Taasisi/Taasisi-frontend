@@ -43,6 +43,7 @@ import {
   SuperAdminStats
 } from '../../components/ui/superadmin';
 import AuthService from '../../services/AuthService';
+import { ProfileService } from '../../services/EcoleService';
 import { clsx } from 'clsx';
 
 const Profile: React.FC = () => {
@@ -58,6 +59,8 @@ const Profile: React.FC = () => {
   const [profileImage, setProfileImage] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [passwordLoading, setPasswordLoading] = useState(false);
   const [notification, setNotification] = useState<{ type: 'success' | 'error', message: string } | null>(null);
   const [copied, setCopied] = useState(false);
   
@@ -70,6 +73,7 @@ const Profile: React.FC = () => {
     bio: '',
     currentPassword: '',
     newPassword: '',
+    confirmPassword: '',
   });
 
   // Preferences
@@ -118,6 +122,7 @@ const Profile: React.FC = () => {
         bio: '',
         currentPassword: '',
         newPassword: '',
+        confirmPassword: '',
       });
     }
   }, [user, isEditing]);
@@ -172,6 +177,84 @@ const Profile: React.FC = () => {
     navigator.clipboard.writeText(key);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  // ====== Password strength calculation ======
+  const getPasswordStrength = (password: string): { level: number; label: string; color: string } => {
+    if (!password) return { level: 0, label: '', color: '' };
+    let score = 0;
+    if (password.length >= 8) score++;
+    if (password.length >= 12) score++;
+    if (/[A-Z]/.test(password)) score++;
+    if (/[a-z]/.test(password)) score++;
+    if (/[0-9]/.test(password)) score++;
+    if (/[!@#$%&*?]/.test(password)) score++;
+
+    if (score <= 2) return { level: 1, label: 'Faible', color: 'bg-error' };
+    if (score <= 4) return { level: 2, label: 'Moyen', color: 'bg-warning' };
+    return { level: 3, label: 'Fort', color: 'bg-success' };
+  };
+
+  const passwordStrength = getPasswordStrength(formData.newPassword);
+
+  // ====== Password change handler ======
+  const handlePasswordChange = async () => {
+    // Validations
+    if (!formData.currentPassword || !formData.newPassword || !formData.confirmPassword) {
+      setNotification({ type: 'error', message: 'Veuillez remplir tous les champs.' });
+      setTimeout(() => setNotification(null), 4000);
+      return;
+    }
+
+    if (formData.newPassword !== formData.confirmPassword) {
+      setNotification({ type: 'error', message: 'Les mots de passe ne correspondent pas.' });
+      setTimeout(() => setNotification(null), 4000);
+      return;
+    }
+
+    if (formData.newPassword.length < 8) {
+      setNotification({ type: 'error', message: 'Le mot de passe doit contenir au moins 8 caractères.' });
+      setTimeout(() => setNotification(null), 4000);
+      return;
+    }
+
+    if (formData.newPassword === formData.currentPassword) {
+      setNotification({ type: 'error', message: 'Le nouveau mot de passe doit être différent de l\'ancien.' });
+      setTimeout(() => setNotification(null), 4000);
+      return;
+    }
+
+    setPasswordLoading(true);
+    setNotification(null);
+
+    try {
+      await ProfileService.changePassword({
+        mot_de_passe_actuel: formData.currentPassword,
+        nouveau_mot_de_passe: formData.newPassword,
+        confirmation_mot_de_passe: formData.confirmPassword,
+      });
+
+      setNotification({ type: 'success', message: 'Mot de passe mis à jour avec succès !' });
+      setFormData(prev => ({ ...prev, currentPassword: '', newPassword: '', confirmPassword: '' }));
+      setTimeout(() => setNotification(null), 4000);
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { status?: number; headers?: Record<string, string>; data?: { detail?: string } } };
+      if (axiosErr?.response?.status === 429) {
+        const retryAfter = axiosErr.response.headers?.['retry-after'];
+        const minutes = retryAfter ? Math.ceil(Number(retryAfter) / 60) : 5;
+        setNotification({ type: 'error', message: `Trop de tentatives. Réessayez dans ${minutes} minute(s).` });
+      } else if (axiosErr?.response?.status === 401) {
+        setNotification({ type: 'error', message: 'Mot de passe actuel incorrect.' });
+      } else {
+        setNotification({
+          type: 'error',
+          message: axiosErr?.response?.data?.detail || 'Erreur lors du changement de mot de passe.'
+        });
+      }
+      setTimeout(() => setNotification(null), 5000);
+    } finally {
+      setPasswordLoading(false);
+    }
   };
 
   const tabs = [
@@ -292,7 +375,7 @@ const Profile: React.FC = () => {
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as 'info' | 'security' | 'preferences' | 'stats' | 'audit' | 'integrations')}
               className={clsx(
                 "flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm transition-all whitespace-nowrap",
                 activeTab === tab.id
@@ -429,9 +512,70 @@ const Profile: React.FC = () => {
                         {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
                     </div>
+                    {/* Password Strength Indicator */}
+                    {formData.newPassword && (
+                      <div className="mt-2">
+                        <div className="flex gap-1 mb-1">
+                          {[1, 2, 3].map((i) => (
+                            <div
+                              key={i}
+                              className={clsx(
+                                "h-1.5 flex-1 rounded-full transition-all",
+                                i <= passwordStrength.level ? passwordStrength.color : "bg-border"
+                              )}
+                            />
+                          ))}
+                        </div>
+                        <p className={clsx(
+                          "text-xs font-medium",
+                          passwordStrength.level === 1 && "text-error",
+                          passwordStrength.level === 2 && "text-warning",
+                          passwordStrength.level === 3 && "text-success"
+                        )}>
+                          Force : {passwordStrength.label}
+                        </p>
+                      </div>
+                    )}
                   </div>
 
-                  <SuperAdminButton variant="primary" className="w-full">
+                  <div className="relative">
+                    <label className="block text-sm font-semibold text-text-muted mb-2">Confirmer le nouveau mot de passe</label>
+                    <div className="relative">
+                      <input
+                        type={showConfirmPassword ? "text" : "password"}
+                        value={formData.confirmPassword}
+                        onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
+                        className={clsx(
+                          "w-full pl-4 pr-12 py-3 bg-surface border rounded-xl text-text font-medium transition-all outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary",
+                          formData.confirmPassword && formData.newPassword !== formData.confirmPassword
+                            ? "border-error"
+                            : "border-border"
+                        )}
+                        placeholder="••••••••"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-text-muted hover:text-primary transition-colors"
+                      >
+                        {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                    {formData.confirmPassword && formData.newPassword !== formData.confirmPassword && (
+                      <p className="text-xs text-error mt-1 flex items-center gap-1">
+                        <AlertCircle className="w-3 h-3" />
+                        Les mots de passe ne correspondent pas
+                      </p>
+                    )}
+                  </div>
+
+                  <SuperAdminButton
+                    variant="primary"
+                    className="w-full"
+                    onClick={handlePasswordChange}
+                    loading={passwordLoading}
+                    disabled={passwordLoading || !formData.currentPassword || !formData.newPassword || !formData.confirmPassword}
+                  >
                     <Shield className="w-4 h-4 mr-2" />
                     Mettre à jour le mot de passe
                   </SuperAdminButton>

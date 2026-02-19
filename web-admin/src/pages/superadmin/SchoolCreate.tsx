@@ -221,6 +221,7 @@ const SchoolCreate: React.FC = () => {
           telephone: formData.admin.telephone.replace(/\s/g, ''),
         },
         pack: formData.pack as PackAbonnement,
+        date_debut_abonnement: new Date().toISOString().split('T')[0],
       };
 
       // Appel API
@@ -239,8 +240,16 @@ const SchoolCreate: React.FC = () => {
       console.error('Erreur création école:', err);
       let msg = 'Erreur lors de la création de l\'école. Veuillez réessayer.';
       if (err instanceof Error && 'response' in err) {
-        const axiosErr = err as { response?: { data?: { detail?: string } } };
-        msg = axiosErr.response?.data?.detail || msg;
+        const axiosErr = err as { response?: { data?: { detail?: unknown } } };
+        const detail = axiosErr.response?.data?.detail;
+        // detail peut être string, objet Pydantic, ou tableau d'objets Pydantic
+        if (typeof detail === 'string') {
+          msg = detail;
+        } else if (Array.isArray(detail)) {
+          msg = detail.map((d: any) => (typeof d === 'string' ? d : d.msg || JSON.stringify(d))).join('; ');
+        } else if (detail && typeof detail === 'object') {
+          msg = (detail as any).msg || JSON.stringify(detail);
+        }
       }
       showError('Erreur', msg);
     } finally {

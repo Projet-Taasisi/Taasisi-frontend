@@ -5,8 +5,11 @@ import type { User, UserRoleType } from "../types/auth";
 // Configuration
 // ============================================================================
 
-const API_BASE_URL = import.meta.env.VITE_GATEWAY_URL || import.meta.env.VITE_API_URL || "http://localhost:8000";
-const AUTH_API_URL = `${API_BASE_URL}/api/auth`; // Utilisez /api/auth pour le gateway
+// Connexion directe au Auth Service (port 8001) pour éviter le 503 du gateway proxy
+// Le gateway proxie vers auth-service:8001 via Docker DNS, ce qui peut échouer
+// En se connectant directement, on utilise le port exposé localhost:8001
+const AUTH_SERVICE_URL = import.meta.env.VITE_API_URL || "http://localhost:8001";
+const AUTH_API_URL = AUTH_SERVICE_URL; // Routes auth sont à la racine du service (/connexion/mot-de-passe, /deconnexion, etc.)
 
 // Mode démo pour le développement sans backend
 const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
@@ -90,7 +93,7 @@ authApiClient.interceptors.response.use(
         const refreshToken = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
         if (refreshToken) {
           // Utiliser axios direct pour éviter l'intercepteur de boucle
-          const response = await axios.post(`${AUTH_API_URL}/rafraichir`, {
+          const response = await axios.post(`${AUTH_API_URL}/jeton/actualiser`, {
             jeton_actualisation: refreshToken,
           });
 
@@ -315,7 +318,7 @@ export class AuthService {
       }
 
       const response: AxiosResponse<FrenchRefreshResponse> = await authApiClient.post(
-        "/rafraichir",
+        "/jeton/actualiser",
         {
           jeton_actualisation: refreshToken,
         }

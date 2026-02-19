@@ -33,6 +33,12 @@ import type {
   AuditLogFilters,
   Broadcast,
   BroadcastCreate,
+  BroadcastListResponse,
+  BroadcastResponse,
+  ChangePasswordRequest,
+  ChangePasswordResponse,
+  PromotionEssaiGratuitRequest,
+  PromotionEssaiGratuitResponse,
 } from '../types/superadmin';
 
 // =============================================================================
@@ -50,7 +56,7 @@ const API_BASE_URL = import.meta.env.VITE_GATEWAY_URL || import.meta.env.VITE_AP
  * URL de l'API SuperAdmin sur le service auth.
  * Le chemin correspond au routeur FastAPI : /api/superadmin
  */
-const SUPERADMIN_API_URL = `${API_BASE_URL}/api/auth/api/v1/superadmin`;
+const SUPERADMIN_API_URL = `${API_BASE_URL}/api/auth/superadmin`;
 
 // =============================================================================
 // CLIENT AXIOS CONFIGURÉ
@@ -371,11 +377,48 @@ export const DashboardService = {
    * 
    * Endpoint: GET /api/superadmin/dashboard
    * 
-   * @returns Statistiques globales du SaaS
+   * Le backend renvoie une réponse imbriquée (kpis, croissance, alertes, etc.)
+   * On la transforme en structure plate pour compatibilité avec le frontend.
+   * 
+   * @returns Statistiques globales du SaaS (aplaties)
    */
   async getStats(): Promise<DashboardSuperAdmin> {
-    const response: AxiosResponse<DashboardSuperAdmin> = await apiClient.get('/dashboard');
-    return response.data;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const response: AxiosResponse<any> = await apiClient.get('/dashboard');
+    const data = response.data;
+
+    // Le backend peut renvoyer soit une structure plate, soit imbriquée
+    // On gère les deux cas pour robustesse
+    const kpis = data.kpis || data;
+    const croissance = data.croissance || {};
+    const alertes = data.alertes || {};
+
+    return {
+      total_ecoles: kpis.total_ecoles ?? 0,
+      ecoles_actives: kpis.ecoles_actives ?? 0,
+      ecoles_suspendues: kpis.ecoles_suspendues ?? 0,
+      ecoles_en_attente: kpis.ecoles_en_attente ?? 0,
+      total_eleves: kpis.total_eleves ?? 0,
+      total_enseignants: kpis.total_enseignants ?? 0,
+      revenu_mensuel_devise: 'USD',
+      revenu_mensuel_usd: kpis.mrr_usd ?? 0,
+      abonnements_expirant_7j: alertes.abonnements_expirent_7j ?? 0,
+      abonnements_expirant_30j: 0,
+      abonnements_expirant_bientot: alertes.abonnements_expirent_7j ?? 0,
+      paiements_en_attente: alertes.tickets_support_ouverts ?? 0,
+      taux_croissance_mensuel: croissance.revenus_mois_percent ?? 0,
+      impaye_total: 0,
+      ecoles_par_province: (data.repartition_geographique || []).reduce(
+        (acc: Record<string, number>, item: { province: string; ecoles: number }) => {
+          acc[item.province] = item.ecoles;
+          return acc;
+        },
+        {} as Record<string, number>
+      ),
+      ecoles_par_pack: data.ecoles_par_pack || {},
+      croissance_mensuelle_pourcent: croissance.revenus_mois_percent ?? 0,
+      alertes: [],
+    };
   },
 };
 
@@ -474,10 +517,10 @@ export const BroadcastService = {
   /**
    * 📤 Envoie un broadcast à toutes les écoles.
    * 
-   * Endpoint: POST /api/superadmin/broadcast
+   * Endpoint: POST /api/superadmin/broadcasts
    */
-  async send(data: BroadcastCreate): Promise<Broadcast> {
-    const response: AxiosResponse<Broadcast> = await apiClient.post('/broadcast', data);
+  async send(data: BroadcastCreate): Promise<BroadcastResponse> {
+    const response: AxiosResponse<BroadcastResponse> = await apiClient.post('/broadcasts', data);
     return response.data;
   },
 
@@ -485,8 +528,16 @@ export const BroadcastService = {
    * 📋 Récupère l'historique des broadcasts.
    */
   async getHistory(): Promise<Broadcast[]> {
-    const response: AxiosResponse<Broadcast[]> = await apiClient.get('/broadcasts');
-    return response.data;
+    const response: AxiosResponse<BroadcastListResponse> = await apiClient.get('/broadcasts');
+    // Le backend renvoie { total: X, broadcasts: [...] } avec des champs différents
+    // On mappe contenu -> message et date_creation -> date_envoi pour compatibilité UI
+    return (response.data.broadcasts || []).map(b => ({
+      ...b,
+      message: (b as any).contenu || b.message,
+      date_envoi: (b as any).date_creation || b.date_envoi,
+      // Forcer statut envoyé pour l'historique si non spécifié
+      statut: b.statut || 'envoye'
+    }));
   },
 };
 
@@ -610,6 +661,38 @@ export const ProfileService = {
     const response: AxiosResponse<SuperAdminProfile> = await apiClient.get('/me');
     return response.data;
   },
+
+  /**
+   * 🔒 Change le mot de passe du SuperAdmin connecté.
+   * 
+   * Endpoint: POST /api/superadmin/me/change-password
+   * 
+   * @param data - Mot de passe actuel + nouveau + confirmation
+   * @returns Message de succès
+   */
+  async changePassword(data: ChangePasswordRequest): Promise<ChangePasswordResponse> {
+    const response: AxiosResponse<ChangePasswordResponse> = await apiClient.post('/me/change-password', data);
+    return response.data;
+  },
+};
+
+// =============================================================================
+// PROMOTION SERVICE - Essais Gratuits & Promotions
+// =============================================================================
+
+export const PromotionService = {
+  /**
+   * 🎁 Accorde un essai gratuit à une ou plusieurs écoles.
+   * 
+   * Endpoint: POST /api/superadmin/promotions/essai-gratuit
+   * 
+   * @param data - Écoles ciblées, durée, pack, raison
+   * @returns Résultat agrégé par école
+   */
+  async grantFreeTrial(data: PromotionEssaiGratuitRequest): Promise<PromotionEssaiGratuitResponse> {
+    const response: AxiosResponse<PromotionEssaiGratuitResponse> = await apiClient.post('/promotions/essai-gratuit', data);
+    return response.data;
+  },
 };
 
 // =============================================================================
@@ -626,14 +709,11 @@ export const ProfileService = {
  * // Lister les écoles
  * const ecoles = await SuperAdminRDC.Ecole.getAll({ province: 'Kinshasa' });
  * 
- * // Suspendre une école
- * await SuperAdminRDC.Ecole.suspendre(1, 'Impayé');
+ * // Changer son mot de passe
+ * await SuperAdminRDC.Profile.changePassword({ ... });
  * 
- * // Démarrer une impersonnalisation
- * await SuperAdminRDC.Impersonation.start({ ecole_id: '1', raison: 'Support' });
- * 
- * // Récupérer le profil SuperAdmin
- * const profile = await SuperAdminRDC.Profile.getMe();
+ * // Accorder un essai gratuit
+ * await SuperAdminRDC.Promotion.grantFreeTrial({ ... });
  * ```
  */
 export default {
@@ -646,4 +726,5 @@ export default {
   Broadcast: BroadcastService,
   Team: TeamService,
   Profile: ProfileService,
+  Promotion: PromotionService,
 };

@@ -230,8 +230,8 @@ const SchoolCreate: React.FC = () => {
       // Succès - afficher le mot de passe temporaire
       setSubmitSuccess({
         ecole_nom: response.ecole.nom,
-        admin_email: response.admin.email,
-        mot_de_passe: response.admin.mot_de_passe_temporaire_hash,
+        admin_email: response.admin_compte.email,
+        mot_de_passe: response.admin_compte.mot_de_passe_temporaire,
       });
 
       showSuccess('Succès', `L'école ${response.ecole.nom} a été créée.`);

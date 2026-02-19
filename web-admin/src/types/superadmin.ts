@@ -197,8 +197,10 @@ export interface EcoleCreateInput {
   nom: string;
   province: ProvinceRDC;
   ville: string;
+  commune?: string;
   adresse?: string;
   type_ecole: TypeEcole;
+  options?: string[];
 
   // Admin à créer avec l'école
   admin: {
@@ -211,19 +213,26 @@ export interface EcoleCreateInput {
   // Abonnement initial
   pack: PackAbonnement;
   date_debut_abonnement: string; // ISO format YYYY-MM-DD
+  duree_mois?: number; // Durée en mois (1-36), défaut: 12
 }
 
 /**
  * Réponse après création d'une école.
  */
 export interface EcoleCreateResponse {
-  ecole: Ecole;
-  admin: {
+  success: boolean;
+  ecole: {
+    id: number;
+    uuid: string;
+    nom: string;
+    statut: string;
+  };
+  admin_compte: {
     id: number;
     email: string;
-    mot_de_passe_temporaire_hash: string; // Pour affichage unique
+    mot_de_passe_temporaire: string;
+    lien_activation: string;
   };
-  abonnement: Abonnement;
   notifications_envoyees: {
     sms: boolean;
     email: boolean;

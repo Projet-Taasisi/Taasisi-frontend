@@ -1,15 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Users, 
   School, 
-  AlertTriangle, 
-  DollarSign,
   Activity,
   Database,
-  Server,
   Crown,
-  Zap
+  Zap,
+  AlertTriangle,
+  DollarSign,
+  Server
 } from 'lucide-react';
 import {
   SuperAdminCard,
@@ -55,8 +55,36 @@ const GlobalDashboard: React.FC = () => {
   }[]>([]);
   const [loadingActivities, setLoadingActivities] = useState(true);
 
+  // Fonction utilitaire pour formater le temps relatif
+  const formatTimeAgo = useCallback((date: Date): string => {
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMins / 60);
+    const diffDays = Math.floor(diffHours / 24);
+    
+    if (diffMins < 1) return 'À l\'instant';
+    if (diffMins < 60) return `Il y a ${diffMins} min`;
+    if (diffHours < 24) return `Il y a ${diffHours}h`;
+    if (diffDays === 1) return 'Hier';
+    return `Il y a ${diffDays} jours`;
+  }, []);
+
+  // Fonction pour déterminer le type d'activité basé sur la criticité
+  const getActivityType = useCallback((criticite: string | undefined): 'success' | 'warning' | 'error' | 'info' => {
+    switch (criticite) {
+      case 'CRITICAL':
+        return 'error';
+      case 'WARNING':
+        return 'warning';
+      case 'INFO':
+      default:
+        return 'success';
+    }
+  }, []);
+
   // Fonction pour charger les données depuis l'API
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     try {
       // Charger les services depuis l'API
       const data = await MonitoringService.getServices();
@@ -84,7 +112,7 @@ const GlobalDashboard: React.FC = () => {
             totalStudents: businessStats.totalStudents || 0,
             monthlyRevenue: businessStats.monthlyRevenue || 0,
           }));
-      }
+        }
       } catch (err) {
         console.warn("Erreur chargement stats métier (peut-être non implémenté):", err);
       }
@@ -99,10 +127,10 @@ const GlobalDashboard: React.FC = () => {
     } catch (error) {
       console.error("Erreur lors du chargement du dashboard:", error);
     }
-  };
+  }, []);
 
   // Fonction pour charger les activités récentes depuis l'API AuditLog
-  const fetchRecentActivities = async () => {
+  const fetchRecentActivities = useCallback(async () => {
     setLoadingActivities(true);
     try {
       const response = await AuditLogService.getAll({ page: 1, limit: 5 });
@@ -123,42 +151,17 @@ const GlobalDashboard: React.FC = () => {
     } finally {
       setLoadingActivities(false);
     }
-  };
+  }, [formatTimeAgo, getActivityType]);
 
-  // Fonction utilitaire pour formater le temps relatif
-  const formatTimeAgo = (date: Date): string => {
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMins / 60);
-    const diffDays = Math.floor(diffHours / 24);
-    
-    if (diffMins < 1) return 'À l\'instant';
-    if (diffMins < 60) return `Il y a ${diffMins} min`;
-    if (diffHours < 24) return `Il y a ${diffHours}h`;
-    if (diffDays === 1) return 'Hier';
-    return `Il y a ${diffDays} jours`;
-  };
-
-  // Fonction pour déterminer le type d'activité basé sur la criticité
-  const getActivityType = (criticite: string | undefined): 'success' | 'warning' | 'error' | 'info' => {
-    switch (criticite) {
-      case 'CRITICAL':
-        return 'error';
-      case 'WARNING':
-        return 'warning';
-      case 'INFO':
-      default:
-        return 'success';
-    }
-  };
-
-  // Chargement initial et WebSocket
+  // Chargement initial et (futur) WebSocket
   useEffect(() => {
     fetchDashboardData();
     fetchRecentActivities();
     
-    // Connexion WebSocket pour le temps réel
+    // NOTE: Le WebSocket est désactivé temporairement car le backend n'expose pas encore
+    // d'endpoint /live. Pour l'instant, nous comptons sur le rafraîchissement manuel
+    // ou périodique via HTTP.
+    /*
     console.log("Activation du temps réel sur le Dashboard Global...");
     const socket = MonitoringService.connectLive((data) => {
       // Mise à jour des services
@@ -183,11 +186,12 @@ const GlobalDashboard: React.FC = () => {
     });
 
     return () => {
-      if (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING) {
+      if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) {
         socket.close();
       }
     };
-  }, []);
+    */
+  }, [fetchDashboardData, fetchRecentActivities]);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
